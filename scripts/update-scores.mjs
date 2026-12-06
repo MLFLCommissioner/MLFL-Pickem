@@ -122,7 +122,7 @@ for (const { n, g } of targets) {
   if (!m) { m = events.find((e) => has(e.away, H) && has(e.home, A)); flip = !!m; }
   if (!m) { console.log(`Week ${n}: ${g.away} vs ${g.home} not found on ESPN.`); continue; }
   if (!m.completed || Number.isNaN(m.sa) || Number.isNaN(m.sh)) { console.log(`Week ${n}: ${g.away} vs ${g.home} not final yet.`); continue; }
-  g.sa = flip ? m.sh : m.sa; g.sh = flip ? m.sa : m.sh; g.fin = true; saved++;
+  g.sa = flip ? m.sh : m.sa; g.sh = flip ? m.sa : m.sh; g.fin = true; g.finAt = new Date().toISOString(); saved++; // finAt: when the final was saved (MVP picks settle 2 hours after the last one)
   console.log(`Week ${n}: ${g.away} ${g.sa} - ${g.sh} ${g.home} (final)`);
 }
 

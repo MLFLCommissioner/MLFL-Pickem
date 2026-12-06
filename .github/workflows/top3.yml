@@ -4,7 +4,7 @@ name: Top 3 rankings
 
 on:
   schedule:
-    - cron: '23 * * * *'
+    - cron: '3,23,43 * * * *'   # every 20 minutes
   workflow_dispatch: {}
 
 permissions:

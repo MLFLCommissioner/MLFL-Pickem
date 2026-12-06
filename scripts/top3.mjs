@@ -53,6 +53,12 @@ let changed = false;
 for (const [n, w] of Object.entries(data.weeks || {})) {
   const games = Object.values(w.games || {});
   if (w.t3top || !games.length || !games.every(done) || Number(n) < T3FROM) continue;
+  // Wait 2 hours after the week's last game went final, so ESPN's box score fixes (a catch that was really a run,
+  // a sack credited to someone else) are in before MVP picks are settled. Games saved before finAt existed count
+  // as ending 3.5 hours after kickoff.
+  const ended = games.filter((g) => !g.nc).map((g) => Date.parse(g.finAt || '') || (Date.parse(g.kick || '') + 3.5 * 3600e3)).filter((t) => !isNaN(t));
+  const lastEnd = ended.length ? Math.max(...ended) : 0;
+  if (lastEnd && Date.now() - lastEnd < 2 * 3600e3) { console.log(`Week ${n}: every game is final; settling MVP picks after ${new Date(lastEnd + 2 * 3600e3).toISOString()}.`); continue; }
   const live = games.filter((g) => !g.nc);
   const ids = {};
   for (const d of [...new Set(live.filter((g) => g.kick && !isNaN(Date.parse(g.kick))).map((g) => etDay(g.kick)))]) {
