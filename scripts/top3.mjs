@@ -39,12 +39,14 @@ function gameRatings(j) {
     const B = boxStats(bx, {}, fgPlays(j, tid)), seen = {};
     for (const l of [B.off, B.def, B.spc]) for (const x of l) {
       if (seen[x.p.id]) continue; seen[x.p.id] = 1;
-      out.push({ id: String(x.p.id), n: x.p.full || x.p.name, t: team, tid, r: x.r, p: x.p });
+      out.push({ id: String(x.p.id), n: x.p.full || x.p.name, t: team, tid, r: x.r, rx: x.rx != null ? x.rx : x.r, p: x.p });
     }
   }
   return out;
 }
-const rankList = (rows) => { rows.sort((x, y) => y.r - x.r); rows.forEach((x) => { x.k = 1 + rows.filter((y) => y.r > x.r).length; }); return rows; };
+// Ties on the shown rating (one decimal) go to the higher exact rating; only an exactly equal rating shares a rank.
+const RX = (x) => (x.rx != null ? x.rx : x.r);
+const rankList = (rows) => { rows.sort((x, y) => RX(y) - RX(x)); rows.forEach((x) => { x.k = 1 + rows.filter((y) => RX(y) > RX(x)).length; }); return rows; };
 
 let changed = false;
 // ---- 1. Final rankings for finished weeks ----
@@ -68,7 +70,7 @@ for (const [n, w] of Object.entries(data.weeks || {})) {
     if (!eid) { missing++; continue; }
     const j = await get(API + 'summary?event=' + eid);
     if (!j) { missing++; continue; }
-    rows = rows.concat(gameRatings(j).map(({ id, n: nm, t, r }) => ({ id, n: nm, t, r })));
+    rows = rows.concat(gameRatings(j).map(({ id, n: nm, t, r, rx }) => ({ id, n: nm, t, r, rx })));
   }
   if (missing) { console.log(`Week ${n}: ${missing} game(s) not loaded yet; trying again next run.`); continue; }
   rankList(rows);
