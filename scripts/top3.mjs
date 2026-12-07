@@ -154,7 +154,7 @@ function line(a) {
   if (!x.length && o.car) x.push(c(o.ry) + ' rush yds');
   return x.join(' · ');
 }
-const list = Object.values(P).filter((a) => roster[a.id] && a.sum > 0).map((a) => ({ id: a.id, n: a.n, t: roster[a.id].t, pos: roster[a.id].pos, g: a.g, avg: Math.round((a.sum / a.g) * 10) / 10, line: line(a) }))
+const list = Object.values(P).filter((a) => roster[a.id] && a.sum > 0).map((a) => ({ id: a.id, n: a.n, t: roster[a.id].t, pos: roster[a.id].pos, g: a.g, avg: Math.round((a.sum / a.g) * 10) / 10, ax: Math.round((a.sum / a.g) * 1e4) / 1e4, line: line(a) }))
   .sort((x, y) => y.avg - x.avg || y.g - x.g);
 fs.writeFileSync(PFILE, JSON.stringify({ day: today, at: new Date().toISOString(), season, games: events.length, players: list }));
 console.log(`players.json: ${list.length} players.`);
