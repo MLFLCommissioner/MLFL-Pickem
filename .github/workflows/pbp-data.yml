@@ -12,9 +12,8 @@ jobs:
       - run: |
           mkdir -p espn
           for d in 20261206; do curl -sfL "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=$d" -o espn/sb-$d.json || true; done
-          ids=$(python3 -c "import json,glob;print(' '.join(e['id'] for f in glob.glob('espn/sb-20261206.json') for e in json.load(open(f)).get('events',[]) if 'ARI' in e.get('shortName','').split(' ')))")
+          ids="401873097 401873105"
           echo "ids: $ids"
           for id in $ids; do curl -sfL "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=$id" -o espn/g-$id.json; done
-          for t in 22 21; do curl -sfL "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/$t/roster" -o espn/roster-$t.json || true; done
           git config user.name bot; git config user.email bot@users.noreply.github.com
           git add espn; git commit -m "preview data" && git push
