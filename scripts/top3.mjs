@@ -52,13 +52,15 @@ let changed = false;
 // ---- 1. Final rankings for finished weeks ----
 for (const [n, w] of Object.entries(data.weeks || {})) {
   const games = Object.values(w.games || {});
-  if (w.t3top || !games.length || !games.every(done) || Number(n) < T3FROM) continue;
+  // Weeks saved before every player's rank was kept get just the ranks added (the Top 3 list itself stays as settled).
+  const backfill = !!(w.t3top && w.t3top.rk == null);
+  if ((w.t3top && !backfill) || !games.length || !games.every(done) || Number(n) < T3FROM) continue;
   // Wait 2 hours after the week's last game went final, so ESPN's box score fixes (a catch that was really a run,
   // a sack credited to someone else) are in before MVP picks are settled. Games saved before finAt existed count
   // as ending 3.5 hours after kickoff.
   const ended = games.filter((g) => !g.nc).map((g) => Date.parse(g.finAt || '') || (Date.parse(g.kick || '') + 3.5 * 3600e3)).filter((t) => !isNaN(t));
   const lastEnd = ended.length ? Math.max(...ended) : 0;
-  if (lastEnd && Date.now() - lastEnd < 2 * 3600e3) { console.log(`Week ${n}: every game is final; settling MVP picks after ${new Date(lastEnd + 2 * 3600e3).toISOString()}.`); continue; }
+  if (!backfill && lastEnd && Date.now() - lastEnd < 2 * 3600e3) { console.log(`Week ${n}: every game is final; settling MVP picks after ${new Date(lastEnd + 2 * 3600e3).toISOString()}.`); continue; }
   const live = games.filter((g) => !g.nc);
   const ids = {};
   for (const d of [...new Set(live.filter((g) => g.kick && !isNaN(Date.parse(g.kick))).map((g) => etDay(g.kick)))]) {
@@ -80,11 +82,15 @@ for (const [n, w] of Object.entries(data.weeks || {})) {
   }
   if (missing) { console.log(`Week ${n}: ${missing} game(s) not loaded yet; trying again next run.`); continue; }
   rankList(rows);
+  // Everyone else who played and rated above 0, as "id:rank" pairs, so each player's week rank can show on team sheets.
+  const rkAll = (skip) => rows.filter((x) => x.r > 0 && !skip.has(x.id)).map((x) => x.id + ':' + x.k).join(',');
+  if (backfill) { w.t3top.rk = rkAll(new Set(w.t3top.list.map((x) => String(x.id)))); console.log(`Week ${n}: added week ranks for every player.`); changed = true; continue; }
   w.t3top = { at: new Date().toISOString(), list: rows.filter((x) => x.k <= 60).map(({ id, n: nm, t, r, k }) => ({ id, n: nm, t, r, k })) };
   // Keep the finish of every player someone picked, even outside the top 60.
   const picked = new Set();
   for (const e of Object.values(data.entries || {})) { const t3 = e.weeks && e.weeks[n] && e.weeks[n].t3; if (t3 && t3.ids) t3.ids.forEach((i) => picked.add(String(i))); }
   for (const x of rows) if (x.k > 60 && picked.has(x.id)) w.t3top.list.push({ id: x.id, n: x.n, t: x.t, r: x.r, k: x.k });
+  w.t3top.rk = rkAll(new Set(w.t3top.list.map((x) => String(x.id))));
   console.log(`Week ${n}: saved final Top 3 rankings (${rows.length} players, #1 ${rows[0] && rows[0].n} ${rows[0] && rows[0].r}).`);
   changed = true;
 }
