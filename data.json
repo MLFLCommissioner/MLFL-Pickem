@@ -2727,6 +2727,452 @@
       "at": "2026-12-07T20:16:57.952Z"
      }
     }
+   },
+   "t3top": {
+    "at": "2026-12-08T07:24:55.931Z",
+    "list": [
+     {
+      "id": "4262921",
+      "n": "Justin Jefferson",
+      "t": "Vikings",
+      "r": 8.2,
+      "k": 1
+     },
+     {
+      "id": "4871023",
+      "n": "Carnell Tate",
+      "t": "Titans",
+      "r": 7,
+      "k": 2
+     },
+     {
+      "id": "4243253",
+      "n": "Jaylon Johnson",
+      "t": "Bears",
+      "r": 6.8,
+      "k": 3
+     },
+     {
+      "id": "4363538",
+      "n": "Chad Ryland",
+      "t": "Cardinals",
+      "r": 6.8,
+      "k": 4
+     },
+     {
+      "id": "4569923",
+      "n": "Andy Borregales",
+      "t": "Patriots",
+      "r": 6.7,
+      "k": 5
+     },
+     {
+      "id": "4040983",
+      "n": "Mack Wilson Sr.",
+      "t": "Cardinals",
+      "r": 6.4,
+      "k": 6
+     },
+     {
+      "id": "4373626",
+      "n": "Tyler Allgeier",
+      "t": "Cardinals",
+      "r": 6,
+      "k": 7
+     },
+     {
+      "id": "4431299",
+      "n": "Rome Odunze",
+      "t": "Bears",
+      "r": 5.9,
+      "k": 8
+     },
+     {
+      "id": "4361741",
+      "n": "Brock Purdy",
+      "t": "49ers",
+      "r": 5.9,
+      "k": 9
+     },
+     {
+      "id": "4426385",
+      "n": "Zach Charbonnet",
+      "t": "Seahawks",
+      "r": 5.9,
+      "k": 10
+     },
+     {
+      "id": "4362628",
+      "n": "Ja'Marr Chase",
+      "t": "Bengals",
+      "r": 5.8,
+      "k": 11
+     },
+     {
+      "id": "3117251",
+      "n": "Christian McCaffrey",
+      "t": "49ers",
+      "r": 5.6,
+      "k": 12
+     },
+     {
+      "id": "4869461",
+      "n": "Trey Smack",
+      "t": "Packers",
+      "r": 5.6,
+      "k": 13
+     },
+     {
+      "id": "4600981",
+      "n": "Pat Bryant",
+      "t": "Broncos",
+      "r": 5.4,
+      "k": 14
+     },
+     {
+      "id": "4567048",
+      "n": "Kenneth Walker III",
+      "t": "Chiefs",
+      "r": 5.4,
+      "k": 15
+     },
+     {
+      "id": "4869132",
+      "n": "Reggie Virgil",
+      "t": "Cardinals",
+      "r": 5.4,
+      "k": 16
+     },
+     {
+      "id": "3915535",
+      "n": "Denzel Ward",
+      "t": "Browns",
+      "r": 5.4,
+      "k": 17
+     },
+     {
+      "id": "4701936",
+      "n": "Matthew Golden",
+      "t": "Packers",
+      "r": 5.3,
+      "k": 18
+     },
+     {
+      "id": "3929630",
+      "n": "Saquon Barkley",
+      "t": "Eagles",
+      "r": 5.3,
+      "k": 19
+     },
+     {
+      "id": "4685759",
+      "n": "Jalen Carter",
+      "t": "Eagles",
+      "r": 5,
+      "k": 20
+     },
+     {
+      "id": "4596448",
+      "n": "Bucky Irving",
+      "t": "Buccaneers",
+      "r": 4.9,
+      "k": 21
+     },
+     {
+      "id": "4688380",
+      "n": "Cam Ward",
+      "t": "Titans",
+      "r": 4.9,
+      "k": 22
+     },
+     {
+      "id": "4429795",
+      "n": "Jahmyr Gibbs",
+      "t": "Lions",
+      "r": 4.9,
+      "k": 23
+     },
+     {
+      "id": "14880",
+      "n": "Kirk Cousins",
+      "t": "Vikings",
+      "r": 4.9,
+      "k": 24
+     },
+     {
+      "id": "4036378",
+      "n": "Jordan Love",
+      "t": "Packers",
+      "r": 4.9,
+      "k": 25
+     },
+     {
+      "id": "4249128",
+      "n": "Quentin Lake",
+      "t": "Rams",
+      "r": 4.9,
+      "k": 26
+     },
+     {
+      "id": "4362081",
+      "n": "Cameron Dicker",
+      "t": "Chargers",
+      "r": 4.8,
+      "k": 27
+     },
+     {
+      "id": "4426338",
+      "n": "Bo Nix",
+      "t": "Broncos",
+      "r": 4.6,
+      "k": 28
+     },
+     {
+      "id": "4240391",
+      "n": "Tommy DeVito",
+      "t": "Patriots",
+      "r": 4.5,
+      "k": 29
+     },
+     {
+      "id": "4035434",
+      "n": "Devin White",
+      "t": "Lions",
+      "r": 4.5,
+      "k": 30
+     },
+     {
+      "id": "4431611",
+      "n": "Caleb Williams",
+      "t": "Bears",
+      "r": 4.4,
+      "k": 31
+     },
+     {
+      "id": "4239996",
+      "n": "Travis Etienne Jr.",
+      "t": "Saints",
+      "r": 4.4,
+      "k": 32
+     },
+     {
+      "id": "4693644",
+      "n": "Ji'Ayir Brown",
+      "t": "49ers",
+      "r": 4.4,
+      "k": 33
+     },
+     {
+      "id": "4248528",
+      "n": "Christian Watson",
+      "t": "Packers",
+      "r": 4.2,
+      "k": 34
+     },
+     {
+      "id": "4685720",
+      "n": "Bryce Young",
+      "t": "Panthers",
+      "r": 4.2,
+      "k": 35
+     },
+     {
+      "id": "2985659",
+      "n": "Wil Lutz",
+      "t": "Broncos",
+      "r": 4.2,
+      "k": 36
+     },
+     {
+      "id": "4428512",
+      "n": "Kedon Slovis",
+      "t": "Cardinals",
+      "r": 4.1,
+      "k": 37
+     },
+     {
+      "id": "4428522",
+      "n": "Tykee Smith",
+      "t": "Buccaneers",
+      "r": 4.1,
+      "k": 38
+     },
+     {
+      "id": "3916903",
+      "n": "Dre Greenlaw",
+      "t": "49ers",
+      "r": 4.1,
+      "k": 38
+     },
+     {
+      "id": "15818",
+      "n": "Keenan Allen",
+      "t": "49ers",
+      "r": 4.1,
+      "k": 40
+     },
+     {
+      "id": "4241389",
+      "n": "CeeDee Lamb",
+      "t": "Cowboys",
+      "r": 4.1,
+      "k": 40
+     },
+     {
+      "id": "4569173",
+      "n": "Rhamondre Stevenson",
+      "t": "Patriots",
+      "r": 4.1,
+      "k": 42
+     },
+     {
+      "id": "4567406",
+      "n": "Ty'Ron Hopper",
+      "t": "Packers",
+      "r": 4.1,
+      "k": 43
+     },
+     {
+      "id": "4702555",
+      "n": "Jonah Coleman",
+      "t": "Broncos",
+      "r": 4,
+      "k": 44
+     },
+     {
+      "id": "4426331",
+      "n": "Nolan Smith Jr.",
+      "t": "Eagles",
+      "r": 4,
+      "k": 45
+     },
+     {
+      "id": "4429096",
+      "n": "Blake Corum",
+      "t": "Rams",
+      "r": 3.9,
+      "k": 46
+     },
+     {
+      "id": "4685472",
+      "n": "Tetairoa McMillan",
+      "t": "Panthers",
+      "r": 3.9,
+      "k": 47
+     },
+     {
+      "id": "4432762",
+      "n": "Shedeur Sanders",
+      "t": "Browns",
+      "r": 3.9,
+      "k": 48
+     },
+     {
+      "id": "3042519",
+      "n": "Aaron Jones Sr.",
+      "t": "Vikings",
+      "r": 3.9,
+      "k": 49
+     },
+     {
+      "id": "4429067",
+      "n": "Clark Phillips III",
+      "t": "Bears",
+      "r": 3.9,
+      "k": 50
+     },
+     {
+      "id": "3918298",
+      "n": "Josh Allen",
+      "t": "Bills",
+      "r": 3.8,
+      "k": 51
+     },
+     {
+      "id": "3916148",
+      "n": "Tony Pollard",
+      "t": "Titans",
+      "r": 3.8,
+      "k": 52
+     },
+     {
+      "id": "4241720",
+      "n": "Marcus Jones",
+      "t": "Patriots",
+      "r": 3.8,
+      "k": 53
+     },
+     {
+      "id": "4569682",
+      "n": "Audric Estime",
+      "t": "Saints",
+      "r": 3.8,
+      "k": 54
+     },
+     {
+      "id": "4373678",
+      "n": "Khalil Shakir",
+      "t": "Bills",
+      "r": 3.8,
+      "k": 55
+     },
+     {
+      "id": "4699354",
+      "n": "Harrison Wallace III",
+      "t": "Cardinals",
+      "r": 3.7,
+      "k": 56
+     },
+     {
+      "id": "3046779",
+      "n": "Jared Goff",
+      "t": "Lions",
+      "r": 3.7,
+      "k": 57
+     },
+     {
+      "id": "4426502",
+      "n": "Drake London",
+      "t": "Falcons",
+      "r": 3.7,
+      "k": 58
+     },
+     {
+      "id": "2473037",
+      "n": "Jason Myers",
+      "t": "Seahawks",
+      "r": 3.7,
+      "k": 59
+     },
+     {
+      "id": "17372",
+      "n": "Chris Boswell",
+      "t": "Steelers",
+      "r": 3.7,
+      "k": 60
+     },
+     {
+      "id": "4430807",
+      "n": "Bijan Robinson",
+      "t": "Falcons",
+      "r": 3.1,
+      "k": 80
+     },
+     {
+      "id": "3915511",
+      "n": "Joe Burrow",
+      "t": "Bengals",
+      "r": 3,
+      "k": 85
+     },
+     {
+      "id": "4430878",
+      "n": "Jaxon Smith-Njigba",
+      "t": "Seahawks",
+      "r": 1,
+      "k": 321
+     }
+    ]
    }
   }
  },
