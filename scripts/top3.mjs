@@ -39,7 +39,9 @@ function gameRatings(j) {
     const B = boxStats(bx, {}, fgPlays(j, tid)), seen = {};
     for (const l of [B.off, B.def, B.spc]) for (const x of l) {
       if (seen[x.p.id]) continue; seen[x.p.id] = 1;
-      out.push({ id: String(x.p.id), n: x.p.full || x.p.name, t: team, tid, r: x.r, rx: x.rx != null ? x.rx : x.r, p: x.p });
+      // Touchdowns he scored himself (rushing, receiving, returns, defense), for the Hat Trick achievement.
+      const td = ((x.p.o && (x.p.o.rtd || 0) + (x.p.o.wtd || 0)) || 0) + ((x.p.s && (x.p.s.krt || 0) + (x.p.s.prt || 0)) || 0) + ((x.p.d && (x.p.d.td || 0)) || 0);
+      out.push({ id: String(x.p.id), n: x.p.full || x.p.name, t: team, tid, r: x.r, rx: x.rx != null ? x.rx : x.r, td, p: x.p });
     }
   }
   return out;
@@ -53,7 +55,7 @@ let changed = false;
 for (const [n, w] of Object.entries(data.weeks || {})) {
   const games = Object.values(w.games || {});
   // Weeks saved before every player's rank was kept get just the ranks added (the Top 3 list itself stays as settled).
-  const backfill = !!(w.t3top && w.t3top.rk == null);
+  const backfill = !!(w.t3top && (w.t3top.rk == null || w.t3top.tdv == null));
   if ((w.t3top && !backfill) || !games.length || !games.every(done) || Number(n) < T3FROM) continue;
   // Wait 2 hours after the week's last game went final, so ESPN's box score fixes (a catch that was really a run,
   // a sack credited to someone else) are in before MVP picks are settled. Games saved before finAt existed count
@@ -78,18 +80,24 @@ for (const [n, w] of Object.entries(data.weeks || {})) {
     if (!eid) { missing++; continue; }
     const j = await get(API + 'summary?event=' + eid);
     if (!j) { missing++; continue; }
-    rows = rows.concat(gameRatings(j).map(({ id, n: nm, t, r, rx }) => ({ id, n: nm, t, r, rx })));
+    rows = rows.concat(gameRatings(j).map(({ id, n: nm, t, r, rx, td }) => ({ id, n: nm, t, r, rx, td })));
   }
   if (missing) { console.log(`Week ${n}: ${missing} game(s) not loaded yet; trying again next run.`); continue; }
   rankList(rows);
   // Everyone else who played and rated above 0, as "id:rank" pairs, so each player's week rank can show on team sheets.
   const rkAll = (skip) => rows.filter((x) => x.r > 0 && !skip.has(x.id)).map((x) => x.id + ':' + x.k).join(',');
-  if (backfill) { w.t3top.rk = rkAll(new Set(w.t3top.list.map((x) => String(x.id)))); console.log(`Week ${n}: added week ranks for every player.`); changed = true; continue; }
-  w.t3top = { at: new Date().toISOString(), list: rows.filter((x) => x.k <= 60).map(({ id, n: nm, t, r, k }) => ({ id, n: nm, t, r, k })) };
+  if (backfill) {
+    if (w.t3top.rk == null) w.t3top.rk = rkAll(new Set(w.t3top.list.map((x) => String(x.id))));
+    // Touchdowns for the saved list (3+ for Hat Trick); the ranks themselves stay as settled.
+    const tdOf = {}; rows.forEach((x) => { if (x.td) tdOf[x.id] = x.td; });
+    w.t3top.list.forEach((x) => { if (tdOf[String(x.id)]) x.td = tdOf[String(x.id)]; }); w.t3top.tdv = 1;
+    console.log(`Week ${n}: added week ranks and touchdowns.`); changed = true; continue;
+  }
+  w.t3top = { at: new Date().toISOString(), tdv: 1, list: rows.filter((x) => x.k <= 60).map(({ id, n: nm, t, r, k, td }) => (td ? { id, n: nm, t, r, k, td } : { id, n: nm, t, r, k })) };
   // Keep the finish of every player someone picked, even outside the top 60.
   const picked = new Set();
   for (const e of Object.values(data.entries || {})) { const t3 = e.weeks && e.weeks[n] && e.weeks[n].t3; if (t3 && t3.ids) t3.ids.forEach((i) => picked.add(String(i))); }
-  for (const x of rows) if (x.k > 60 && picked.has(x.id)) w.t3top.list.push({ id: x.id, n: x.n, t: x.t, r: x.r, k: x.k });
+  for (const x of rows) if (x.k > 60 && picked.has(x.id)) w.t3top.list.push(x.td ? { id: x.id, n: x.n, t: x.t, r: x.r, k: x.k, td: x.td } : { id: x.id, n: x.n, t: x.t, r: x.r, k: x.k });
   w.t3top.rk = rkAll(new Set(w.t3top.list.map((x) => String(x.id))));
   console.log(`Week ${n}: saved final Top 3 rankings (${rows.length} players, #1 ${rows[0] && rows[0].n} ${rows[0] && rows[0].r}).`);
   changed = true;
