@@ -48,6 +48,8 @@ export function gameCards(j, week, round, site) {
     const kind = p.kind, ppl = (p.people || []).filter((x) => x && x.id && !String(x.id).startsWith('n:'));
     if (kind === 'other' && /punt is blocked/i.test(String(p.rx || '')) && !/no play/i.test(String(p.rx || ''))) { const bp = blockedPunt(p, i); if (bp) out.push(bp); return; }
     if (!ppl.length || !['rush', 'pass', 'td', 'to', 'sack', 'fg', 'punt'].includes(kind) || /no play/i.test(p.title || '')) return;
+    // The player the play is about wasn't recognised (an odd play text): skip it rather than name the wrong player.
+    if (['rush', 'pass', 'td', 'fg', 'punt'].includes(kind) && p.people && p.people[0] && String(p.people[0].id || '').startsWith('n:')) return;
     const yd = Number(p.yd) || 0, ytez = (p.beg && p.beg.ytez) || 0, txt = String(p.rx || '');
     // Before the play: was the team with the ball behind, tied or ahead? (for go-ahead / game-winner)
     const prev = plays[i - 1] || {}, sa0 = prev.sa != null ? prev.sa : 0, sh0 = prev.sh != null ? prev.sh : 0;
