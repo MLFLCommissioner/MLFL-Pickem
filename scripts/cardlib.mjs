@@ -32,7 +32,7 @@ export function gameCards(j, week, round, site) {
   plays.forEach((p, i) => {
     const hw = typeof p.hw === 'number' ? p.hw : prevHw, off = p.tid === homeId ? 1 : -1, wpa = (hw - prevHw) * off; prevHw = hw;
     const kind = p.kind, ppl = (p.people || []).filter((x) => x && x.id && !String(x.id).startsWith('n:'));
-    if (!ppl.length || !['rush', 'pass', 'td', 'to', 'sack', 'fg'].includes(kind)) return;
+    if (!ppl.length || !['rush', 'pass', 'td', 'to', 'sack', 'fg'].includes(kind) || /no play/i.test(p.title || '')) return;
     const yd = Number(p.yd) || 0, ytez = (p.beg && p.beg.ytez) || 0, txt = String(p.rx || '');
     // Before the play: was the team with the ball behind, tied or ahead? (for go-ahead / game-winner)
     const prev = plays[i - 1] || {}, sa0 = prev.sa != null ? prev.sa : 0, sh0 = prev.sh != null ? prev.sh : 0;
@@ -58,14 +58,20 @@ export function gameCards(j, week, round, site) {
     if (fgGood && fgDist >= 50) tags.push(Math.floor(fgDist / 5) * 5 + '+ yds');
     if (!fgGood && yd >= 40) tags.push('Long');
     if (kind !== 'fg' && (p.fourth || (p.dd && /^4th/.test(p.dd) && (p.tags || []).some((t) => t[0] === 'fd')))) tags.push('4th down');
-    if (late && !tags.length) tags.push(p.q > 4 ? 'Overtime' : '4th qtr');
+    if (late && !tags.length && Math.abs(lead0) <= 8) tags.push(p.q > 4 ? 'Overtime' : 'Crunch time');
     if (round) tags.push(round);
     const type = isTD ? 'Touchdown' : turnover ? 'Defense' : kind === 'sack' ? 'Sack' : kind === 'fg' ? 'Field goal' : kind === 'rush' ? 'Rush' : 'Catch';
-    const a = ppl[0], b = ppl[1];
+    // Who the card is about, and the second name under it: the passer on a catch ("from"), the quarterback on a sack
+    // ("on") or a takeaway ("off"). Runs and kicks have just the one name.
+    let a = ppl[0], b = null, bl = '';
+    const offP = ppl.filter((x) => x.cat !== 'def' && x.role !== 'def'), defP = ppl.filter((x) => x.cat === 'def' || x.role === 'def');
+    if (kind === 'sack') { a = defP[0]; b = offP[0]; bl = 'on'; if (!a) return; }
+    else if (turnover) { a = defP[0] || ppl[0]; b = offP.find((x) => x.id !== a.id) || null; bl = 'off'; }
+    else if (/catch/i.test(p.title || '')) { b = ppl[1] || null; bl = 'from'; }
     const pct = (z) => Math.max(0, Math.min(100, Math.round(100 - z)));
     out.push({
       id: 'p' + p.id, k: 'p', w: week, rd: round || '', g: G.id, r, t: TIER_PLAY(r), ty: type, ti: p.title || '', tags: tags.slice(0, 3),
-      a: [a.id, a.full || a.name, names[a.tid] || ''], b: b ? [b.id, b.full || b.name] : null, tm: names[a.tid] || names[p.tid] || '',
+      a: [a.id, a.full || a.name, names[a.tid] || ''], b: b ? [b.id, b.full || b.name, bl] : null, tm: names[a.tid] || names[p.tid] || '',
       q: p.q, cl: p.clock || '', dd: p.dd || '', sc: [sa, sh], bar: p.beg && p.end ? [pct(p.beg.ytez), pct(p.end.ytez != null ? p.end.ytez : p.beg.ytez - yd)] : null,
       ga: G.a, gh: G.h, d: G.d, wo: walkOff ? 1 : 0, gw: heldOn && late ? 1 : 0, sb: round === 'Super Bowl' ? 1 : 0,
     });
