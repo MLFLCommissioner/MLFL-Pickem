@@ -1,1 +1,1 @@
-{"v": 655, "at": "2026-12-09", "note": "Staying signed in is sturdier: the site only forgets your sign-in if your passkey was changed, and asks the phone to keep its saved data."}
+{"v": 656, "at": "2026-12-09", "note": "Your sign-in is also saved in a second place on your phone, so it comes back if the browser clears the first."}

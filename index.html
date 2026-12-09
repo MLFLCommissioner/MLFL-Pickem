@@ -2472,15 +2472,21 @@ const gateOn=()=>players().some(p=>p.pin);
 const isVisitor=()=>gateOn()&&!S.isOwner&&!S.meOk&&!S.wantSignIn;
 const needGate=()=>gateOn()&&!S.isOwner&&!S.meOk&&!!S.wantSignIn;
 const mayEdit=k=>!!S.isOwner||!gateOn()||S.me===k;
+// A second copy of the sign-in in the phone's database, in case the browser clears the first (some Android phones do).
+function meIdb(v){return new Promise(res=>{try{const q=indexedDB.open('mlfl',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');
+  q.onsuccess=()=>{try{const t=q.result.transaction('kv',v===undefined?'readonly':'readwrite'),st=t.objectStore('kv');
+    if(v===undefined){const g=st.get('me');g.onsuccess=()=>res(g.result||null);g.onerror=()=>res(null);}
+    else{v===null?st.delete('me'):st.put(v,'me');t.oncomplete=()=>res(true);t.onerror=()=>res(false);}}catch(e){res(null);}};q.onerror=()=>res(null);}catch(e){res(null);}});}
 async function verifyMe(){
   let m=null;try{m=JSON.parse(ls.get('mlfl.me')||'null');}catch(e){}
+  if(!m||!m.x){try{const b=await meIdb();const bm=b&&JSON.parse(b);if(bm&&bm.k&&bm.x){m=bm;ls.set('mlfl.me',b);}}catch(e){}}
   const p=m&&players().find(x=>x.key===m.k);let h=null;try{h=p&&p.pin&&m.x?await pkPub(m.x):null;}catch(e){}
   // Only forget a saved sign-in when the passkey is known to be wrong (the commissioner changed it). If the player list didn't
   // load or the phone couldn't check it this time, keep it, and stay signed in if this page already was.
   if(h&&p&&h===p.pin)S.meOk={k:m.k};
-  else if(h&&p&&p.pin&&h!==p.pin){S.meOk=null;ls.del('mlfl.me');}
+  else if(h&&p&&p.pin&&h!==p.pin){S.meOk=null;ls.del('mlfl.me');meIdb(null);}
   else if(!(m&&S.meOk&&S.meOk.k===m.k))S.meOk=null;
-  if(S.meOk)try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
+  if(S.meOk){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}meIdb(JSON.stringify(m));}
   S.meChecked=true;
 }
 // The commissioner uses the site like every other player (passkey and all) unless Commissioner view is switched on.
@@ -4039,6 +4045,7 @@ setTimeout(()=>{try{cdSync();}catch(e){}},3000);setInterval(()=>{if(!document.hi
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[656,'2026-12-09','Your sign-in is also saved in a second place on your phone, so it comes back if the browser clears the first.'],
 [655,'2026-12-09','Staying signed in is sturdier: the site only forgets your sign-in if your passkey was changed, and asks the phone to keep its saved data.'],
 [654,'2026-12-09','One-card packs (Game Day) finish with Done instead of See all.'],
 [653,'2026-12-09','Punts and punter performances come up less often in packs.'],
@@ -6990,7 +6997,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=655,SITE_UPDATED='2026-12-09',SITE_NOTE='Staying signed in is sturdier: the site only forgets your sign-in if your passkey was changed, and asks the phone to keep its saved data.';
+const SITE_VERSION=656,SITE_UPDATED='2026-12-09',SITE_NOTE='Your sign-in is also saved in a second place on your phone, so it comes back if the browser clears the first.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
@@ -7521,7 +7528,7 @@ const acts={
     if(!p||!pw)return;
     const x=await pkDerive(k,pw),ok=p.pin&&await pkPub(x)===p.pin;
     if(!ok){S.gateFails=(S.gateFails||0)+1;await new Promise(r=>setTimeout(r,Math.min(8000,600*S.gateFails)));S.gateErr='That passkey is not right. Passkeys are case sensitive.';requestRender(true);setTimeout(()=>{const j=$('#gate-pw');if(j)j.focus();},30);return;}
-    ls.set('mlfl.me',JSON.stringify({k,x}));ls.del('mlfl.visitor');S.wantSignIn=false;S.meOk={k};S.gateK=null;S.gateErr='';S.gateFails=0;
+    ls.set('mlfl.me',JSON.stringify({k,x}));meIdb(JSON.stringify({k,x}));ls.del('mlfl.visitor');S.wantSignIn=false;S.meOk={k};S.gateK=null;S.gateErr='';S.gateFails=0;
     S.selPlayer=k;ls.set('mlfl.sel',k);S.view='picks';try{history.replaceState(null,'',location.pathname+location.search+'#picks');}catch(e){}
     toast('Signed in as '+p.name+'. This device will remember you.');requestRender(true);
   },
@@ -7556,7 +7563,7 @@ const acts={
     const k=S.me;if(!k)return;
     confirmBox('Sign out of '+pname(k)+'?','<p>You\'ll need your passkey to sign back in on this device. Any picks you haven\'t confirmed yet stay saved here.</p>','Sign out',()=>{acts.switchuser();S.wantSignIn=false;requestRender(true);});
   },
-  switchuser(){ls.del('mlfl.me');ls.del('mlfl.visitor');S.wantSignIn=true;S.meOk=null;S.gateK=null;S.gateErr='';S.view='picks';try{history.replaceState(null,'','#picks');}catch(e){}requestRender(true);window.scrollTo(0,0);},
+  switchuser(){ls.del('mlfl.me');meIdb(null);ls.del('mlfl.visitor');S.wantSignIn=true;S.meOk=null;S.gateK=null;S.gateErr='';S.view='picks';try{history.replaceState(null,'','#picks');}catch(e){}requestRender(true);window.scrollTo(0,0);},
   setpk(el){
     const k=el.dataset.k,gen=pkGenerate();
     $('#modal').innerHTML='<div class="overlay"><div class="dialog" role="dialog" aria-modal="true"><h2>New passkey for '+esc(pname(k))+'</h2><p>Use this one, or type your own. It needs at least 8 characters with a lowercase letter, a capital letter, a number and a symbol. Passkeys are case sensitive.</p><p><input type="text" id="pk-new" value="'+esc(gen)+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" size="22"> <button class="btn" id="pk-regen">New random</button></p><p class="err" id="pk-err"></p>'+(players().find(p=>p.key===k).pin?'<p class="muted small">Saving signs '+esc(pname(k))+' out on every device until they enter the new passkey.</p>':'')+'<div class="bar"><button class="btn primary" id="pk-yes">Save passkey</button><button class="btn" id="pk-no">Go back</button></div></div></div>';
