@@ -114,7 +114,8 @@ export function markUnreal(cards) {
     if (c.k === 'g' && c.hist) c.t = 'u';
     if (c.k === 'p') (byWeek[c.w] = byWeek[c.w] || []).push(c);
   });
-  Object.values(byWeek).forEach((L) => { const top = L.filter((c) => !c.fg || c.rd || c.fg >= 60).sort((x, y) => y.r - x.r)[0]; if (top) { top.t = 'u'; top.tags = ['Play of the week'].concat(top.tags.filter((t) => t !== 'Play of the week')).slice(0, 3); } });
+  Object.values(byWeek).forEach((L) => { const top = L.filter((c) => !c.fg || c.rd || c.fg >= 60).sort((x, y) => y.r - x.r)[0]; // The week's best play is Unreal only if it's rated 12.0 or more (or it's from the playoffs); otherwise it's a Master.
+    if (top) { top.t = top.r >= 12 || top.rd ? 'u' : 'm'; top.tags = ['Play of the week'].concat(top.tags.filter((t) => t !== 'Play of the week')).slice(0, 3); } });
   const sb = cards.filter((c) => c.sb);
   const sbWin = sb.filter((c) => c.k === 'p' && c.gw).sort((x, y) => y.r - x.r)[0], sbBest = sb.filter((c) => c.k === 'g').sort((x, y) => y.r - x.r)[0];
   [sbWin, sbBest].forEach((c) => { if (c) c.t = 'u'; });
