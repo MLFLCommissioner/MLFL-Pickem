@@ -377,7 +377,7 @@ td input[type=text]{width:8.5rem}td input[type=number]{width:4.6rem}
 .dialog h2{font-size:1.5rem}
 .dialog ul{margin:0;padding-left:20px}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);z-index:70;width:max-content;max-width:min(440px,calc(100% - 24px));display:flex;align-items:flex-start;gap:12px;padding:13px 16px 13px 13px;border-radius:14px;background:#0f1d1f;color:#eef5f5;border:1px solid rgba(255,255,255,.12);border-left:4px solid var(--tc,#f4c430);box-shadow:0 12px 32px rgba(0,0,0,.45);font-size:1rem;font-weight:600;line-height:1.4;cursor:pointer;animation:toastin .28s cubic-bezier(.2,1.2,.4,1) both}
-.tokpop{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:75;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:999px;background:rgba(20,20,20,.92);color:#f3efe6;border:1px solid rgba(242,201,76,.35);box-shadow:0 6px 20px rgba(0,0,0,.35);font:600 .9rem/1.2 Barlow,system-ui,sans-serif;white-space:nowrap;max-width:calc(100% - 24px);pointer-events:none;transform:translate(-50%,20px);opacity:0;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .3s}
+.tokpop{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:9999;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:999px;background:rgba(20,20,20,.92);color:#f3efe6;border:1px solid rgba(242,201,76,.35);box-shadow:0 6px 20px rgba(0,0,0,.35);font:600 .9rem/1.2 Barlow,system-ui,sans-serif;white-space:nowrap;max-width:calc(100% - 24px);pointer-events:none;transform:translate(-50%,20px);opacity:0;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .3s}
 .tokpop.on{transform:translate(-50%,0);opacity:1}.tokpop .mlt{margin:0}.tokpop b{color:#f2c94c;font-weight:800}.tokpop small{opacity:.7;font-weight:500;overflow:hidden;text-overflow:ellipsis}
 :root[data-theme="light"] .tokpop{background:rgba(255,255,255,.96);color:#1d1600;border-color:rgba(184,134,11,.45)}:root[data-theme="light"] .tokpop b{color:#8a6400}@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .tokpop{background:rgba(255,255,255,.96);color:#1d1600;border-color:rgba(184,134,11,.45)}:root:not([data-theme="dark"]) .tokpop b{color:#8a6400}}
 .toast.ok{--tc:#27a862}.toast.warn{--tc:#f2c94c}.toast.info{--tc:#f4c430}
@@ -882,7 +882,7 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .t3lk{flex:none;font-size:.7rem;font-weight:800;opacity:.6}
 .t3i{display:inline-grid;vertical-align:1px;margin-left:4px}
 .t3r{display:inline-block;font-size:.7rem;font-weight:900;padding:1px 6px;border-radius:6px;background:#2f9e5b;color:#fff;margin-left:4px;vertical-align:1px}
-.t3fin{flex:none;text-align:center;min-width:40px}.t3fin b{display:block;font-size:1rem}.t3fin small{font-size:.7rem;opacity:.65;font-weight:800;text-transform:uppercase}
+.t3fin{flex:none;text-align:center;min-width:40px}.t3fin b{display:block;font-size:1rem}.t3fin small{display:inline-block;font-size:.7rem;font-weight:800;text-transform:uppercase;color:inherit;opacity:.8;padding:2px 6px 3px;margin-top:3px;border-radius:6px;background:color-mix(in srgb,currentColor 9%,transparent);border:1px solid color-mix(in srgb,currentColor 14%,transparent);line-height:1.15}.t3fin small:empty{display:none}
 .t3pts{flex:none;min-width:36px;text-align:center;font-weight:900;border-radius:9px;padding:5px 0}.t3pts.p3{background:#4a3c14;color:#f2c94c}.t3pts.p2{background:rgba(219,230,240,.16);color:#dbe6f0}.t3pts.p1{background:rgba(224,153,94,.18);color:#e0995e}.t3pts.p0{background:var(--sunk);opacity:.6}
 .t3search{position:relative;margin-top:4px}.t3in{width:100%;font:inherit;font-size:.95rem;padding:11px 13px;border-radius:14px;border:2px solid var(--accent);background:var(--surface);color:inherit}
 .t3list{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:420px;background:var(--surface)}
@@ -1376,7 +1376,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 .achc.on{cursor:pointer;-webkit-tap-highlight-color:transparent}.achc.on:active{transform:scale(.98)}.achseg{display:flex;gap:6px;justify-content:center;margin:2px 0 12px}.achseg .pill{min-width:112px;justify-content:center;font-weight:800;background:transparent;color:#d8d2c8;border:1px solid rgba(255,255,255,.16)}.achseg .pill.on{background:#f2c94c;color:#1d1600;border-color:#f2c94c}.achlb{display:flex;flex-direction:column;gap:8px}.achlr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;background:#1a1918;border:1px solid rgba(255,255,255,.08);color:#f3efe6;font:inherit;cursor:pointer}.achlr.me{border-color:#f2c94c}.achlk{width:20px;text-align:center;font-weight:900;color:#a9a39a}.achlr .sav{flex:none;width:36px;height:36px;margin:0;font-size:.75rem}.achln{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.achln b{font-size:1rem}.achlt{display:flex;gap:4px}.achlt .achtier{min-width:24px;font-style:normal}.achlc{display:flex;align-items:baseline;gap:1px}.achlc b{font-size:1.3rem}.achlc small{color:#a9a39a;font-weight:700}.mlt{display:inline-grid;place-items:center;font:900 6.5px/1 Barlow;letter-spacing:0;color:#1d1600;background:radial-gradient(circle at 35% 30%,#fff3b8,#f2c94c 55%,#b8860b);border-radius:50%;width:19px;height:19px;margin-right:5px;vertical-align:-4px;box-shadow:0 1px 3px rgba(0,0,0,.4),inset 0 0 0 1.5px rgba(120,80,0,.45)}
 .mlhd{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 12px}.mlhd>div{display:flex;flex-direction:column}.mlhd b{font:800 1.5rem var(--display)}.mlhd small{color:var(--muted);font-weight:700}
 .mlbal{background:none;border:0;color:inherit;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:flex-end;font:900 1.4rem var(--display)}.mlbal small{font:700 .7rem Barlow;color:var(--muted)}.mlbal .mlt{font-size:8.5px;width:28px;height:28px;margin:0 0 3px}
-.mltabs,.mlwho,.mlfilt{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 0 12px}.mlwho .pill,.mlfilt .pill{font-size:.8rem}
+.mltabs,.mlq{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}.mlqs{width:100%;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f3efe6;font:500 1rem Barlow,system-ui,sans-serif}.mlqs::placeholder{color:#a8a095}.mlqr{display:flex;gap:6px;flex-wrap:wrap}.mlqr select{flex:1 1 30%;min-width:0;padding:7px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#1d1b19;color:#f3efe6;font:600 .8rem Barlow,system-ui,sans-serif}.mlqn{text-align:center;font-size:.75rem;opacity:.6;font-weight:700;margin:0 0 8px}h4 .mlqn{margin:0 0 0 6px;display:inline}.mlwho,.mlfilt{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 0 12px}.mlwho .pill,.mlfilt .pill{font-size:.8rem}
 .mltabs .pill.on,.ach .mlwho .pill,.ach .mlfilt .pill{background:transparent;color:#d8d2c8;border:1px solid rgba(255,255,255,.16)}.ach .mlfilt .pill small{color:inherit;opacity:.6}.mlwho .pill.on,.mlfilt .pill.on,.ach .mlwho .pill.on,.ach .mlfilt .pill.on{background:#f2c94c;color:#1d1600;border-color:#f2c94c}
 .mlpacks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;justify-items:center;margin:6px 0 16px}
 .mlpk{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.mlpk>b{font-weight:800}.mlpk>small{color:var(--muted);max-width:180px}.mlpk .btn{min-width:150px;justify-content:center}
@@ -3803,7 +3803,8 @@ function tokNew(k,st){try{const key='mlfl.tokSeen.'+k,seen=Number(ls.get(key)||0
   const top=Math.max(seen,...(st.led||[]).map(r=>Number(r.at)||0));if(top)ls.set(key,String(top));
   if(!L.length)return;const sum=L.reduce((a,r)=>a+Number(r.amt||0),0),first=cdLedLabel(L[0].ref)[0];
   tokPop(sum,L.length>1?first+' + '+(L.length-1)+' more':first);}catch(e){}}
-function tokPop(n,why){let el=document.getElementById('tokpop');if(el){el.remove();}
+function tokPop(n,why){if(tokPop.p&&tokPop.p.why!==why){n+=tokPop.p.n;why=tokPop.p.why.replace(/ \+ \d+ more$/,'')+' + more';}tokPop.p=null;
+  if(document.getElementById('achpop')||document.querySelector('.mlopen')){tokPop.p={n,why};clearTimeout(tokPop.w);tokPop.w=setTimeout(()=>{const q=tokPop.p;if(q){tokPop.p=null;tokPop(q.n,q.why);}},500);return;}let el=document.getElementById('tokpop');if(el){el.remove();}
   el=document.createElement('div');el.id='tokpop';el.className='tokpop';el.setAttribute('role','status');
   el.innerHTML=TOK_ICON+'<b>+'+tokFmt(n)+'</b><small>'+esc(why)+'</small>';document.body.appendChild(el);
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
@@ -3865,13 +3866,33 @@ function cdBinder(k){const mine=k===S.me,own=mine?(S.cd.st.own||[]):((S.cd.all&&
   if(!mine&&!S.cd.all){cdGet('*').then(j=>{if(j){S.cd.all=j;cdBinderRefresh();}});return '<p class="muted">Loading…</p>';}
   const ids=[...new Set(own.map(r=>r.c))];if(ids.some(id=>!cdCard(id))){cdNeed(ids).then(()=>cdBinderRefresh());}
   const count={};own.forEach(r=>{count[r.c]=(count[r.c]||0)+1;});
-  const f=S.cd.f,list=own.filter(r=>f==='all'||r.t===f).slice().sort(S.cd.sort==='rare'?((a,b)=>CT_ORDER[b.t]-CT_ORDER[a.t]||b.u-a.u):((a,b)=>b.u-a.u));
+  const f=S.cd.f;S.cd.bown=own;S.cd.bcount=count;S.cd.bmine=mine;
   const fav=mine?S.cd.st.fav:((S.cd.all.fav||[]).find(x=>x.k===k)||{}).u;
   const who='<div class="mlwho">'+players().map(p=>'<button class="pill'+(p.key===k?' on':'')+'" data-act="cdwho" data-k="'+esc(p.key)+'">'+esc(p.key===S.me?'Me':p.name)+'</button>').join('')+'</div>';
   const fl='<div class="mlfilt">'+['all','c','r','l','m','u'].map(t=>'<button class="pill'+(f===t?' on':'')+'" data-act="cdf" data-t="'+t+'">'+(t==='all'?'All':CT[t][0])+' <small>'+(t==='all'?own.length:own.filter(r=>r.t===t).length)+'</small></button>').join('')+
-    '<button class="pill" data-act="cdsort">'+(S.cd.sort==='rare'?'Rarest first':'Newest first')+'</button></div>';
+    '</div>'+cdQBar('b',own,S.cd.q,false);
   return who+fl+(mine?'':'<p class="muted small" style="text-align:center">'+esc(pname(k))+'\'s binder · <button class="linkbtn" data-act="cdtrade" data-k="'+esc(k)+'">Offer a trade</button></p>')+
-    (list.length?'<div class="mlgrid">'+list.map(r=>cardHtml(cdCard(r.c),{t:r.t,s:r.s,u:r.u,sz:'s',dup:count[r.c]>1?count[r.c]:0,fav:r.u===fav})).join('')+'</div>':'<p class="muted" style="text-align:center">'+(own.length?'No cards of that rarity yet.':mine?'No cards yet. Open a pack!':'No cards yet.')+'</p>');}
+    '<div class="mlgw">'+cdBinderList()+'</div>';}
+function cdBinderList(){const own=S.cd.bown||[],count=S.cd.bcount||{},mine=S.cd.bmine,k=S.cd.who||S.me,fav=mine?S.cd.st.fav:(((S.cd.all&&S.cd.all.fav)||[]).find(x=>x.k===k)||{}).u;
+  const list=cdFilter(own,S.cd.q,S.cd.f),fil=S.cd.f!=='all'||S.cd.q.s||S.cd.q.tm||S.cd.q.k;
+  return (fil&&own.length?'<p class="mlqn">'+list.length+' of '+own.length+' cards</p>':'')+(list.length?'<div class="mlgrid">'+list.map(r=>cardHtml(cdCard(r.c),{t:r.t,s:r.s,u:r.u,sz:'s',dup:count[r.c]>1?count[r.c]:0,fav:r.u===fav})).join('')+'</div>':'<p class="muted" style="text-align:center">'+(own.length?'No cards match.':mine?'No cards yet. Open a pack!':'No cards yet.')+'</p>');}
+
+// Search, team, type, rarity and sort for the binder ('b') and the trade picker ('t').
+S.cd.q=S.cd.q||{s:'',tm:'',k:'',sort:'rare'};
+function cdFilter(L,q,f){const s=String(q.s||'').trim().toLowerCase(),ws=s?s.split(/\s+/):[];
+  return L.filter(r=>{if(f&&f!=='all'&&r.t!==f)return false;const c=cdCard(r.c);if(!c)return !ws.length&&!q.tm&&!q.k;
+    if(q.k&&c.k!==q.k)return false;if(q.tm&&c.tm!==q.tm)return false;
+    if(ws.length){const h=[c.a&&c.a[1],c.tm,c.ty,cdTi(c.ti),(c.tags||[]).join(' '),(c.b||[]).map(x=>x[1]).join(' '),c.ga,c.gh,'week '+c.w,'wk '+c.w,'wk'+c.w,CT[r.t]?CT[r.t][0]:''].join(' ').toLowerCase();if(!ws.every(w=>h.includes(w)))return false;}
+    return true;}).sort(cdSorter(q.sort));}
+function cdSorter(k){const R=r=>{const c=cdCard(r.c);return c?Number(c.r)||0:0},W=r=>{const c=cdCard(r.c);return c?(Number(c.w)||0)+(c.rd?100:0):0};
+  return k==='rare'?(a,b)=>CT_ORDER[b.t]-CT_ORDER[a.t]||R(b)-R(a):k==='rate'?(a,b)=>R(b)-R(a)||CT_ORDER[b.t]-CT_ORDER[a.t]:k==='week'?(a,b)=>W(b)-W(a)||R(b)-R(a):k==='old'?(a,b)=>a.u-b.u:(a,b)=>b.u-a.u;}
+function cdQBar(sc,L,q,rar){const tms=[...new Set(L.map(r=>{const c=cdCard(r.c);return c&&c.tm;}).filter(Boolean))].sort();
+  const sel=(key,opts)=>'<select aria-label="'+key+'" onchange="cdQ(\''+sc+'\',\''+key+'\',this.value)">'+opts.map(([v,t])=>'<option value="'+esc(v)+'"'+(String(q[key]||'')===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>';
+  return '<div class="mlq"><input type="search" class="mlqs" placeholder="Search player, team or play" autocomplete="off" value="'+esc(q.s||'')+'" oninput="cdQ(\''+sc+'\',\'s\',this.value)">'+
+    '<div class="mlqr">'+sel('tm',[['','All teams']].concat(tms.map(t=>[t,t])))+sel('k',[['','All types'],['p','Plays'],['g','Performances']])+
+    (rar?sel('f',[['','All rarities']].concat(['c','r','l','m','u'].map(t=>[t,CT[t][0]]))):'')+
+    sel('sort',[['rare','Rarest'],['new','Newest'],['rate','Top rated'],['week','By week'],['old','Oldest']])+'</div></div>';}
+function cdQ(sc,key,v){if(sc==='t'){S.cd.tq[key]=v;cdTradeGrids();return;}S.cd.q[key]=v;const g=document.querySelector('.dialog.mlbd .mlgw');if(g)g.innerHTML=cdBinderList();}
 // The binder opens from your profile menu (under Achievements), as its own page.
 // Where your tokens came from (and went): tap your balance.
 function cdLedLabel(ref){const [type,rest]=[ref.slice(0,ref.indexOf(':')),ref.slice(ref.indexOf(':')+1)],wk=(rest.split('|')[1]||'');
@@ -3949,17 +3970,24 @@ async function cdOpenPack(kind,test){if(S.cd.busy)return;S.cd.busy=true;
     await wait(520);pk.querySelector('.mlo-card').innerHTML=cardBack(pulled[0]?pulled[0].t:'c');pk.classList.add('rise');await wait(650);pk.classList.add('drop');await wait(480);show();};}
 // ---- Offering a trade: pick some of your cards and some of theirs ----
 function cdLeft(at){const ms=Math.max(0,Number(at)+864e5-Date.now()),h=Math.floor(ms/3600e3),m=Math.floor(ms/60e3)%60;return h?h+'h '+m+'m':m+'m';}
-function cdTradeOpen(to,counter){const all=(S.cd.all&&S.cd.all.own)||[],mine=S.cd.st.own||[],theirs=all.filter(r=>r.k===to);S.cd.pick={to,give:new Set(counter?counter.give:[]),get:new Set(counter?counter.get:[]),id:counter?counter.id:0};
-  const grid=(L,side)=>'<div class="mlgrid sel">'+L.slice().sort((a,b)=>CT_ORDER[b.t]-CT_ORDER[a.t]).map(r=>((S.cd.st.lock||[]).includes(r.u)?'<div class="mlsel lock" title="Just traded">':'<div class="mlsel'+(S.cd.pick[side].has(r.u)?' on':'')+'" data-act="cdpick" data-s="'+side+'" data-u="'+r.u+'">')+cardHtml(cdCard(r.c),{t:r.t,s:r.s,sz:'xs'})+'</div>').join('')+'</div>';
+function cdTradeOpen(to,counter){S.cd.pick={to,give:new Set(counter?counter.give:[]),get:new Set(counter?counter.get:[]),id:counter?counter.id:0};S.cd.tq={s:'',tm:'',k:'',f:'',sort:'rare'};
+  const all=(S.cd.all&&S.cd.all.own)||[],mine=S.cd.st.own||[],theirs=all.filter(r=>r.k===to);
   $('#modal').innerHTML='<div class="overlay" data-act="mclose"><div class="dialog mem ach mltd" role="dialog" aria-modal="true" data-act="mstay"><button class="tdx mx" data-act="mclose" aria-label="Close">×</button><b class="mltd-h">'+(counter&&counter.id?'Counter offer to ':'Trade with ')+esc(pname(to))+'</b>'+
-    '<h4>You give</h4>'+(mine.length?grid(mine,'give'):'<p class="muted small">You have no cards.</p>')+'<h4>You get</h4>'+(theirs.length?grid(theirs,'get'):'<p class="muted small">They have no cards.</p>')+
-    '<div class="bar" style="justify-content:flex-end;margin-top:10px"><button class="btn primary" data-act="cdoffer">'+(counter&&counter.id?'Send counter offer':'Send offer')+'</button></div></div></div>';}
+    cdQBar('t',mine.concat(theirs),S.cd.tq,true)+'<div class="mltdg"></div>'+
+    '<div class="bar" style="justify-content:flex-end;margin-top:10px"><button class="btn primary" data-act="cdoffer">'+(counter&&counter.id?'Send counter offer':'Send offer')+'</button></div></div></div>';
+  cdTradeGrids();const ids=[...new Set(mine.concat(theirs).map(r=>r.c))];if(ids.some(id=>!cdCard(id)))cdNeed(ids).then(()=>{cdTradeGrids();const b=document.querySelector('.mltd .mlq');if(b&&document.activeElement&&!b.contains(document.activeElement))b.outerHTML=cdQBar('t',mine.concat(theirs),S.cd.tq,true);});}
+function cdTradeGrids(){const g=document.querySelector('.mltd .mltdg'),P=S.cd.pick;if(!g||!P)return;const all=(S.cd.all&&S.cd.all.own)||[],mine=S.cd.st.own||[],theirs=all.filter(r=>r.k===P.to),q=S.cd.tq;
+  const grid=(L0,side)=>{const L=cdFilter(L0,q,q.f||'all');return (L.length<L0.length?'<p class="mlqn">'+L.length+' of '+L0.length+' cards</p>':'')+(L.length?'<div class="mlgrid sel">'+L.map(r=>((S.cd.st.lock||[]).includes(r.u)?'<div class="mlsel lock" title="Just traded">':'<div class="mlsel'+(P[side].has(r.u)?' on':'')+'" data-act="cdpick" data-s="'+side+'" data-u="'+r.u+'">')+cardHtml(cdCard(r.c),{t:r.t,s:r.s,sz:'xs'})+'</div>').join('')+'</div>':'<p class="muted small">No cards match.</p>');};
+  const n=side=>P[side].size?' <small class="mlqn">'+P[side].size+' picked</small>':'';
+  g.innerHTML='<h4>You give'+n('give')+'</h4>'+(mine.length?grid(mine,'give'):'<p class="muted small">You have no cards.</p>')+'<h4>You get'+n('get')+'</h4>'+(theirs.length?grid(theirs,'get'):'<p class="muted small">They have no cards.</p>');}
+
 setTimeout(()=>{try{cdSync();}catch(e){}},3000);setInterval(()=>{if(!document.hidden)try{cdSync();}catch(e){}},300000);
 
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[637,'2026-12-09','Search, team, type and sort filters in the binder and trades (rarest first by default). MVP ratings sit in a small square. The token pop-up waits until an achievement card is closed.'],
 [636,'2026-12-09','MVP pick ratings are a little bigger.'],
 [635,'2026-12-09','Binder buttons are readable in light mode.'],
 [634,'2026-12-09','Card rating pills are centered, with a slightly smaller star.'],
@@ -6870,7 +6898,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=636,SITE_UPDATED='2026-12-09',SITE_NOTE='MVP pick ratings are a little bigger.';
+const SITE_VERSION=637,SITE_UPDATED='2026-12-09',SITE_NOTE='Search, team, type and sort filters in the binder and trades (rarest first by default). MVP ratings sit in a small square. The token pop-up waits until an achievement card is closed.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
@@ -7428,7 +7456,7 @@ const acts={
   async cdtrade(el){if(!S.cd.all){const j=await cdGet('*');if(j)S.cd.all=j;}cdTradeOpen(el.dataset.k);},
   async cdcounter(el){const t=(S.cd.st.trades||[]).find(x=>x.id===Number(el.dataset.id));if(!t)return;if(!S.cd.all){const j=await cdGet('*');if(j)S.cd.all=j;}
     cdTradeOpen(t.f,{id:t.id,give:t.get?t.get.split(',').map(Number):[],get:t.give?t.give.split(',').map(Number):[]});},
-  cdpick(el){const P=S.cd.pick;if(!P)return;const set=P[el.dataset.s],u=Number(el.dataset.u);if(set.has(u))set.delete(u);else set.add(u);el.classList.toggle('on',set.has(u));},
+  cdpick(el){const P=S.cd.pick;if(!P)return;const set=P[el.dataset.s],u=Number(el.dataset.u);if(set.has(u))set.delete(u);else set.add(u);el.classList.toggle('on',set.has(u));cdTradeGrids();},
   async cdoffer(){const P=S.cd.pick;if(!P||!(P.give.size||P.get.size))return toast('Pick at least one card.','warn');try{await cdPost(P.id?{cards:'counter',id:P.id,give:[...P.give],get:[...P.get]}:{cards:'offer',to:P.to,give:[...P.give],get:[...P.get]});$('#modal').innerHTML='';S.cd.tab='trades';toast('Offer sent.');requestRender(true);}catch(e){toast(e.message,'warn');}},
   achtest(el){if(document.getElementById('achpop'))return;const L=ACH.filter(a=>a.t===el.dataset.t);const a=L[Math.floor(Math.random()*L.length)];achPop(a.id,true);},achshow(el){if(document.getElementById('achpop'))return;achPop(el.dataset.id);},achtier(el){S.achTier=el.dataset.t;const d=$('.dialog.ach');if(d&&S.me)d.innerHTML=achView(S.me);},achmode(el){S.achMode=el.dataset.m;if(S.achMode==='board')S.achWho=null;const d=$('.dialog.ach');if(d&&S.me){d.innerHTML=achView(S.me);d.scrollTop=0;}},achwho(el){S.achWho=el.dataset.k;S.achMode='mine';S.achTier='all';const d=$('.dialog.ach');if(d&&S.me){d.innerHTML=achView(S.me);d.scrollTop=0;}},
   avrm(el){const k=el.dataset.k;confirmBox('Remove '+pname(k)+'\'s picture?','<p>Their initials come back everywhere.</p>','Remove',()=>avSave(k,'',true));},
