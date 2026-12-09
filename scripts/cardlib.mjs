@@ -73,7 +73,7 @@ export function gameCards(j, week, round, site) {
       id: 'p' + p.id, k: 'p', w: week, rd: round || '', g: G.id, r, t: TIER_PLAY(r), ty: type, ti: p.title || '', tags: tags.slice(0, 3),
       a: [a.id, a.full || a.name, names[a.tid] || ''], b: b ? [b.id, b.full || b.name, bl] : null, tm: names[a.tid] || names[p.tid] || '',
       q: p.q, cl: p.clock || '', dd: p.dd || '', sc: [sa, sh], bar: p.beg && p.end ? [pct(p.beg.ytez), pct(p.end.ytez != null ? p.end.ytez : p.beg.ytez - yd)] : null,
-      ga: G.a, gh: G.h, d: G.d, fs: [G.as, G.hs], wp: Math.round(Math.abs(wpa) * 100), tx: String(p.rx || '').replace(/\s+/g, ' ').replace(/\((?:Shotgun|No Huddle[^)]*|Pistol)\)\s*/gi, '').trim().slice(0, 170), wo: walkOff ? 1 : 0, gw: heldOn && late ? 1 : 0, sb: round === 'Super Bowl' ? 1 : 0,
+      ga: G.a, gh: G.h, d: G.d, fs: [G.as, G.hs], wp: Math.round(Math.abs(wpa) * 100), tx: String(p.rx || '').replace(/\s+/g, ' ').replace(/\((?:Shotgun|No Huddle[^)]*|Pistol)\)\s*/gi, '').trim().slice(0, 170), fg: fgGood ? fgDist : 0, wo: walkOff ? 1 : 0, gw: heldOn && late ? 1 : 0, sb: round === 'Super Bowl' ? 1 : 0,
     });
   });
   // ---- Performance cards ----
@@ -108,10 +108,13 @@ export function gameCards(j, week, round, site) {
 export function markUnreal(cards) {
   const byWeek = {};
   cards.forEach((c) => {
-    if ((c.k === 'p' && c.wo) || (c.k === 'g' && c.hist)) c.t = 'u';
+    // A walk-off field goal is a Master at best, unless it's in the playoffs or a 60+ yarder.
+    const bigKick = !c.fg || c.rd || c.fg >= 60;
+    if (c.k === 'p' && c.wo) c.t = bigKick ? 'u' : 'm';
+    if (c.k === 'g' && c.hist) c.t = 'u';
     if (c.k === 'p') (byWeek[c.w] = byWeek[c.w] || []).push(c);
   });
-  Object.values(byWeek).forEach((L) => { const top = L.slice().sort((x, y) => y.r - x.r)[0]; if (top) { top.t = 'u'; top.tags = ['Play of the week'].concat(top.tags.filter((t) => t !== 'Play of the week')).slice(0, 3); } });
+  Object.values(byWeek).forEach((L) => { const top = L.filter((c) => !c.fg || c.rd || c.fg >= 60).sort((x, y) => y.r - x.r)[0]; if (top) { top.t = 'u'; top.tags = ['Play of the week'].concat(top.tags.filter((t) => t !== 'Play of the week')).slice(0, 3); } });
   const sb = cards.filter((c) => c.sb);
   const sbWin = sb.filter((c) => c.k === 'p' && c.gw).sort((x, y) => y.r - x.r)[0], sbBest = sb.filter((c) => c.k === 'g').sort((x, y) => y.r - x.r)[0];
   [sbWin, sbBest].forEach((c) => { if (c) c.t = 'u'; });

@@ -59,6 +59,8 @@ Object.keys(S.weeks).map(Number).sort((a, b) => a - b).forEach((n) => {
 // site are paid by the relay from its own list.
 const tierOf = {}; (F.ACH || []).forEach((a) => { tierOf[a.id] = a.t; });
 Object.entries(A || {}).forEach(([k, U]) => Object.keys(U || {}).forEach((id) => { if (tierOf[id]) out.push([k, 'a|' + id, 'ach_' + tierOf[id], 1]); }));
+// God Packs: the season champion and whoever wins the Super Bowl week each get one.
+Object.entries(A || {}).forEach(([k, U]) => { if (U && U.champ) out.push([k, 'champ|' + ss, 'god', 1]); if (U && U.spoon) out.push([k, 'sb|' + ss, 'god', 1]); });
 fs.mkdirSync('cards', { recursive: true });
 const prev = fs.existsSync('cards/earn.json') ? fs.readFileSync('cards/earn.json', 'utf8') : '';
 const next = JSON.stringify({ e: out });
