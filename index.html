@@ -4736,6 +4736,8 @@ function pbpBuild(j,rosters){
     // Two players with the same initial and last name are written with more letters ("Bi.Robinson", "Br.Robinson"): match those first.
     const pm=String(n).match(/^([A-Z][a-z]+)\.\s?(.+)$/);if(pm){const pre=pm[1].toLowerCase(),ln=keyOf(pm[2]);const f=L=>(L||[]).find(x=>x.l===ln&&x.f.startsWith(pre));r=f(RL[tid])||Object.values(RL).map(f).find(Boolean)||null;}
     r=r||(roster[tid]&&roster[tid][k])||Object.values(roster).map(x=>x[k]).find(Boolean);
+    // Still not found (a player who goes by a nickname, like "Bam" Knight): the only one on his team with that last name.
+    if(!r){const lm=String(n).match(/\.\s?(.+)$/),ln=lm?keyOf(lm[1]):'';const L=(RL[tid]||[]).filter(x=>x.l===ln),ids=[...new Set(L.map(x=>x.id))];if(ids.length===1)r=L[0];}
     return r?{id:r.id,name:r.short,full:r.name,head:r.head,tid,cat:catOf[r.id]||'off'}:{id:'n:'+k,name:String(n).replace(/\.(?=[A-Z])/,'. '),full:'',head:'',tid};};
   // Running totals per player through the game.
   const tot={},T=p=>tot[p.id]=tot[p.id]||{rec:0,ry:0,car:0,ru:0,cmp:0,att:0,py:0,td:0,tkl:0,sk:0,int:0,it:0,skd:0,fgm:0,fga:0,pn:0,ret:0};
@@ -4773,7 +4775,7 @@ function pbpBuild(j,rosters){
       // "…TOUCHDOWN. TWO-POINT CONVERSION ATTEMPT. K.Slovis pass to H.Wallace is incomplete." is a TD catch, not an incompletion.
       let t=playClean(src).replace(/\s*TWO-POINT CONVERSION ATTEMPT\..*$/i,'');
       // A bobbled snap the same player picked back up: read the play from the run that followed.
-      t=t.replace(/^\S+ FUMBLES \(Aborted\) at (?:[A-Z]{2,3} )?\d+, (?:and recovers|recovered by [A-Z]{2,3}-\S+) at (?:[A-Z]{2,3} )?\d+\.\s+(?=[A-Z])/,'');
+      t=t.replace(/^.*?\bAborted\b.*?(?:and recovers|recovered by [A-Z]{2,3}-\S+) at (?:[A-Z]{2,3} )?\d+\.\s+(?=[A-Z])/,'');
       if(ret){const x=who(ret.who,def);const kick=/kickoff|punt/.test(ret.what);const r2=kick?who(ret.who,off):x;
         if(kick){const ko=String((st.team&&st.team.id)||'');}
         const pl=r2||x;P.title=ret.what==='interception'?'Pick six! '+ret.yd+'-yd interception return':ret.yd+'-yd '+ret.what+' return TD!';P.kind='td';
