@@ -6,24 +6,13 @@ import fs from 'node:fs';
 
 const CARD_FROM = 14; // results pay tokens from this week on
 const html = fs.readFileSync('index.html', 'utf8');
-// One top-level function, const or let from the page, by name (braces counted, strings skipped).
+// One top-level function, const or let from the page, by name: the shortest piece from its start to a line end
+// that parses as JavaScript (so braces inside strings and regular expressions can't fool it).
 function grab(name) {
-  const scan = (k, open, close, stopAtEnd) => {
-    let d = 0, q = null;
-    for (; k < html.length; k++) {
-      const c = html[k];
-      if (q) { if (c === '\\') { k++; continue; } if (c === q) q = null; continue; }
-      if (c === "'" || c === '"' || c === '`') { q = c; continue; }
-      if (open.includes(c)) d++;
-      else if (close.includes(c)) { d--; if (!stopAtEnd && !d) return k; }
-      else if (stopAtEnd && d === 0 && (c === ';' || c === '\n')) return k;
-    }
-    return k;
-  };
-  let i = html.search(new RegExp('\\n(async )?function ' + name + '\\('));
-  if (i >= 0) { i++; return html.slice(i, scan(html.indexOf('{', html.indexOf(')', i)), '{', '}', false) + 1); }
-  i = html.search(new RegExp('\\n(const|let) ' + name + '\\s*='));
-  if (i >= 0) { i++; return html.slice(i, scan(i, '{([', '})]', true) + 1); }
+  const parses = (code) => { try { new Function(code); return true; } catch (e) { return false; } };
+  let i = html.search(new RegExp('\\n(async )?function ' + name + '\\(|\\n(const|let) ' + name + '\\s*='));
+  if (i < 0) return null; i++;
+  for (let k = html.indexOf('\n', i); k > 0; k = html.indexOf('\n', k + 1)) { const piece = html.slice(i, k); if (parses(piece)) return piece; }
   return null;
 }
 const rd = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
