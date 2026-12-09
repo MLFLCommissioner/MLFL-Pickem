@@ -24,6 +24,8 @@ jobs:
           node-version: 20
       - name: Make cards
         run: node scripts/cards.mjs
+      - name: Work out tokens
+        run: node scripts/earn.mjs
       - name: Save them
         run: |
           mkdir -p cards
@@ -37,6 +39,7 @@ jobs:
             git fetch origin "$GITHUB_REF_NAME"
             git reset --hard "origin/$GITHUB_REF_NAME"
             node scripts/cards.mjs
+            node scripts/earn.mjs
             git add cards
             if git diff --cached --quiet; then exit 0; fi
             git commit -m "Add new cards"
