@@ -27,12 +27,27 @@ export function gameCards(j, week, round, site) {
   const R = site.pbpBuild(j, {});
   const plays = []; R.drives.forEach((d) => d.plays.forEach((p) => plays.push(p)));
   const out = [];
+  // Everyone in the box score, to find a blocked punt's blocker by his short name ("J.Smith").
+  const roster = [];
+  for (const bx of (j.boxscore && j.boxscore.players) || []) { const tid = String((bx.team && bx.team.id) || ''); for (const st of bx.statistics || []) for (const a of st.athletes || []) { const x = a.athlete || {}; if (x.id && !roster.some((r) => r.id === String(x.id))) roster.push({ id: String(x.id), full: x.displayName, short: (String(x.firstName || '')[0] || '') + '.' + String(x.lastName || ''), tid }); } }
+  const byShort = (n, tid) => { n = String(n || '').replace(/\s+/g, '').toLowerCase(); const L = roster.filter((r) => r.short.replace(/\s+/g, '').toLowerCase() === n); return L.find((r) => !tid || r.tid === tid) || L[0] || null; };
+  const blockedPunt = (p) => {
+    const txt = String(p.rx || ''), m = txt.match(/([A-Z][\w'-]*\.[\w'-]+(?: [\w'-]+)?) punt is BLOCKED by ([A-Z][\w'-]*\.[\w'-]+(?: (?!Center|RECOVERED)[\w'-]+)?)/i);
+    if (!m) return null; const defTid = Object.keys(names).find((t) => t !== String(p.tid)) || '';
+    const blk = byShort(m[2], defTid), pun = byShort(m[1], String(p.tid)); if (!blk) return null;
+    const close = p.q >= 4 && Math.abs((p.sh || 0) - (p.sa || 0)) <= 8, td = /TOUCHDOWN/i.test(txt), r = r1(4.2 + (td ? 1.6 : 0) + (close ? 1 : 0));
+    const tags = ['Blocked punt']; if (close) tags.push(p.q > 4 ? 'Overtime' : 'Crunch time'); if (round) tags.push(round);
+    return { id: 'p' + p.id, k: 'p', w: week, rd: round || '', g: G.id, r, t: TIER_PLAY(r), ty: td ? 'Touchdown' : 'Defense', ti: td ? 'Blocked punt TD' : 'Blocked punt', tags: tags.slice(0, 3),
+      a: [blk.id, blk.full, names[blk.tid] || ''], b: pun ? [pun.id, pun.full, 'on'] : null, tm: names[blk.tid] || '', q: p.q, cl: p.clock || '', dd: p.dd || '', sc: [p.sa || 0, p.sh || 0], bar: null,
+      ga: G.a, gh: G.h, d: G.d, fs: [G.as, G.hs], wp: 0, tx: txt.replace(/\s+/g, ' ').trim().slice(0, 340), fg: 0, wo: 0, gw: 0, sb: round === 'Super Bowl' ? 1 : 0 };
+  };
   // ---- Play cards ----
   let prevHw = 0.5;
   plays.forEach((p, i) => {
     const hw = typeof p.hw === 'number' ? p.hw : prevHw, off = p.tid === homeId ? 1 : -1, wpa = (hw - prevHw) * off; prevHw = hw;
     const kind = p.kind, ppl = (p.people || []).filter((x) => x && x.id && !String(x.id).startsWith('n:'));
-    if (!ppl.length || !['rush', 'pass', 'td', 'to', 'sack', 'fg'].includes(kind) || /no play/i.test(p.title || '')) return;
+    if (kind === 'other' && /punt is blocked/i.test(String(p.rx || '')) && !/no play/i.test(String(p.rx || ''))) { const bp = blockedPunt(p, i); if (bp) out.push(bp); return; }
+    if (!ppl.length || !['rush', 'pass', 'td', 'to', 'sack', 'fg', 'punt'].includes(kind) || /no play/i.test(p.title || '')) return;
     const yd = Number(p.yd) || 0, ytez = (p.beg && p.beg.ytez) || 0, txt = String(p.rx || '');
     // Before the play: was the team with the ball behind, tied or ahead? (for go-ahead / game-winner)
     const prev = plays[i - 1] || {}, sa0 = prev.sa != null ? prev.sa : 0, sh0 = prev.sh != null ? prev.sh : 0;
@@ -47,7 +62,16 @@ export function gameCards(j, week, round, site) {
     const isTD = kind === 'td' || /TOUCHDOWN/i.test(txt), fgDist = kind === 'fg' ? (yd || (Number((txt.match(/(\d+) yard field goal/i) || [])[1]) || 0)) : 0;
     const fgGood = kind === 'fg' && /is GOOD/i.test(txt);
     if (kind === 'fg' && !fgGood) return;
-    let r = 1 + Math.min(5, Math.max(0, kind === 'fg' ? 0 : yd) / 9) + (isTD ? 1.6 : 0) + (turnover ? 2 : 0) + (kind === 'sack' ? 0.8 : 0) + (fgGood ? Math.max(0, fgDist - 25) / 12 : 0)
+    // Punts: the distance, where it was downed (pinned deep is the point), and what it did to the game.
+    const isPunt = kind === 'punt', pY = isPunt ? (Number((txt.match(/punts (\d+) yards?/i) || [])[1]) || yd) : 0;
+    const tb = isPunt && /touchback/i.test(txt), retY = isPunt ? (Number((txt.match(/ for (-?\d+) yards?/i) || [])[1]) || 0) : 0;
+    // Where the other team took over, from its own goal line (after any return): ESPN gives it as their yards to go.
+    const endTk = p.end && p.end.tid && p.beg && String(p.end.tid) !== String(p.beg.tid) && p.end.ytez != null;
+    const spot = !isPunt ? 0 : tb ? 20 : endTk ? Math.max(0, 100 - p.end.ytez) : Math.max(0, Math.min(100, Number((txt.match(/ to [A-Z]{2,3} (\d+)/) || [])[1]) || 50) + Math.max(0, retY));
+    const pinned = isPunt && !tb && spot <= 20;
+    if (isPunt && /fumble|muff/i.test(txt) && !turnover) return;
+    let r = isPunt ? 1 + Math.max(0, pY - 35) / 8 + (pinned ? (spot <= 5 ? 1.5 : spot <= 10 ? 1 : 0.5) : 0) - (tb ? 0.4 : 0) + Math.min(2, Math.abs(wpa) * 13) + (late && Math.abs(lead0) <= 8 ? 0.6 : 0)
+      : 1 + Math.min(5, Math.max(0, kind === 'fg' ? 0 : yd) / 9) + (isTD ? 1.6 : 0) + (turnover ? 2 : 0) + (kind === 'sack' ? 0.8 : 0) + (fgGood ? Math.max(0, fgDist - 25) / 12 : 0)
       + Math.min(4.5, Math.abs(wpa) * 13) + (late && Math.abs(lead0) <= 8 ? 0.6 : 0) + (heldOn && late ? 1 : 0);
     r = r1(r);
     if (r < 2 && !isTD && !turnover) return; // the most ordinary plays (a 1-yd run) don't become cards
@@ -56,11 +80,12 @@ export function gameCards(j, week, round, site) {
     if (isTD && /intercept/i.test(txt)) tags.push('Pick-six'); else if (isTD && /fumble/i.test(txt) && turnover) tags.push('Scoop & score');
     if (turnover && !tags.includes('Pick-six')) tags.push(/intercept/i.test(txt) ? 'Interception' : 'Takeaway');
     if (fgGood && fgDist >= 50) tags.push(Math.floor(fgDist / 5) * 5 + '+ yds');
-    if (!fgGood && yd >= 40) tags.push('Long');
-    if (kind !== 'fg' && (p.fourth || (p.dd && /^4th/.test(p.dd) && (p.tags || []).some((t) => t[0] === 'fd')))) tags.push('4th down');
+    if (isPunt) { if (pinned) tags.push(spot <= 5 ? 'Pinned at the ' + spot : 'Inside the ' + (spot <= 10 ? 10 : 20)); if (pY >= 60) tags.push(Math.floor(pY / 5) * 5 + '+ yds'); }
+    else if (!fgGood && yd >= 40) tags.push('Long');
+    if (kind !== 'fg' && !isPunt && (p.fourth || (p.dd && /^4th/.test(p.dd) && (p.tags || []).some((t) => t[0] === 'fd')))) tags.push('4th down');
     if (late && !tags.length && Math.abs(lead0) <= 8) tags.push(p.q > 4 ? 'Overtime' : 'Crunch time');
     if (round) tags.push(round);
-    const type = isTD ? 'Touchdown' : turnover ? 'Defense' : kind === 'sack' ? 'Sack' : kind === 'fg' ? 'Field goal' : kind === 'rush' ? 'Rush' : 'Catch';
+    const type = isTD ? 'Touchdown' : turnover ? 'Defense' : kind === 'sack' ? 'Sack' : kind === 'fg' ? 'Field goal' : isPunt ? 'Punt' : kind === 'rush' ? 'Rush' : 'Catch';
     // Who the card is about, and the second name under it: the passer on a catch ("from"), the quarterback on a sack
     // ("on") or a takeaway ("off"). Runs and kicks have just the one name.
     let a = ppl[0], b = null, bl = '';
@@ -72,7 +97,7 @@ export function gameCards(j, week, round, site) {
     out.push({
       id: 'p' + p.id, k: 'p', w: week, rd: round || '', g: G.id, r, t: TIER_PLAY(r), ty: type, ti: p.title || '', tags: tags.slice(0, 3),
       a: [a.id, a.full || a.name, names[a.tid] || ''], b: b ? [b.id, b.full || b.name, bl] : null, tm: names[a.tid] || names[p.tid] || '',
-      q: p.q, cl: p.clock || '', dd: p.dd || '', sc: [sa, sh], bar: p.beg && p.end ? [pct(p.beg.ytez), pct(p.end.ytez != null ? p.end.ytez : p.beg.ytez - yd)] : null,
+      q: p.q, cl: p.clock || '', dd: p.dd || '', sc: [sa, sh], bar: isPunt ? [pct(Math.min(99, spot - Math.max(0, retY) + pY)), pct(spot)] : p.beg && p.end ? [pct(p.beg.ytez), pct(isPunt ? spot : p.end.ytez != null ? p.end.ytez : p.beg.ytez - yd)] : null,
       ga: G.a, gh: G.h, d: G.d, fs: [G.as, G.hs], wp: Math.round(Math.abs(wpa) * 100), tx: (String(p.rx || '').replace(/\s+/g, ' ').replace(/\((?:Shotgun|No Huddle[^)]*|Pistol)\)\s*/gi, '').replace(/\s*\*\*.*$/, '').trim()).replace(/^([\s\S]{341,})$/, (t) => t.slice(0, Math.max(t.lastIndexOf('. ', 340) + 1, 200))), fg: fgGood ? fgDist : 0, wo: walkOff ? 1 : 0, gw: heldOn && late ? 1 : 0, sb: round === 'Super Bowl' ? 1 : 0,
     });
   });
@@ -81,22 +106,27 @@ export function gameCards(j, week, round, site) {
     const tid = String((bx.team && bx.team.id) || ''), team = names[tid] || '';
     const B = site.boxStats(bx, {}, site.fgPlays(j, tid)), seen = {};
     for (const l of [B.off, B.def, B.spc]) for (const x of l) {
-      if (seen[x.p.id] || !(x.r >= 2.5)) continue; seen[x.p.id] = 1;
       const o = x.p.o || {}, d = x.p.d || {}, s = x.p.s || {};
-      let st;
+      // Every punter who punts gets a performance, rated on his own scale: average (over at least 4 punts), pinned inside the 20, the long one.
+      const punter = s.pn > 0 && (x.p.pos === 'P' || !(o.att || o.car || o.rec || s.fga || s.xpa));
+      if (seen[x.p.id] || (!punter && !(x.r >= 2.5))) continue; seen[x.p.id] = 1;
+      let st, pr = null;
+      if (punter) { st = [[s.pa || 0, 'AVG'], [s.p20 || 0, 'IN 20'], [s.pn, 'PUNTS']]; pr = r1(Math.max(1, 1 + Math.max(0, (s.pa || 0) - 40) / 3.5 * Math.min(1, s.pn / 4) + (s.p20 || 0) * 0.6 + ((s.plg || 0) >= 65 ? 0.8 : 0) - (s.ptb || 0) * 0.3)); }
+      else
       if (o.att) st = [[o.py || 0, 'YDS'], [o.ptd || 0, 'TD'], [o.int || 0, 'INT']];
       else if ((o.car || 0) + (o.rec || 0)) { const ry = o.ry || 0, wy = o.wy || 0; st = ry >= wy ? [[ry + wy, 'YDS'], [(o.rtd || 0) + (o.wtd || 0), 'TD'], [o.car || 0, 'CAR']] : [[ry + wy, 'YDS'], [(o.rtd || 0) + (o.wtd || 0), 'TD'], [o.rec || 0, 'REC']]; }
       else if (d.tkl != null || d.sk || d.int) st = [[d.tkl || 0, 'TKL'], [d.sk || 0, 'SACK'], [d.int || d.pd || 0, d.int ? 'INT' : 'PD']];
       else if (s.fga != null || s.xpa != null) st = [[(s.fgm || 0) + '/' + (s.fga || 0), 'FG'], [s.flg || 0, 'LNG'], [(s.xpm || 0) + '/' + (s.xpa || 0), 'XP']];
       else continue;
       const yds = Number(st[0][0]) || 0, tds = (o.ptd || 0) + (o.rtd || 0) + (o.wtd || 0) + (d.td || 0);
-      const hist = x.r >= 10 && (yds >= 250 || tds >= 5);
+      const hist = !punter && x.r >= 10 && (yds >= 250 || tds >= 5);
       const tags = [];
       if (yds >= 100 && st[0][1] === 'YDS') tags.push(Math.floor(yds / 50) * 50 + '+ yds');
       if (tds >= 2) tags.push(tds + ' TD');
       if ((d.sk || 0) >= 2) tags.push(d.sk + ' sacks');
+      if (punter) { if ((s.pa || 0) >= 50 && s.pn >= 3) tags.push('50+ avg'); if ((s.p20 || 0) >= 3) tags.push(s.p20 + ' inside 20'); if ((s.plg || 0) >= 60) tags.push('Long ' + s.plg); }
       if (round) tags.push(round);
-      out.push({ id: 'g' + G.id + '-' + x.p.id, k: 'g', w: week, rd: round || '', g: G.id, r: r1(x.rx != null ? x.rx : x.r), t: TIER_PERF(x.r), ty: 'Performance',
+      out.push({ id: 'g' + G.id + '-' + x.p.id, k: 'g', w: week, rd: round || '', g: G.id, r: pr != null ? pr : r1(x.rx != null ? x.rx : x.r), t: TIER_PERF(pr != null ? pr : x.r), ty: 'Performance',
         a: [x.p.id, x.p.full || x.p.name, team], tm: team, pos: x.p.pos || '', st, ln: String(x.full || x.line || '').slice(0, 140), tags: tags.slice(0, 3), ga: G.a, gh: G.h, fs: [G.as, G.hs], d: G.d, hist: hist ? 1 : 0, sb: round === 'Super Bowl' ? 1 : 0 });
     }
   }
