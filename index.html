@@ -4035,6 +4035,7 @@ setTimeout(()=>{try{cdSync();}catch(e){}},3000);setInterval(()=>{if(!document.hi
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[647,'2026-12-09','Play-by-play and cards: players written with two letters (Bi.Robinson, Br.Robinson) and bobbled snaps get the right player.'],
 [646,'2026-12-09','Go to play opens the play itself. Plays after a bobbled snap show the right player.'],
 [645,'2026-12-09','Go to play opens All plays and scrolls to the play.'],
 [644,'2026-12-09','Go to play / Go to game from a card opens the right game.'],
@@ -4719,19 +4720,22 @@ function pbpBuild(j,rosters){
   const homeId=(cs.find(c=>c.homeAway==='home')||{}).id||'',awayId=(cs.find(c=>c.homeAway==='away')||{}).id||'';
   // Roster from the box score: "P.Mahomes" style keys per team, with headshots.
   const strip=s=>String(s||'').replace(/\s+(Jr\.?|Sr\.?|II|III|IV|V)$/i,'').trim();
-  const roster={};
+  const roster={},RL={};
   // Which list each player is on in the team panel (offense, defense or special teams), so tapping his photo opens the right one.
   const qbs=new Set(),catOf={},CW={passing:'off',rushing:'off',receiving:'off',defensive:'def',interceptions:'def',kicking:'spc',punting:'spc',kickReturns:'spc',puntReturns:'spc'},CR={off:0,def:1,spc:2};
   (((j.boxscore||{}).players)||[]).forEach(tp=>{const tid=String((tp.team&&tp.team.id)||'');roster[tid]=roster[tid]||{};
     (tp.statistics||[]).forEach(cat=>(cat.athletes||[]).forEach(a=>{const at=a.athlete||{};if(!at.id)return;
       const cw=CW[cat.name];if(cw&&(catOf[at.id]==null||CR[cw]<CR[catOf[at.id]]))catOf[at.id]=cw;if(cat.name==='passing')qbs.add(String(at.id));
       const k=(String(at.firstName||at.displayName||'').charAt(0)+'.'+strip(at.lastName||String(at.displayName||'').split(' ').slice(1).join(' '))).toLowerCase().replace(/\s+/g,'');
-      roster[tid][k]={id:String(at.id),name:at.displayName||'',short:String(at.firstName||'').charAt(0)+'. '+strip(at.lastName||''),head:'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+at.id+'.png&w=200&h=146'};}));});
+      (RL[tid]=RL[tid]||[]).push({f:String(at.firstName||at.displayName||'').toLowerCase(),l:strip(at.lastName||String(at.displayName||'').split(' ').slice(1).join(' ')).toLowerCase().replace(/\s+/g,''),id:String(at.id),name:at.displayName||'',short:String(at.firstName||'').charAt(0)+'. '+strip(at.lastName||''),head:'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+at.id+'.png&w=200&h=146'});roster[tid][k]={id:String(at.id),name:at.displayName||'',short:String(at.firstName||'').charAt(0)+'. '+strip(at.lastName||''),head:'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+at.id+'.png&w=200&h=146'};}));});
   Object.entries(rosters||{}).forEach(([tid,list])=>{roster[tid]=roster[tid]||{};(list||[]).forEach(at=>{if(!at||!at.id)return;
     const k=(String(at.firstName||at.displayName||'').charAt(0)+'.'+strip(at.lastName||String(at.displayName||'').split(' ').slice(1).join(' '))).toLowerCase().replace(/\s+/g,'');
-    if(!roster[tid][k])roster[tid][k]={id:String(at.id),name:at.displayName||'',short:String(at.firstName||'').charAt(0)+'. '+strip(at.lastName||''),head:'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+at.id+'.png&w=200&h=146'};});});
+    (RL[tid]=RL[tid]||[]).push({f:String(at.firstName||at.displayName||'').toLowerCase(),l:strip(at.lastName||String(at.displayName||'').split(' ').slice(1).join(' ')).toLowerCase().replace(/\s+/g,''),id:String(at.id),name:at.displayName||'',short:String(at.firstName||'').charAt(0)+'. '+strip(at.lastName||''),head:'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+at.id+'.png&w=200&h=146'});if(!roster[tid][k])roster[tid][k]={id:String(at.id),name:at.displayName||'',short:String(at.firstName||'').charAt(0)+'. '+strip(at.lastName||''),head:'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+at.id+'.png&w=200&h=146'};});});
   const keyOf=n=>String(n||'').replace(/\s+(Jr\.?|Sr\.?|II|III|IV|V)$/i,'').toLowerCase().replace(/\s+/g,'');
-  const who=(n,tid)=>{if(!n)return null;const k=keyOf(n),r=(roster[tid]&&roster[tid][k])||Object.values(roster).map(x=>x[k]).find(Boolean);
+  const who=(n,tid)=>{if(!n)return null;const k=keyOf(n);let r=null;
+    // Two players with the same initial and last name are written with more letters ("Bi.Robinson", "Br.Robinson"): match those first.
+    const pm=String(n).match(/^([A-Z][a-z]+)\.\s?(.+)$/);if(pm){const pre=pm[1].toLowerCase(),ln=keyOf(pm[2]);const f=L=>(L||[]).find(x=>x.l===ln&&x.f.startsWith(pre));r=f(RL[tid])||Object.values(RL).map(f).find(Boolean)||null;}
+    r=r||(roster[tid]&&roster[tid][k])||Object.values(roster).map(x=>x[k]).find(Boolean);
     return r?{id:r.id,name:r.short,full:r.name,head:r.head,tid,cat:catOf[r.id]||'off'}:{id:'n:'+k,name:String(n).replace(/\.(?=[A-Z])/,'. '),full:'',head:'',tid};};
   // Running totals per player through the game.
   const tot={},T=p=>tot[p.id]=tot[p.id]||{rec:0,ry:0,car:0,ru:0,cmp:0,att:0,py:0,td:0,tkl:0,sk:0,int:0,it:0,skd:0,fgm:0,fga:0,pn:0,ret:0};
@@ -4769,7 +4773,7 @@ function pbpBuild(j,rosters){
       // "…TOUCHDOWN. TWO-POINT CONVERSION ATTEMPT. K.Slovis pass to H.Wallace is incomplete." is a TD catch, not an incompletion.
       let t=playClean(src).replace(/\s*TWO-POINT CONVERSION ATTEMPT\..*$/i,'');
       // A bobbled snap the same player picked back up: read the play from the run that followed.
-      t=t.replace(/^\S+ FUMBLES \(Aborted\) at (?:[A-Z]{2,3} )?\d+, and recovers at (?:[A-Z]{2,3} )?\d+\.\s+(?=[A-Z])/,'');
+      t=t.replace(/^\S+ FUMBLES \(Aborted\) at (?:[A-Z]{2,3} )?\d+, (?:and recovers|recovered by [A-Z]{2,3}-\S+) at (?:[A-Z]{2,3} )?\d+\.\s+(?=[A-Z])/,'');
       if(ret){const x=who(ret.who,def);const kick=/kickoff|punt/.test(ret.what);const r2=kick?who(ret.who,off):x;
         if(kick){const ko=String((st.team&&st.team.id)||'');}
         const pl=r2||x;P.title=ret.what==='interception'?'Pick six! '+ret.yd+'-yd interception return':ret.yd+'-yd '+ret.what+' return TD!';P.kind='td';
@@ -6957,7 +6961,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=646,SITE_UPDATED='2026-12-09',SITE_NOTE='Go to play opens the play itself. Plays after a bobbled snap show the right player.';
+const SITE_VERSION=647,SITE_UPDATED='2026-12-09',SITE_NOTE='Play-by-play and cards: players written with two letters (Bi.Robinson, Br.Robinson) and bobbled snaps get the right player.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){

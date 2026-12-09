@@ -48,8 +48,6 @@ export function gameCards(j, week, round, site) {
     const kind = p.kind, ppl = (p.people || []).filter((x) => x && x.id && !String(x.id).startsWith('n:'));
     if (kind === 'other' && /punt is blocked/i.test(String(p.rx || '')) && !/no play/i.test(String(p.rx || ''))) { const bp = blockedPunt(p, i); if (bp) out.push(bp); return; }
     if (!ppl.length || !['rush', 'pass', 'td', 'to', 'sack', 'fg', 'punt'].includes(kind) || /no play/i.test(p.title || '')) return;
-    // The player the play is about wasn't recognised (an odd play text): skip it rather than name the wrong player.
-    if (['rush', 'pass', 'td', 'fg', 'punt'].includes(kind) && p.people && p.people[0] && String(p.people[0].id || '').startsWith('n:')) return;
     const yd = Number(p.yd) || 0, ytez = (p.beg && p.beg.ytez) || 0, txt = String(p.rx || '');
     // Before the play: was the team with the ball behind, tied or ahead? (for go-ahead / game-winner)
     const prev = plays[i - 1] || {}, sa0 = prev.sa != null ? prev.sa : 0, sh0 = prev.sh != null ? prev.sh : 0;
@@ -94,11 +92,17 @@ export function gameCards(j, week, round, site) {
     const offP = ppl.filter((x) => x.cat !== 'def' && x.role !== 'def'), defP = ppl.filter((x) => x.cat === 'def' || x.role === 'def');
     if (kind === 'sack') { a = defP[0]; b = offP[0]; bl = 'on'; if (!a) return; }
     else if (turnover) { a = defP[0] || ppl[0]; b = offP.find((x) => x.id !== a.id) || null; bl = 'off'; }
-    else if (/catch/i.test(p.title || '')) { b = ppl[1] || null; bl = 'from'; }
+    else if (/catch/i.test(p.title || '')) { b = (p.people || [])[1] || null; bl = 'from'; }
+    // The player the play is about comes first in the play; if he wasn't recognised by name, keep him (no photo) rather than
+    // hand the card to the next name in the play (often the tackler).
+    if (kind !== 'sack' && !turnover && p.people && p.people[0]) a = p.people[0];
+    const unk = (x) => x && String(x.id || '').startsWith('n:');
+    if (unk(a)) a = { id: '', full: String(a.name || '').replace(/\.\s?/, '. '), tid: p.tid };
+    if (unk(b)) b = { id: '', full: String(b.name || '').replace(/\.\s?/, '. '), tid: b.tid };
     const pct = (z) => Math.max(0, Math.min(100, Math.round(100 - z)));
     out.push({
       id: 'p' + p.id, k: 'p', w: week, rd: round || '', g: G.id, r, t: TIER_PLAY(r), ty: type, ti: p.title || '', tags: tags.slice(0, 3),
-      a: [a.id, a.full || a.name, names[a.tid] || ''], b: b ? [b.id, b.full || b.name, bl] : null, tm: names[a.tid] || names[p.tid] || '',
+      a: [a.id, a.full || a.name, names[a.tid] || names[p.tid] || ''], b: b ? [b.id, b.full || b.name, bl] : null, tm: names[a.tid] || names[p.tid] || '',
       q: p.q, cl: p.clock || '', dd: p.dd || '', sc: [sa, sh], bar: isPunt ? [pct(Math.min(99, spot - Math.max(0, retY) + pY)), pct(spot)] : p.beg && p.end ? [pct(p.beg.ytez), pct(isPunt ? spot : p.end.ytez != null ? p.end.ytez : p.beg.ytez - yd)] : null,
       ga: G.a, gh: G.h, d: G.d, fs: [G.as, G.hs], wp: Math.round(Math.abs(wpa) * 100), tx: (String(p.rx || '').replace(/\s+/g, ' ').replace(/\((?:Shotgun|No Huddle[^)]*|Pistol)\)\s*/gi, '').replace(/\s*\*\*.*$/, '').trim()).replace(/^([\s\S]{341,})$/, (t) => t.slice(0, Math.max(t.lastIndexOf('. ', 340) + 1, 200))), fg: fgGood ? fgDist : 0, wo: walkOff ? 1 : 0, gw: heldOn && late ? 1 : 0, sb: round === 'Super Bowl' ? 1 : 0,
     });
