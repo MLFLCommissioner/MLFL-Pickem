@@ -73,7 +73,7 @@ export function gameCards(j, week, round, site) {
       id: 'p' + p.id, k: 'p', w: week, rd: round || '', g: G.id, r, t: TIER_PLAY(r), ty: type, ti: p.title || '', tags: tags.slice(0, 3),
       a: [a.id, a.full || a.name, names[a.tid] || ''], b: b ? [b.id, b.full || b.name, bl] : null, tm: names[a.tid] || names[p.tid] || '',
       q: p.q, cl: p.clock || '', dd: p.dd || '', sc: [sa, sh], bar: p.beg && p.end ? [pct(p.beg.ytez), pct(p.end.ytez != null ? p.end.ytez : p.beg.ytez - yd)] : null,
-      ga: G.a, gh: G.h, d: G.d, wo: walkOff ? 1 : 0, gw: heldOn && late ? 1 : 0, sb: round === 'Super Bowl' ? 1 : 0,
+      ga: G.a, gh: G.h, d: G.d, fs: [G.as, G.hs], wp: Math.round(Math.abs(wpa) * 100), tx: String(p.rx || '').replace(/\s+/g, ' ').replace(/\((?:Shotgun|No Huddle[^)]*|Pistol)\)\s*/gi, '').trim().slice(0, 170), wo: walkOff ? 1 : 0, gw: heldOn && late ? 1 : 0, sb: round === 'Super Bowl' ? 1 : 0,
     });
   });
   // ---- Performance cards ----
@@ -97,7 +97,7 @@ export function gameCards(j, week, round, site) {
       if ((d.sk || 0) >= 2) tags.push(d.sk + ' sacks');
       if (round) tags.push(round);
       out.push({ id: 'g' + G.id + '-' + x.p.id, k: 'g', w: week, rd: round || '', g: G.id, r: r1(x.rx != null ? x.rx : x.r), t: TIER_PERF(x.r), ty: 'Performance',
-        a: [x.p.id, x.p.full || x.p.name, team], tm: team, pos: x.p.pos || '', st, tags: tags.slice(0, 3), ga: G.a, gh: G.h, fs: [G.as, G.hs], d: G.d, hist: hist ? 1 : 0, sb: round === 'Super Bowl' ? 1 : 0 });
+        a: [x.p.id, x.p.full || x.p.name, team], tm: team, pos: x.p.pos || '', st, ln: String(x.full || x.line || '').slice(0, 140), tags: tags.slice(0, 3), ga: G.a, gh: G.h, fs: [G.as, G.hs], d: G.d, hist: hist ? 1 : 0, sb: round === 'Super Bowl' ? 1 : 0 });
     }
   }
   return out;
