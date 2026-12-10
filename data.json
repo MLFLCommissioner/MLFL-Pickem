@@ -8359,6 +8359,119 @@
       "at": "2026-12-03T19:35:14.564Z",
       "upd": "2026-12-03T19:35:14.564Z"
      }
+    },
+    "14": {
+     "p": {
+      "01548e41e7ba5318bb25c9bc2a32f73d": {
+       "s": "away",
+       "o": "over"
+      },
+      "f7fba6b1804e02292ee0ce4738484258": {
+       "s": "home",
+       "o": "over"
+      },
+      "bec99e2f2b4c80e345731d69ee38d831": {
+       "s": "away",
+       "o": "under"
+      },
+      "dcc7b377d3b3ec990304612bbef47d3d": {
+       "s": "home",
+       "o": "over"
+      },
+      "2c6added7199a59f1e9dae8492c29da4": {
+       "s": "away",
+       "o": "over"
+      },
+      "180b5fa7ea6bd0d2d9ddb9ba5ee38cc0": {
+       "s": "home",
+       "o": "over"
+      },
+      "5185ace33aebc87d39074147940f2fa5": {
+       "s": "away",
+       "o": "over"
+      },
+      "a31f461ccd92e1072f23ccfae281ae9a": {
+       "s": "home",
+       "o": "over"
+      },
+      "5dc9cb8fba610d682dc670ae4e7d59f3": {
+       "s": "home",
+       "o": "over"
+      },
+      "45203f985f8d1567ad19b0617dd267f8": {
+       "s": "home",
+       "o": "over"
+      },
+      "484c491dc1dee090d740ba077b7d9709": {
+       "s": "home",
+       "o": "under"
+      },
+      "6174916c7e2df8d1b80a88cfbd259d44": {
+       "s": "home",
+       "o": "under"
+      },
+      "f5ab9d8455daf9e2a6c4c443fe0cd19f": {
+       "s": "home",
+       "o": "over"
+      },
+      "c4877c048defcb80e0ab37c0688f37f6": {
+       "s": "home",
+       "o": "under"
+      },
+      "690e2ee2ed5f0875f7cbaecdc51373f5": {
+       "s": "away",
+       "o": "over"
+      }
+     },
+     "parlay": [
+      {
+       "g": "01548e41e7ba5318bb25c9bc2a32f73d",
+       "m": "o",
+       "v": "over"
+      },
+      {
+       "g": "5dc9cb8fba610d682dc670ae4e7d59f3",
+       "m": "s",
+       "v": "home"
+      },
+      {
+       "g": "c4877c048defcb80e0ab37c0688f37f6",
+       "m": "s",
+       "v": "home"
+      },
+      {
+       "g": "690e2ee2ed5f0875f7cbaecdc51373f5",
+       "m": "o",
+       "v": "over"
+      },
+      {
+       "g": "690e2ee2ed5f0875f7cbaecdc51373f5",
+       "m": "s",
+       "v": "away"
+      }
+     ],
+     "t3": {
+      "ids": [
+       "4374302",
+       "4259545",
+       "4361741"
+      ],
+      "nm": [
+       "Amon-Ra St. Brown",
+       "D'Andre Swift",
+       "Brock Purdy"
+      ],
+      "tm": [
+       "Lions",
+       "Bears",
+       "49ers"
+      ],
+      "at": "2026-12-10T18:33:45.626Z",
+      "upd": "2026-12-10T18:33:45.626Z"
+     },
+     "at": "2026-12-10T18:33:45.626Z",
+     "upd": "2026-12-10T18:33:45.626Z",
+     "via": "relay"
     }
    },
    "futures": {
