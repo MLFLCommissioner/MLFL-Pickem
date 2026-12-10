@@ -52,8 +52,10 @@ Object.keys(S.weeks).map(Number).sort((a, b) => a - b).forEach((n) => {
       sc.t3.ks.forEach((k, i) => { const pt = F.T3PTS(k); if (!pt) return; if (cnt[String(ids[i])] === 1 && k <= 10) lone += pt + F.T3LONE(n, k); else plain += pt; });
       if (plain) out.push([p.key, ref, 'mvp', plain]); if (lone) out.push([p.key, ref, 'lone', lone]); }
   });
-  const best = Math.max(...Object.values(tot));
-  if (Object.keys(tot).length > 1) Object.entries(tot).forEach(([k, t]) => { if (t === best) out.push([k, ref, 'win', 1]); });
+  // Finish for the week: 1st 500, 2nd 250, 3rd 100, everyone else who played 50. Ties share the higher place (two tied for 1st both
+  // get 1st; the next player is 3rd).
+  const all = Object.values(tot);
+  if (all.length > 1) Object.entries(tot).forEach(([k, t]) => { const place = 1 + all.filter((x) => x > t).length; out.push([k, ref, place === 1 ? 'w1' : place === 2 ? 'w2' : place === 3 ? 'w3' : 'wp', 1]); });
 });
 // Achievements from results (and the profile-picture and Steve ones); the ones earned by doing something on the
 // site are paid by the relay from its own list.
