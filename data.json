@@ -11117,6 +11117,119 @@
       "at": "2026-12-03T23:20:01.805Z",
       "upd": "2026-12-03T23:20:01.805Z"
      }
+    },
+    "14": {
+     "p": {
+      "01548e41e7ba5318bb25c9bc2a32f73d": {
+       "s": "away",
+       "o": "over"
+      },
+      "f7fba6b1804e02292ee0ce4738484258": {
+       "s": "away",
+       "o": "under"
+      },
+      "bec99e2f2b4c80e345731d69ee38d831": {
+       "s": "away",
+       "o": "under"
+      },
+      "dcc7b377d3b3ec990304612bbef47d3d": {
+       "s": "home",
+       "o": "under"
+      },
+      "2c6added7199a59f1e9dae8492c29da4": {
+       "s": "away",
+       "o": "over"
+      },
+      "180b5fa7ea6bd0d2d9ddb9ba5ee38cc0": {
+       "s": "away",
+       "o": "under"
+      },
+      "5185ace33aebc87d39074147940f2fa5": {
+       "s": "away",
+       "o": "over"
+      },
+      "a31f461ccd92e1072f23ccfae281ae9a": {
+       "s": "home",
+       "o": "under"
+      },
+      "5dc9cb8fba610d682dc670ae4e7d59f3": {
+       "s": "home",
+       "o": "under"
+      },
+      "45203f985f8d1567ad19b0617dd267f8": {
+       "s": "home",
+       "o": "under"
+      },
+      "484c491dc1dee090d740ba077b7d9709": {
+       "s": "home",
+       "o": "under"
+      },
+      "6174916c7e2df8d1b80a88cfbd259d44": {
+       "s": "home",
+       "o": "over"
+      },
+      "f5ab9d8455daf9e2a6c4c443fe0cd19f": {
+       "s": "away",
+       "o": "over"
+      },
+      "c4877c048defcb80e0ab37c0688f37f6": {
+       "s": "away",
+       "o": "over"
+      },
+      "690e2ee2ed5f0875f7cbaecdc51373f5": {
+       "s": "home",
+       "o": "over"
+      }
+     },
+     "parlay": [
+      {
+       "g": "2c6added7199a59f1e9dae8492c29da4",
+       "m": "s",
+       "v": "away"
+      },
+      {
+       "g": "a31f461ccd92e1072f23ccfae281ae9a",
+       "m": "s",
+       "v": "home"
+      },
+      {
+       "g": "6174916c7e2df8d1b80a88cfbd259d44",
+       "m": "s",
+       "v": "home"
+      },
+      {
+       "g": "dcc7b377d3b3ec990304612bbef47d3d",
+       "m": "s",
+       "v": "home"
+      },
+      {
+       "g": "484c491dc1dee090d740ba077b7d9709",
+       "m": "s",
+       "v": "home"
+      }
+     ],
+     "t3": {
+      "ids": [
+       "4567048",
+       "14880",
+       "4248528"
+      ],
+      "nm": [
+       "Kenneth Walker III",
+       "Kirk Cousins",
+       "Christian Watson"
+      ],
+      "tm": [
+       "Chiefs",
+       "Vikings",
+       "Packers"
+      ],
+      "at": "2026-12-10T22:00:42.447Z",
+      "upd": "2026-12-10T22:00:42.447Z"
+     },
+     "at": "2026-12-10T22:00:42.447Z",
+     "upd": "2026-12-10T22:00:42.447Z",
+     "via": "relay"
     }
    },
    "futures": {
