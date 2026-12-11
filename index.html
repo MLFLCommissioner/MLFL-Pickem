@@ -1246,7 +1246,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 #pbpad .adcd{color:#fff;opacity:.8;font-weight:700}#pbpad .adcd b{font-variant-numeric:tabular-nums;color:#f2c94c}
 #pbpad .advw{position:relative;aspect-ratio:16/9;background:#000}
 #pbpad video{width:100%;height:100%;object-fit:contain;display:block}
-#pbpad .adsnd{position:absolute;right:8px;bottom:8px;border:0;border-radius:999px;padding:6px 11px;font:inherit;font-size:.72rem;font-weight:800;background:rgba(0,0,0,.65);color:#fff;backdrop-filter:blur(6px)}
+#pbpad .adsnd{position:absolute;right:8px;bottom:8px;border:0;border-radius:999px;padding:6px 11px;font:inherit;font-size:.72rem;font-weight:800;background:rgba(0,0,0,.65);color:#fff;backdrop-filter:blur(6px)}.adsnd.on{opacity:.8}
 
 #rply .rpcap{min-height:118px}
 #rply .rpcw{display:flex;align-items:center;gap:12px;text-align:left;justify-content:center;animation:rpcap .35s ease-out}
@@ -4052,6 +4052,7 @@ setTimeout(()=>{try{cdSync();}catch(e){}},3000);setInterval(()=>{if(!document.hi
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[662,'2026-12-10','Ads: after turning the sound on, a Mute button turns it back off.'],
 [661,'2026-12-10','Early Bird pops up as soon as the first game of the week kicks off.'],
 [660,'2026-12-10','Achievements you already saw no longer pop up again on another device.'],
 [659,'2026-12-10','Week finish tokens: 500 for 1st, 250 for 2nd, 100 for 3rd and 50 for everyone else.'],
@@ -5265,12 +5266,13 @@ function adTick(){const R=S.pbpData,fld=document.getElementById('pbpfield');
 function adStart(p,end,gk,half){const fld=document.getElementById('pbpfield');if(!fld)return;try{achEvent('ads');}catch(e){}
   const h=fld.offsetHeight||200;let pad=document.getElementById('pbpad');
   if(!pad){pad=document.createElement('div');pad.id='pbpad';fld.after(pad);}
-  pad.innerHTML='<div class="adhd"><span class="adtag"><i></i>TV timeout</span><span class="adcd">Back in <b>2:20</b></span></div><div class="advw"><video playsinline webkit-playsinline preload="auto"'+(S.adSound?'':' muted')+'></video><button class="adsnd"'+(S.adSound?' hidden':'')+'>🔇 Tap for sound</button></div>';
+  pad.innerHTML='<div class="adhd"><span class="adtag"><i></i>TV timeout</span><span class="adcd">Back in <b>2:20</b></span></div><div class="advw"><video playsinline webkit-playsinline preload="auto"'+(S.adSound?'':' muted')+'></video><button class="adsnd'+(S.adSound?' on':'')+'">'+(S.adSound?'🔊 Mute':'🔇 Tap for sound')+'</button></div>';
   const v=pad.querySelector('video'),btn=pad.querySelector('.adsnd'),A=S.ad={pid:p.id,end,gk,half,h,pad,v,cur:0};
-  btn.addEventListener('click',e=>{e.stopPropagation();S.adSound=true;v.muted=false;v.play().catch(()=>{});btn.hidden=true;});
+  const sndUI=()=>{btn.classList.toggle('on',!!S.adSound);btn.textContent=S.adSound?'🔊 Mute':'🔇 Tap for sound';};
+  btn.addEventListener('click',e=>{e.stopPropagation();S.adSound=!S.adSound;v.muted=!S.adSound;if(S.adSound)v.play().catch(()=>{});sndUI();});
   const next=()=>{if(S.ad!==A||A.out)return;if(A.end-Date.now()<6000){adStop();return;}
     A.cur=adPick(gk,half);v.src='ads/c'+String(A.cur).padStart(2,'0')+'.mp4';v.muted=!S.adSound;
-    v.play().catch(()=>{v.muted=true;btn.hidden=false;v.play().catch(()=>{});});
+    v.play().catch(()=>{v.muted=true;S.adSound=false;sndUI();v.play().catch(()=>{});});
     v.animate([{opacity:0},{opacity:1}],{duration:350});};
   v.addEventListener('ended',next);v.addEventListener('error',()=>setTimeout(next,300));
   const cd=()=>{if(S.ad!==A)return;if(!document.body.contains(pad)){adKill();return;}const left=Math.max(0,A.end-Date.now()),s2=Math.ceil(left/1000);
@@ -7011,7 +7013,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=661,SITE_UPDATED='2026-12-10',SITE_NOTE='Early Bird pops up as soon as the first game of the week kicks off.';
+const SITE_VERSION=662,SITE_UPDATED='2026-12-10',SITE_NOTE='Ads: after turning the sound on, a Mute button turns it back off.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
