@@ -977,6 +977,13 @@ button.wkbt,button.bye{font:inherit;color:inherit;cursor:pointer}button.bye{back
 .pbp-ls b{display:flex;align-items:center;gap:7px;font-size:.86rem;font-weight:900}.pbp-ls b .logo{width:18px;height:18px}.pbp-ls b.lo{opacity:.7}
 .pbp-ls .q{justify-self:center;min-width:23px;padding:2px 0;border-radius:6px;font-size:.86rem;font-weight:800;letter-spacing:0;opacity:1}.pbp-ls .q.z{opacity:.45;font-weight:600}.pbp-ls .q.won{background:rgba(244,196,48,.14);color:#f7d978}
 .pbp-ls .t{align-self:stretch;display:flex;align-items:center;justify-content:center;font-size:.98rem;font-weight:900;letter-spacing:0;opacity:1;border-left:1px solid rgba(255,255,255,.1)}.pbp-ls .t.w{color:var(--accent)}.pbp-ls .t.lo{opacity:.55}
+.pbsw{display:flex;align-items:center;gap:6px;margin:-4px 0 12px;min-width:0}.pbbk{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;display:grid;place-items:center;cursor:pointer}.pbbk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pbstrip{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0;flex:1;mask-image:linear-gradient(90deg,#000 88%,transparent)}.pbstrip::-webkit-scrollbar{display:none}
+.pbsg{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:4px 8px 5px;border:0;border-bottom:2px solid transparent;background:none;color:inherit;font:inherit;cursor:pointer;opacity:.75}
+.pbsg.on{border-bottom-color:#4cc27a;opacity:1}.pbsg.live{opacity:1}
+.pbst{font-size:.7rem;font-weight:600;color:#a9a39a;white-space:nowrap;display:flex;align-items:center;gap:4px}.pbst b{color:#f3efe6;font-weight:800}
+.pbsd{width:6px;height:6px;border-radius:50%;background:#4cc27a;display:inline-block}
+.pbss{display:flex;align-items:center;gap:4px;font-weight:700;font-size:.85rem;white-space:nowrap}.pbss img{width:18px;height:18px;object-fit:contain}.pbss em{font-style:normal;opacity:.5}.pbss .w{font-weight:900}
 .tsback{display:inline-flex!important;width:auto!important;align-self:flex-start;justify-self:start;max-width:calc(100% - 52px);align-items:center;gap:6px;margin:0 0 12px;padding:6px 12px 6px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:.78rem;font-weight:800;cursor:pointer}.tsback span{font-size:1.1rem;line-height:1;margin-top:-2px}
 .pbp-tr{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.pbp-val{flex:none;margin-top:5px;font-size:.9rem;font-weight:800;font-variant-numeric:tabular-nums}.pbp-val.up{color:#56d364}.pbp-val.dn{color:#ff7b72}.pbp-val.zero{color:rgba(255,255,255,.45)}
 .pbtopw{position:sticky;top:-8px;height:0;z-index:6;display:flex;justify-content:center;pointer-events:none}
@@ -4052,6 +4059,7 @@ setTimeout(()=>{try{cdSync();}catch(e){}},3000);setInterval(()=>{if(!document.hi
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[667,'2026-12-10','Play-by-play: a strip at the top shows every game of the week, live ones first with the clock and score. Tap one to jump to it.'],
 [666,'2026-12-10','Sacks always show who got the sack, including split sacks and strip-sacks.'],
 [665,'2026-12-10','Play chat field is laid out like the 3D field: the away team always goes right and the home team left, with each team logo at its end zone.'],
 [664,'2026-12-10','Play chat field: catches are back to one solid arrow for the gain.'],
@@ -5799,6 +5807,20 @@ async function annSend(body,quiet){const k=chatCan(),x=k&&relayX(k);if(!k||!x){i
   try{const r=await fetch(RELAY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({key:k,x},body))});const j=await r.json().catch(()=>null);
     if(!j||!j.ok){if(!quiet)toast((j&&j.error)||'Could not send that. Try again.');return null;}
     if(Array.isArray(j.q))S.annQ=j.q;S.cnAnn=(j.a||[]).map(a=>({id:'ca'+a.id,t:a.t,gf:a.gf||'',at:Number(a.at)||0,ann:1}));(S.annShown=S.annShown||new Set());S.cnAnn.forEach(a=>S.annShown.add(a.id));if($('#annlist'))$('#annlist').innerHTML=annAdminList();mnBell();return j;}catch(e){if(!quiet)toast('Could not reach the relay. Try again.');return null;}}
+// The week's games in a strip at the top of the play-by-play: live ones first (clock and score), then the rest.
+// The one you're watching is underlined; tap another to jump to it.
+function pbpStrip(key){const el=document.getElementById('pbpstrip');if(!el)return;
+  const w=Object.values(S.weeks||{}).find(w=>Object.values(w.games||{}).some(x=>x.away+'|'+x.home+'|'+x.kick===key));if(!w){el.innerHTML='';return;}
+  const G=Object.values(w.games||{}).filter(g=>!g.nc),st=g=>g.live&&g.live.state==='in'&&!g.live.completed?0:(g.fin||(g.live&&g.live.completed))?2:1;
+  G.sort((a,b)=>st(a)-st(b)||(Date.parse(a.kick)||0)-(Date.parse(b.kick)||0));
+  const ord=n=>['','1st','2nd','3rd','4th'][n]||'OT';
+  const was=el.scrollLeft,had=el.childElementCount;
+  el.innerHTML=G.map(g=>{const k=g.away+'|'+g.home+'|'+g.kick,s=st(g),sc=s===1?null:(g.live&&g.live.sa!=null?[g.live.sa,g.live.sh]:g.sa!=null?[g.sa,g.sh]:null);
+    const ht=s===0&&/half/i.test(g.live.detail||'');
+    const top=s===0?'<i class="pbsd"></i><b>'+esc(ht?'Half':(g.live.clock||''))+'</b> '+(ht?'':ord(g.live.period)):s===2?'<b>Final</b>':esc(chi(g.kick,{weekday:'short'})+' '+chi(g.kick,{hour:'numeric',minute:'2-digit'}));
+    const n=(v,o)=>sc?'<span'+(v>o?' class="w"':'')+'>'+v+'</span>':'';
+    return '<button class="pbsg'+(k===key?' on':'')+(s===0?' live':'')+'" data-act="pbpgo" data-k="'+esc(k)+'"><span class="pbst">'+top+'</span><span class="pbss">'+logo(g.away)+(sc?n(sc[0],sc[1])+'<em>-</em>'+n(sc[1],sc[0]):'<em>@</em>')+logo(g.home)+'</span></button>';}).join('');
+  if(had)el.scrollLeft=was;else{const on=el.querySelector('.on');if(on){const x=on.getBoundingClientRect().left-el.getBoundingClientRect().left;if(x+on.offsetWidth>el.clientWidth-40)el.scrollLeft=x-8;}}}
 async function pbpOpen(key){
   let g=null;Object.values(S.weeks||{}).some(w=>Object.values(w.games||{}).some(x=>{if(x.away+'|'+x.home+'|'+x.kick===key){g=x;return true;}return false;}));if(!g)return;
   S.pbpQ=S.pbpQ||'main';S.pbpKey=key;S.pbpData=null;
@@ -5819,8 +5841,8 @@ async function pbpOpen(key){
   try{const cw=S.weeks[S.cfg.currentWeek],sc=gscore(g,false);if(cw&&Object.values(cw.games||{}).includes(g)&&(g.fin||(g.live&&g.live.completed))&&sc&&Math.abs(sc[0]-sc[1])>=30)achEvent('blowout');}catch(e){}
   // Score on top, then the live field (kept in place so the ball slides, like on the game card), then the feed.
   const shell=body=>{const parts=String(body).split('<!--pbpsplit-->'),top=parts.length>1?parts[0]:'',rest=parts.length>1?parts[1]:parts[0];
-    if(!$('#pbpbody'))$('#modal').innerHTML='<div class="overlay" data-act="mclose"><div class="dialog tsheet pbp" role="dialog" aria-modal="true" aria-label="'+esc(g.away+' at '+g.home)+' play-by-play" data-act="mstay"><div class="pbtopw"><button class="pbtop" data-act="pbtop" aria-label="Back to top" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button></div>'+backBtn('mclose')+'<div id="pbptop"></div><div id="pbpfield"></div><div id="pbpbody"></div></div></div>';
-    $('#pbptop').innerHTML=top;$('#pbpbody').innerHTML=rest;pbpField();};
+    if(!$('#pbpbody'))$('#modal').innerHTML='<div class="overlay" data-act="mclose"><div class="dialog tsheet pbp" role="dialog" aria-modal="true" aria-label="'+esc(g.away+' at '+g.home)+' play-by-play" data-act="mstay"><div class="pbtopw"><button class="pbtop" data-act="pbtop" aria-label="Back to top" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button></div>'+'<div class="pbsw"><button class="pbbk" data-act="mclose" aria-label="'+esc('Back to '+({picks:'picks',standings:'standings',players:'players',futures:'futures'}[S.view]||'picks'))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="pbstrip" id="pbpstrip"></div></div><div id="pbptop"></div><div id="pbpfield"></div><div id="pbpbody"></div></div></div>';
+    pbpStrip(key);$('#pbptop').innerHTML=top;$('#pbpbody').innerHTML=rest;pbpField();};
   shell('<p class="muted small">Loading plays…</p>');
   const load=async()=>{
     // The week's data can be reloaded while this is open: always use the game as it is now, so the field and the
@@ -7024,7 +7046,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=666,SITE_UPDATED='2026-12-10',SITE_NOTE='Sacks always show who got the sack, including split sacks and strip-sacks.';
+const SITE_VERSION=667,SITE_UPDATED='2026-12-10',SITE_NOTE='Play-by-play: a strip at the top shows every game of the week, live ones first with the clock and score. Tap one to jump to it.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
@@ -7680,7 +7702,8 @@ const acts={
    rpclose(){clearTimeout(S.rpT);const e=document.getElementById('rply');if(e)e.remove();},
    rpagain(){if(S.rpRun)S.rpRun();},
    async pbpteam(el){const sh=$('#modal .tsheet');S.pbpBack={k:S.pbpKey,q:S.pbpQ,y:sh?sh.scrollTop:0};S.pbpBackNext=true;await teamScores(el.dataset.k,el.dataset.side);const t=$('#modal .tsheet');if(t)t.scrollTop=0;},
-   async pbpback(){const b=S.pbpBack;if(!b)return;S.pbpQ=b.q||'main';await pbpOpen(b.k);const sh=$('#modal .tsheet');if(sh)sh.scrollTop=b.y||0;},
+   async pbpgo(el){const k=el.dataset.k;if(!k||k===S.pbpKey)return;S.pbpQ='main';S.pbpBack=null;await pbpOpen(k);const sh=$('#modal .tsheet');if(sh)sh.scrollTop=0;},
+    async pbpback(){const b=S.pbpBack;if(!b)return;S.pbpQ=b.q||'main';await pbpOpen(b.k);const sh=$('#modal .tsheet');if(sh)sh.scrollTop=b.y||0;},
   async t10go(el){
     // Open the team's panel on the right list with this player already expanded, then scroll to them.
     const d=el.dataset,bkey=d.k+'|'+d.side;S.boxSide=S.boxSide||{};S.boxOpen=S.boxOpen||{};
