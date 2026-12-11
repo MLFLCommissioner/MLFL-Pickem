@@ -32,12 +32,13 @@ export function gameCards(j, week, round, site) {
   for (const bx of (j.boxscore && j.boxscore.players) || []) { const tid = String((bx.team && bx.team.id) || ''); for (const st of bx.statistics || []) for (const a of st.athletes || []) { const x = a.athlete || {}; if (x.id && !roster.some((r) => r.id === String(x.id))) roster.push({ id: String(x.id), full: x.displayName, short: (String(x.firstName || '')[0] || '') + '.' + String(x.lastName || ''), tid }); } }
   const byShort = (n, tid) => { n = String(n || '').replace(/\s+/g, '').toLowerCase(); const L = roster.filter((r) => r.short.replace(/\s+/g, '').toLowerCase() === n); return L.find((r) => !tid || r.tid === tid) || L[0] || null; };
   const blockedPunt = (p) => {
-    const txt = String(p.rx || ''), m = txt.match(/([A-Z][\w'-]*\.[\w'-]+(?: [\w'-]+)?) punt is BLOCKED by ([A-Z][\w'-]*\.[\w'-]+(?: (?!Center|RECOVERED)[\w'-]+)?)/i);
-    if (!m) return null; const defTid = Object.keys(names).find((t) => t !== String(p.tid)) || '';
+    // Punts ("B.Anger punt is BLOCKED by T.Robinson") and field goals ("D.Stevens 34 yard field goal is BLOCKED (D.Stills)").
+    const txt = String(p.rx || ''), m = txt.match(/([A-Z][\w'-]*\.[\w'-]+(?: [\w'-]+)?) (punt|\d+ yard field goal) is BLOCKED (?:by |\()([A-Z][\w'-]*\.[\w'-]+(?: (?!Center|RECOVERED)[\w'-]+)?)/i);
+    if (!m) return null; m.splice(2, 1, m[3]); const fgK = /field goal/i.test(txt.slice(0, txt.search(/BLOCKED/i))); const defTid = Object.keys(names).find((t) => t !== String(p.tid)) || '';
     const blk = byShort(m[2], defTid), pun = byShort(m[1], String(p.tid)); if (!blk) return null;
     const close = p.q >= 4 && Math.abs((p.sh || 0) - (p.sa || 0)) <= 8, td = /TOUCHDOWN/i.test(txt), r = r1(4.2 + (td ? 1.6 : 0) + (close ? 1 : 0));
-    const tags = ['Blocked punt']; if (close) tags.push(p.q > 4 ? 'Overtime' : 'Crunch time'); if (round) tags.push(round);
-    return { id: 'p' + p.id, k: 'p', w: week, rd: round || '', g: G.id, r, t: TIER_PLAY(r), ty: td ? 'Touchdown' : 'Defense', ti: td ? 'Blocked punt TD' : 'Blocked punt', tags: tags.slice(0, 3),
+    const tags = [fgK ? 'Blocked FG' : 'Blocked punt']; if (close) tags.push(p.q > 4 ? 'Overtime' : 'Crunch time'); if (round) tags.push(round);
+    return { id: 'p' + p.id, k: 'p', w: week, rd: round || '', g: G.id, r, t: TIER_PLAY(r), ty: td ? 'Touchdown' : 'Defense', ti: (fgK ? 'Blocked FG' : 'Blocked punt') + (td ? ' TD' : ''), tags: tags.slice(0, 3),
       a: [blk.id, blk.full, names[blk.tid] || ''], b: pun ? [pun.id, pun.full, 'on'] : null, tm: names[blk.tid] || '', q: p.q, cl: p.clock || '', dd: p.dd || '', sc: [p.sa || 0, p.sh || 0], bar: null,
       ga: G.a, gh: G.h, d: G.d, fs: [G.as, G.hs], wp: 0, tx: txt.replace(/\s+/g, ' ').trim().slice(0, 340), fg: 0, wo: 0, gw: 0, sb: round === 'Super Bowl' ? 1 : 0 };
   };
@@ -46,7 +47,7 @@ export function gameCards(j, week, round, site) {
   plays.forEach((p, i) => {
     const hw = typeof p.hw === 'number' ? p.hw : prevHw, off = p.tid === homeId ? 1 : -1, wpa = (hw - prevHw) * off; prevHw = hw;
     const kind = p.kind, ppl = (p.people || []).filter((x) => x && x.id && !String(x.id).startsWith('n:'));
-    if (kind === 'other' && /punt is blocked/i.test(String(p.rx || '')) && !/no play/i.test(String(p.rx || ''))) { const bp = blockedPunt(p, i); if (bp) out.push(bp); return; }
+    if (/(?:punt|yard field goal) is blocked/i.test(String(p.rx || '')) && !/no play/i.test(String(p.rx || ''))) { const bp = blockedPunt(p, i); if (bp) out.push(bp); return; }
     if (!ppl.length || !['rush', 'pass', 'td', 'to', 'sack', 'fg', 'punt'].includes(kind) || /no play/i.test(p.title || '')) return;
     const yd = Number(p.yd) || 0, ytez = (p.beg && p.beg.ytez) || 0, txt = String(p.rx || '');
     // Before the play: was the team with the ball behind, tied or ahead? (for go-ahead / game-winner)
