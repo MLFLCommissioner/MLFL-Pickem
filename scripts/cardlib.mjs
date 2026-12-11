@@ -157,3 +157,13 @@ export function markUnreal(cards) {
   [sbWin, sbBest].forEach((c) => { if (c) c.t = 'u'; });
   return cards;
 }
+
+// Every player's rating for one game (both teams), for player cards: [id, rating, defense?]. Same rating as MVP picks.
+export function gameRatings(j, site) {
+  const out = [];
+  for (const bx of (j.boxscore && j.boxscore.players) || []) {
+    const tid = String((bx.team && bx.team.id) || ''), B = site.boxStats(bx, {}, site.fgPlays(j, tid)), seen = {};
+    for (const [l, d] of [[B.off, 0], [B.def, 1], [B.spc, 0]]) for (const x of l) { if (seen[x.p.id]) continue; seen[x.p.id] = 1; out.push([String(x.p.id), Math.round(x.r * 100) / 100, d]); }
+  }
+  return out;
+}
