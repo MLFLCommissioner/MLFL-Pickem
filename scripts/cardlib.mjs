@@ -7,7 +7,7 @@
 // the play swung the chance of winning (ESPN's win probability), with a bump for close games late.
 export function loadSiteCode(html) {
   const grab = (name) => { const i = html.indexOf('function ' + name + '('); const j = html.indexOf('\n}\n', i); return html.slice(i, j + 2); };
-  const { pbpBuild } = new Function(grab('playClean') + '\n' + grab('pbpBuild') + ';return {pbpBuild};')();
+  const { pbpBuild } = new Function(grab('playClean') + '\n' + grab('gwLate') + '\n' + grab('pbpBuild') + ';return {pbpBuild};')();
   const a = html.indexOf('// Every made field goal'), b = html.indexOf('function boxView(');
   const { boxStats, fgPlays } = new Function(html.slice(a, b) + ';return {boxStats,fgPlays};')();
   return { pbpBuild, boxStats, fgPlays };
