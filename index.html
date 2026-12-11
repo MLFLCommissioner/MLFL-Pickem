@@ -1124,7 +1124,7 @@ button.wkbt,button.bye{font:inherit;color:inherit;cursor:pointer}button.bye{back
 .wpph{display:flex;justify-content:space-between;font-size:.78rem;font-weight:900}.wpph b{color:#f2c94c}.wppt{font-size:.9rem;font-weight:800;line-height:1.3}.wppp{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:2px}.wppp span{display:flex;align-items:center;gap:6px;min-width:0}.wppp img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:top;background:rgba(255,255,255,.1)}.wppp b{font-size:.8rem;font-weight:800}.wppp small{font-size:.72rem;opacity:.6;font-weight:700}
 .pfld{display:flex;align-items:center;gap:14px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
 .pfl{display:flex;flex-direction:column;gap:3px;min-width:68px}.pfdd{font-size:1rem;font-weight:900;white-space:nowrap}.pfsp{display:flex;align-items:center;gap:5px;font-size:.9rem;opacity:.85}.pfsp img,.pfsp .lg{width:20px;height:20px}
-.pfr{flex:1;min-width:0}.pfs{display:block;width:100%;height:32px;overflow:visible}.pftr{stroke:rgba(255,255,255,.18);stroke-width:8;stroke-linecap:round}.pftk line{stroke:rgba(255,255,255,.35);stroke-width:1.5}
+.pfr{flex:1;min-width:0;position:relative}.pfez{position:absolute;top:-2px;width:16px;height:16px;display:grid;place-items:center;opacity:.85;pointer-events:none}.pfez img{width:16px;height:16px;object-fit:contain}.pfez.l{left:-14px}.pfez.r{right:-14px}.pfs{display:block;width:100%;height:32px;overflow:visible}.pftr{stroke:rgba(255,255,255,.18);stroke-width:8;stroke-linecap:round}.pftk line{stroke:rgba(255,255,255,.35);stroke-width:1.5}
 .pflb{position:relative;height:16px;margin:2px 4px 0;font-size:.72rem;font-weight:800;opacity:.6}.pflb span{position:absolute;transform:translateX(-50%)}
 .lbcr{display:inline-flex;align-items:center;gap:5px;margin-left:8px;vertical-align:3px;padding:2px 9px 2px 6px;border-radius:999px;background:#0b0907;border:1px solid rgba(242,201,76,.45)}.lbcr svg{width:16px;height:auto;transform:rotate(-14deg)}.lbcr b{font-size:.72rem;font-weight:900;color:#f2c94c;letter-spacing:.02em}.lbcr small{font-size:.68rem;font-weight:900;color:#f2c94c}
 .rgcr{display:inline-flex;align-items:center;gap:2px;margin-left:6px;font-size:.68rem;font-weight:900;color:#e0b13a;vertical-align:-1px;white-space:nowrap}.rgcr svg{width:15px;height:auto}
@@ -4052,6 +4052,7 @@ setTimeout(()=>{try{cdSync();}catch(e){}},3000);setInterval(()=>{if(!document.hi
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[665,'2026-12-10','Play chat field is laid out like the 3D field: the away team always goes right and the home team left, with each team logo at its end zone.'],
 [664,'2026-12-10','Play chat field: catches are back to one solid arrow for the gain.'],
 [663,'2026-12-10','Play chat field: catches show the throw to the catch spot and then the run after it, so a screen caught behind the line shows the ball going backwards first.'],
 [662,'2026-12-10','Ads: after turning the sound on, a Mute button turns it back off.'],
@@ -5553,24 +5554,25 @@ function playField(R,p){
   else if(e.ytez!=null&&e.tid)x1=e.tid===b.tid?100-Number(e.ytez):Number(e.ytez);
   const yl=y=>y===50?'50':y<50?[off,y]:[def,100-y];
   const at=yl(x0),spot=Array.isArray(at)?(at[0].name?logo(at[0].name):'')+'<b>'+at[1]+'</b>':'<b>50</b>';
-  const W=300,X=v=>(v/100*W).toFixed(1);
+  // Laid out like the 3D field: the away team always goes right and the home team left (the home team's plays are mirrored).
+  const flip=off.side==='home',fd=flip?-1:1,W=300,X=v=>((flip?100-v:v)/100*W).toFixed(1);
   const ticks=Array.from({length:11},(_,i)=>'<line x1="'+X(i*10)+'" x2="'+X(i*10)+'" y1="9" y2="23"/>').join('');
   let arr='';
   const lost=p.kind==='to'||(p.tags||[]).some(t=>t[0]==='to');
-  if(x1!=null&&Math.abs(x1-x0)>=0.5){const up=x1>x0,c=up&&!lost?'#4cc27a':'#ef6b5f',dir=up?1:-1,tip=Math.max(0,Math.min(W,Number(X(x1)))),
+  if(x1!=null&&Math.abs(x1-x0)>=0.5){const up=x1>x0,c=up&&!lost?'#4cc27a':'#ef6b5f',dir=(up?1:-1)*fd,tip=Math.max(0,Math.min(W,Number(X(x1)))),
       base=tip-dir*7,st=Number(X(x0));
     arr='<line x1="'+st+'" x2="'+(Math.abs(base-st)>1?base:st)+'" y1="16" y2="16" stroke="'+c+'" stroke-width="6"/>'+
       '<path d="M'+base+' 8L'+tip+' 16L'+base+' 24Z" fill="'+c+'"/>';}
   else arr='<circle cx="'+X(x0)+'" cy="16" r="5" fill="'+(lost?'#ef6b5f':'#f2c94c')+'"/>';
   // A returned punt: the kick out to where it was caught (green), then the return back (red), instead of one net arrow.
   {const py=p.kind==='punt'&&Number((String(p.title||'').match(/^(\d+)-yd punt/)||[])[1]);
-    if(py&&/return/.test(String(p.title||''))&&x1!=null){const land=Math.min(100,x0+py);if(Math.abs(land-x1)>=1){const a0=Number(X(x0)),a1=Number(X(land)),r1=Number(X(x1)),rb=r1+7;
-      arr='<line x1="'+a0+'" x2="'+(a1-5)+'" y1="10" y2="10" stroke="#4cc27a" stroke-width="4"/><path d="M'+(a1-5)+' 5L'+a1+' 10L'+(a1-5)+' 15Z" fill="#4cc27a"/>'+
+    if(py&&/return/.test(String(p.title||''))&&x1!=null){const land=Math.min(100,x0+py);if(Math.abs(land-x1)>=1){const a0=Number(X(x0)),a1=Number(X(land)),r1=Number(X(x1));let rb;
+      const kb=a1-5*fd;rb=r1+7*fd;arr='<line x1="'+a0+'" x2="'+kb+'" y1="10" y2="10" stroke="#4cc27a" stroke-width="4"/><path d="M'+kb+' 5L'+a1+' 10L'+kb+' 15Z" fill="#4cc27a"/>'+
         '<line x1="'+a1+'" x2="'+a1+'" y1="10" y2="22" stroke="#9a948b" stroke-width="1.5" stroke-dasharray="2 2"/>'+
         '<line x1="'+a1+'" x2="'+rb+'" y1="22" y2="22" stroke="#ef6b5f" stroke-width="4"/><path d="M'+rb+' 17L'+r1+' 22L'+rb+' 27Z" fill="#ef6b5f"/>';}}}
   const lab=['G','10','20','30','40','50','40','30','20','10','G'].map((t,i)=>[0,2,5,8,10].includes(i)?'<span style="left:'+(i*10)+'%">'+t+'</span>':'').join('');
   return '<div class="pfld"><div class="pfl"><b class="pfdd">'+esc(p.dd||'')+'</b><span class="pfsp">'+spot+'</span></div>'+
-    '<div class="pfr"><svg viewBox="-4 0 '+(W+8)+' 32" class="pfs"><line x1="0" x2="'+W+'" y1="16" y2="16" class="pftr"/><g class="pftk">'+ticks+'</g>'+arr+'</svg><div class="pflb">'+lab+'</div></div></div>';}
+    '<div class="pfr">'+(()=>{const A=Object.values(T).find(t=>t.side==='away'),H=Object.values(T).find(t=>t.side==='home');return A&&H?'<span class="pfez l">'+logo(A.name)+'</span><span class="pfez r">'+logo(H.name)+'</span>':'';})()+'<svg viewBox="-4 0 '+(W+8)+' 32" class="pfs"><line x1="0" x2="'+W+'" y1="16" y2="16" class="pftr"/><g class="pftk">'+ticks+'</g>'+arr+'</svg><div class="pflb">'+lab+'</div></div></div>';}
 function chatOpen(pid){const R=S.pbpData;if(!R||!chatPlay(pid))return;S.chatPid=String(pid);
   let el=$('#pchat');if(!el){el=document.createElement('div');el.id='pchat';el.dataset.act='pchclose';document.body.appendChild(el);}
   // The play itself on top (same row as in the feed), then the comments, then the box to write one.
@@ -7015,7 +7017,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=664,SITE_UPDATED='2026-12-10',SITE_NOTE='Play chat field: catches are back to one solid arrow for the gain.';
+const SITE_VERSION=665,SITE_UPDATED='2026-12-10',SITE_NOTE='Play chat field is laid out like the 3D field: the away team always goes right and the home team left, with each team logo at its end zone.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
