@@ -6016,12 +6016,98 @@
       "01548e41e7ba5318bb25c9bc2a32f73d": {
        "s": "home",
        "o": "over"
+      },
+      "f7fba6b1804e02292ee0ce4738484258": {
+       "s": "home",
+       "o": "under"
+      },
+      "bec99e2f2b4c80e345731d69ee38d831": {
+       "s": "home",
+       "o": "under"
+      },
+      "dcc7b377d3b3ec990304612bbef47d3d": {
+       "s": "home",
+       "o": "over"
+      },
+      "2c6added7199a59f1e9dae8492c29da4": {
+       "s": "away",
+       "o": "under"
+      },
+      "180b5fa7ea6bd0d2d9ddb9ba5ee38cc0": {
+       "s": "away",
+       "o": "under"
+      },
+      "5185ace33aebc87d39074147940f2fa5": {
+       "s": "away",
+       "o": "under"
+      },
+      "a31f461ccd92e1072f23ccfae281ae9a": {
+       "s": "home",
+       "o": "over"
+      },
+      "5dc9cb8fba610d682dc670ae4e7d59f3": {
+       "s": "away",
+       "o": "under"
+      },
+      "45203f985f8d1567ad19b0617dd267f8": {
+       "s": "home",
+       "o": "over"
+      },
+      "484c491dc1dee090d740ba077b7d9709": {
+       "s": "home",
+       "o": "under"
+      },
+      "6174916c7e2df8d1b80a88cfbd259d44": {
+       "s": "away",
+       "o": "under"
+      },
+      "f5ab9d8455daf9e2a6c4c443fe0cd19f": {
+       "s": "away",
+       "o": "under"
+      },
+      "c4877c048defcb80e0ab37c0688f37f6": {
+       "s": "away",
+       "o": "under"
+      },
+      "690e2ee2ed5f0875f7cbaecdc51373f5": {
+       "s": "away",
+       "o": "under"
       }
      },
-     "parlay": [],
+     "parlay": [
+      {
+       "g": "5185ace33aebc87d39074147940f2fa5",
+       "m": "s",
+       "v": "away"
+      },
+      {
+       "g": "f7fba6b1804e02292ee0ce4738484258",
+       "m": "s",
+       "v": "home"
+      }
+     ],
      "at": "2026-12-10T21:56:02.412Z",
-     "upd": "2026-12-10T21:56:02.412Z",
-     "via": "relay"
+     "upd": "2026-12-12T15:21:10.841Z",
+     "via": "relay",
+     "t3": {
+      "ids": [
+       "4871023",
+       "4379399",
+       "4837248"
+      ],
+      "nm": [
+       "Carnell Tate",
+       "James Cook III",
+       "Fernando Mendoza"
+      ],
+      "tm": [
+       "Titans",
+       "Bills",
+       "Raiders"
+      ],
+      "at": "2026-12-12T15:21:10.841Z",
+      "upd": "2026-12-12T15:21:10.841Z"
+     }
     }
    },
    "futures": {
