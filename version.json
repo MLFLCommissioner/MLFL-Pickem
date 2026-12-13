@@ -1,1 +1,1 @@
-{"v": 715, "at": "2026-12-13", "note": "Switching games from the top strip now fades smoothly. Locking your phone during a commercial no longer leaves a player on the lock screen."}
+{"v": 716, "at": "2026-12-13", "note": "Commercials: the video is removed when you lock your phone or leave the app, so no player stays on the lock screen. Coming back picks up in sync with everyone."}
