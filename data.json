@@ -9759,6 +9759,123 @@
      "at": "2026-12-10T18:33:45.626Z",
      "upd": "2026-12-10T18:33:45.626Z",
      "via": "relay"
+    },
+    "15": {
+     "p": {
+      "790af233087803c297861901ffa271d7": {
+       "s": "away",
+       "o": "over"
+      },
+      "171aba127aaad3dcbe32a02fc194eb32": {
+       "s": "away",
+       "o": "over"
+      },
+      "784568b1df055bf7eb8780c110d5e910": {
+       "s": "away",
+       "o": "over"
+      },
+      "5931eee49f5f2656a5344e1388a68816": {
+       "s": "home",
+       "o": "over"
+      },
+      "2f4b1899c1c278947920e0254b682d90": {
+       "s": "away",
+       "o": "over"
+      },
+      "000fc688beb4fc004ecdad115d9adb1c": {
+       "s": "away",
+       "o": "over"
+      },
+      "1cb23c83ae4af84cffcdae6b31d06e83": {
+       "s": "away",
+       "o": "over"
+      },
+      "99719df35bc2efdcc72096f865ed8841": {
+       "s": "home",
+       "o": "over"
+      },
+      "29211b6e78461220a2833184233f70e5": {
+       "s": "away",
+       "o": "over"
+      },
+      "3b696c07ff6a1ef461d023a73db17584": {
+       "s": "home",
+       "o": "over"
+      },
+      "e15a91cebf3480ff0b93b4fbacb09797": {
+       "s": "home",
+       "o": "over"
+      },
+      "d8cd12e7684fa2aa39f5b188ef6e62e0": {
+       "s": "away",
+       "o": "over"
+      },
+      "77396e9d565860fbfd05779028223a8a": {
+       "s": "away",
+       "o": "over"
+      },
+      "9f507007b9c0a7082c1471a5fa841336": {
+       "s": "away",
+       "o": "over"
+      },
+      "b34897a0368d570291d44e176c0c2331": {
+       "s": "home",
+       "o": "over"
+      },
+      "b2759105c27a25289ea1938f290c50fd": {
+       "s": "home",
+       "o": "over"
+      }
+     },
+     "parlay": [
+      {
+       "g": "784568b1df055bf7eb8780c110d5e910",
+       "m": "s",
+       "v": "away"
+      },
+      {
+       "g": "2f4b1899c1c278947920e0254b682d90",
+       "m": "s",
+       "v": "away"
+      },
+      {
+       "g": "5931eee49f5f2656a5344e1388a68816",
+       "m": "s",
+       "v": "home"
+      },
+      {
+       "g": "000fc688beb4fc004ecdad115d9adb1c",
+       "m": "s",
+       "v": "away"
+      },
+      {
+       "g": "1cb23c83ae4af84cffcdae6b31d06e83",
+       "m": "s",
+       "v": "home"
+      }
+     ],
+     "t3": {
+      "ids": [
+       "4430878",
+       "4686361",
+       "4431611"
+      ],
+      "nm": [
+       "Jaxon Smith-Njigba",
+       "Cam Little",
+       "Caleb Williams"
+      ],
+      "tm": [
+       "Seahawks",
+       "Jaguars",
+       "Bears"
+      ],
+      "at": "2026-12-17T19:18:24.998Z",
+      "upd": "2026-12-17T19:18:24.998Z"
+     },
+     "at": "2026-12-17T19:18:24.998Z",
+     "upd": "2026-12-17T19:18:24.998Z",
+     "via": "relay"
     }
    },
    "futures": {
