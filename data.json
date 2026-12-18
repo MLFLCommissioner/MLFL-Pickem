@@ -12550,6 +12550,119 @@
      "at": "2026-12-10T22:00:42.447Z",
      "upd": "2026-12-10T22:00:42.447Z",
      "via": "relay"
+    },
+    "15": {
+     "p": {
+      "171aba127aaad3dcbe32a02fc194eb32": {
+       "s": "away",
+       "o": "over"
+      },
+      "784568b1df055bf7eb8780c110d5e910": {
+       "s": "home",
+       "o": "over"
+      },
+      "5931eee49f5f2656a5344e1388a68816": {
+       "s": "home",
+       "o": "under"
+      },
+      "2f4b1899c1c278947920e0254b682d90": {
+       "s": "home",
+       "o": "over"
+      },
+      "000fc688beb4fc004ecdad115d9adb1c": {
+       "s": "away",
+       "o": "over"
+      },
+      "1cb23c83ae4af84cffcdae6b31d06e83": {
+       "s": "home",
+       "o": "under"
+      },
+      "99719df35bc2efdcc72096f865ed8841": {
+       "s": "home",
+       "o": "under"
+      },
+      "29211b6e78461220a2833184233f70e5": {
+       "s": "away",
+       "o": "under"
+      },
+      "3b696c07ff6a1ef461d023a73db17584": {
+       "s": "away",
+       "o": "under"
+      },
+      "e15a91cebf3480ff0b93b4fbacb09797": {
+       "s": "home",
+       "o": "under"
+      },
+      "d8cd12e7684fa2aa39f5b188ef6e62e0": {
+       "s": "away",
+       "o": "under"
+      },
+      "77396e9d565860fbfd05779028223a8a": {
+       "s": "home",
+       "o": "under"
+      },
+      "9f507007b9c0a7082c1471a5fa841336": {
+       "s": "away",
+       "o": "over"
+      },
+      "b34897a0368d570291d44e176c0c2331": {
+       "s": "home",
+       "o": "over"
+      },
+      "b2759105c27a25289ea1938f290c50fd": {
+       "s": "home",
+       "o": "under"
+      }
+     },
+     "parlay": [
+      {
+       "g": "171aba127aaad3dcbe32a02fc194eb32",
+       "m": "s",
+       "v": "away"
+      },
+      {
+       "g": "2f4b1899c1c278947920e0254b682d90",
+       "m": "s",
+       "v": "home"
+      },
+      {
+       "g": "99719df35bc2efdcc72096f865ed8841",
+       "m": "s",
+       "v": "home"
+      },
+      {
+       "g": "29211b6e78461220a2833184233f70e5",
+       "m": "s",
+       "v": "away"
+      },
+      {
+       "g": "9f507007b9c0a7082c1471a5fa841336",
+       "m": "s",
+       "v": "away"
+      }
+     ],
+     "t3": {
+      "ids": [
+       "4430807",
+       "3046779",
+       "4362628"
+      ],
+      "nm": [
+       "Bijan Robinson",
+       "Jared Goff",
+       "Ja'Marr Chase"
+      ],
+      "tm": [
+       "Falcons",
+       "Lions",
+       "Bengals"
+      ],
+      "at": "2026-12-18T01:27:49.700Z",
+      "upd": "2026-12-18T01:27:49.700Z"
+     },
+     "at": "2026-12-18T01:27:49.700Z",
+     "upd": "2026-12-18T01:27:49.700Z",
+     "via": "relay"
     }
    },
    "futures": {
