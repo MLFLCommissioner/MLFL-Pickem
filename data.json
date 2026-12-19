@@ -8545,46 +8545,60 @@
        "o": "over"
       },
       "784568b1df055bf7eb8780c110d5e910": {
-       "s": "home"
+       "s": "home",
+       "o": "over"
       },
       "5931eee49f5f2656a5344e1388a68816": {
-       "s": "home"
+       "s": "home",
+       "o": "over"
       },
       "2f4b1899c1c278947920e0254b682d90": {
-       "s": "home"
+       "s": "home",
+       "o": "over"
       },
       "000fc688beb4fc004ecdad115d9adb1c": {
-       "s": "away"
+       "s": "away",
+       "o": "over"
       },
       "1cb23c83ae4af84cffcdae6b31d06e83": {
-       "s": "away"
+       "s": "away",
+       "o": "under"
       },
       "99719df35bc2efdcc72096f865ed8841": {
-       "s": "home"
+       "s": "home",
+       "o": "under"
       },
       "29211b6e78461220a2833184233f70e5": {
-       "s": "away"
+       "s": "away",
+       "o": "under"
       },
       "3b696c07ff6a1ef461d023a73db17584": {
-       "s": "away"
+       "s": "away",
+       "o": "over"
       },
       "e15a91cebf3480ff0b93b4fbacb09797": {
-       "s": "home"
+       "s": "home",
+       "o": "over"
       },
       "d8cd12e7684fa2aa39f5b188ef6e62e0": {
-       "s": "away"
+       "s": "away",
+       "o": "under"
       },
       "77396e9d565860fbfd05779028223a8a": {
-       "s": "home"
+       "s": "home",
+       "o": "under"
       },
       "9f507007b9c0a7082c1471a5fa841336": {
-       "s": "away"
+       "s": "away",
+       "o": "over"
       },
       "b34897a0368d570291d44e176c0c2331": {
-       "s": "away"
+       "s": "away",
+       "o": "under"
       },
       "b2759105c27a25289ea1938f290c50fd": {
-       "s": "home"
+       "s": "home",
+       "o": "under"
       }
      },
      "parlay": [
@@ -8595,7 +8609,7 @@
       }
      ],
      "at": "2026-12-17T22:09:59.591Z",
-     "upd": "2026-12-19T18:50:41.880Z",
+     "upd": "2026-12-19T18:57:45.030Z",
      "via": "relay",
      "t3": {
       "ids": [
