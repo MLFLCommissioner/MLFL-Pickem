@@ -8543,6 +8543,48 @@
       "171aba127aaad3dcbe32a02fc194eb32": {
        "s": "away",
        "o": "over"
+      },
+      "784568b1df055bf7eb8780c110d5e910": {
+       "s": "home"
+      },
+      "5931eee49f5f2656a5344e1388a68816": {
+       "s": "home"
+      },
+      "2f4b1899c1c278947920e0254b682d90": {
+       "s": "home"
+      },
+      "000fc688beb4fc004ecdad115d9adb1c": {
+       "s": "away"
+      },
+      "1cb23c83ae4af84cffcdae6b31d06e83": {
+       "s": "away"
+      },
+      "99719df35bc2efdcc72096f865ed8841": {
+       "s": "home"
+      },
+      "29211b6e78461220a2833184233f70e5": {
+       "s": "away"
+      },
+      "3b696c07ff6a1ef461d023a73db17584": {
+       "s": "away"
+      },
+      "e15a91cebf3480ff0b93b4fbacb09797": {
+       "s": "home"
+      },
+      "d8cd12e7684fa2aa39f5b188ef6e62e0": {
+       "s": "away"
+      },
+      "77396e9d565860fbfd05779028223a8a": {
+       "s": "home"
+      },
+      "9f507007b9c0a7082c1471a5fa841336": {
+       "s": "away"
+      },
+      "b34897a0368d570291d44e176c0c2331": {
+       "s": "away"
+      },
+      "b2759105c27a25289ea1938f290c50fd": {
+       "s": "home"
       }
      },
      "parlay": [
@@ -8553,8 +8595,27 @@
       }
      ],
      "at": "2026-12-17T22:09:59.591Z",
-     "upd": "2026-12-18T22:10:57.102Z",
-     "via": "relay"
+     "upd": "2026-12-19T18:50:41.880Z",
+     "via": "relay",
+     "t3": {
+      "ids": [
+       "4430878",
+       "3915511",
+       "4429795"
+      ],
+      "nm": [
+       "Jaxon Smith-Njigba",
+       "Joe Burrow",
+       "Jahmyr Gibbs"
+      ],
+      "tm": [
+       "Seahawks",
+       "Bengals",
+       "Lions"
+      ],
+      "at": "2026-12-19T18:50:41.880Z",
+      "upd": "2026-12-19T18:50:41.880Z"
+     }
     }
    },
    "futures": {
