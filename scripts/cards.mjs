@@ -74,5 +74,38 @@ for (const [n, w] of Object.entries(data.weeks || {}).sort((a, b) => Number(a[0]
   console.log(`Week ${wk}: made ${cards.length} cards`, cnt);
   built++; changed = true;
 }
+// Card tokens the next day: in a week that isn't finished yet, each game's player ratings and team results go into
+// pr.json the day after it's played (Central time, and at least 2 hours after it ends, for ESPN's stat fixes), so player
+// and team cards pay then instead of waiting for Monday night. The week's cards are still made once the week is done.
+const ctDay = (t) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+const today = ctDay(Date.now());
+pr.gd = pr.gd || {};
+for (const [n, w] of Object.entries(data.weeks || {})) {
+  const wk = Number(n), games = Object.values(w.games || {});
+  if (index.wk.includes(wk) || !games.length) continue;
+  const ready = games.filter((g) => !g.nc && done(g) && g.kick && ctDay(g.kick) < today && Date.now() - (Date.parse(g.finAt || '') || Date.parse(g.kick) + 3.5 * 3600e3) >= 2 * 3600e3);
+  const gk = (g) => g.away + '|' + g.home, have = new Set(pr.gd[wk] || []), todo = ready.filter((g) => !have.has(gk(g)));
+  if (!todo.length) continue;
+  const yr = Number((data.cfg && data.cfg.season) || new Date().getFullYear()), RD = { 'Wild Card': 1, 'Divisional': 2, 'Conference': 3, 'Super Bowl': 5 };
+  const rk = Object.keys(RD).find((r) => String(w.round || '').includes(r.split(' ')[0])), st = w.round ? 3 : 2, ew = w.round ? (RD[rk] || 1) : wk;
+  const ids = {}, sb = await get(API + `scoreboard?seasontype=${st}&week=${ew}&dates=${yr}`);
+  for (const ev of (sb && sb.events) || []) {
+    const cs = ((ev.competitions || [])[0] || {}).competitors || [], nm = (c) => key((c.team && (c.team.name || c.team.shortDisplayName)) || '');
+    const A = cs.find((c) => c.homeAway === 'away'), H = cs.find((c) => c.homeAway === 'home');
+    if (A && H) ids[nm(A) + '|' + nm(H)] = String(ev.id);
+  }
+  const R = pr.w[wk] || {}, T = (pr.t = pr.t || {})[wk] || {};
+  for (const g of todo) {
+    const eid = ids[key(g.away) + '|' + key(g.home)] || ids[key(g.home) + '|' + key(g.away)];
+    const j = eid && (await get(API + 'summary?event=' + eid)); if (!j) continue;
+    const kick = Date.parse((((j.header && j.header.competitions) || [])[0] || {}).date || g.kick || '') || 0;
+    let rs; try { rs = gameRatings(j, site); } catch (e) { console.log(`Week ${wk} ${gk(g)}: ratings failed (${e.message})`); continue; }
+    for (const [id, r, d] of rs) R[id] = [r, d, kick, w.round ? 1 : 0];
+    const cs = ((((j.header && j.header.competitions) || [])[0] || {}).competitors) || [];
+    for (const c of cs) { const o = cs.find((x) => x !== c), a = Number(c.score) || 0, b = Number((o && o.score) || 0), nm = (c.team && (c.team.name || c.team.shortDisplayName)) || ''; if (nm) T[nm] = [a > b ? 1 : a < b ? 0 : 0.5, a, kick, w.round ? 1 : 0]; }
+    have.add(gk(g)); console.log(`Week ${wk}: card tokens ready for ${gk(g)} (${rs.length} players)`);
+  }
+  pr.w[wk] = R; pr.t[wk] = T; pr.gd[wk] = [...have]; changed = true;
+}
 if (changed) { fs.writeFileSync('cards/index.json', JSON.stringify(index)); fs.writeFileSync('cards/pr.json', JSON.stringify(pr)); }
 else console.log('No new cards.');
