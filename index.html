@@ -1748,6 +1748,11 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 #pbptop .pbp-ls b .logo{width:15px;height:15px}
 #pbptop .pbp-ls .q{font-size:.8rem;padding:0;min-width:21px;line-height:1.35}
 #pbptop .pbp-ls .t{font-size:.88rem}
+#pbptop .pbp-ls>.lsw{display:flex;justify-content:flex-start;align-items:center;text-align:left;margin:0 0 0 -3px;padding:2px 0;opacity:1;letter-spacing:0;font-size:.7rem;min-width:0;overflow:hidden;white-space:nowrap}
+#pbptop .pbp-ls>.lsw .wch{padding:0 0 0 3px;gap:4px;font-size:.68rem;overflow:visible}
+#pbptop .pbp-ls>.lsw .wch .wdot{flex:none;margin-right:1px}
+#pbptop .pbp-ls>.lsw .wch .sav{margin-left:-4px}#pbptop .pbp-ls>.lsw .wch .sav:first-child{margin-left:0}
+#pbptop .pbp-ls>.lsw .wch .sav{width:14px;height:14px}
 </style>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=4"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4"><meta name="apple-mobile-web-app-title" content="MLFL Pick'em">
 <link rel="manifest" href="manifest.json?v=2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -4422,6 +4427,7 @@ setTimeout(()=>{try{cdSync();}catch(e){}},3000);setInterval(()=>{if(!document.hi
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[806,'2026-12-20','Play-by-play: who is watching now sits in the corner of the quarter board instead of its own row'],
 [805,'2026-12-20','Play-by-play: thinner quarter-by-quarter board so more plays fit on screen'],
 [804,'2026-12-20','Play-by-play: what is at the top of your screen stays put when new plays come in or the field changes size'],
 [803,'2026-12-20','Play-by-play: the play you are looking at stays put when new plays come in'],
@@ -6355,14 +6361,15 @@ setTimeout(async()=>{if(!RELAY_URL)return;try{const r=await fetch(RELAY_URL,{cac
 // Who's watching: while you have a game's plays open, you check in every 20 seconds; everyone sees small photos of
 // who has each game open (on the game card and at the top of the plays). Check-ins older than 45 seconds drop off.
 function watchOf(eid){return ((S.watch||[]).filter(w=>String(w.g)===String(eid)).map(w=>w.k));}
-function watchHtml(eid){if(!eid)return '';const L=watchOf(eid);if(!L.length)return '';
-  const nm=L.map(pname),txt=nm.length<=2?nm.join(' & '):String(nm.length);
+function watchHtml(eid,tight){if(!eid)return '';const L=watchOf(eid);if(!L.length)return '';
+  // tight (in the quarter board's corner): one name at most, so it never runs into Q1.
+  const nm=L.map(pname),txt=nm.length<=(tight?1:2)?nm.join(' & '):String(nm.length);
   return '<span class="wch" title="Watching now: '+esc(nm.join(', '))+'"><span class="wdot" aria-hidden="true"></span><span class="wav">'+L.map(k=>stAv(k,pname(k))).join('')+'</span><b>'+esc(txt)+'</b><small>watching</small></span>';}
 // A game's ESPN id: from the live feed, or the scoreboard lookup (finished games), so cards find their watchers too.
 function gEid(g){const k=g.away+'|'+g.home+'|'+g.kick;return String((g.live&&g.live.eid)||(S.eidC&&S.eidC[k])||'');}
 // 👀 on a player's photo in the row of players while he's on the site (holding it says which game, if any).
 function watchEyes(k){const w=(S.watch||[]).find(x=>x.k===k);if(!w)return '';const G=String(w.g)!=='0'&&eidGame(w.g);return '<span title="'+esc(G?pname(k)+' is watching '+G.g.away+' vs '+G.g.home:pname(k)+' is on the site')+'">👀</span>';}
-function watchDraw(){document.querySelectorAll('[data-wk2]').forEach(el=>{const h=watchEyes(el.dataset.wk2);if(el.innerHTML!==h)el.innerHTML=h;});document.querySelectorAll('[data-weid]').forEach(el=>{const h=watchHtml(el.dataset.weid);if(el.innerHTML!==h)el.innerHTML=h;});
+function watchDraw(){document.querySelectorAll('[data-wk2]').forEach(el=>{const h=watchEyes(el.dataset.wk2);if(el.innerHTML!==h)el.innerHTML=h;});document.querySelectorAll('[data-weid]').forEach(el=>{const h=watchHtml(el.dataset.weid,!!el.dataset.wt);if(el.innerHTML!==h)el.innerHTML=h;});
   document.querySelectorAll('[data-wkey]').forEach(el=>{const G=eidGame0(el.dataset.wkey),h=G?watchHtml(gEid(G)):'';if(el.innerHTML!==h)el.innerHTML=h;});}
 function eidGame0(k){let hit=null;Object.values(S.weeks||{}).some(w=>Object.values(w.games||{}).some(x=>{if(x.away+'|'+x.home+'|'+x.kick===k){hit=x;return true;}return false;}));return hit;}
 async function watchTick(){if(!RELAY_URL||document.hidden||!document.body.classList.contains('chaton'))return;const k=chatCan();
@@ -6658,11 +6665,12 @@ function pbpView(R){
   const QL=i=>i<4?'Q'+(i+1):i===4?'OT':'OT'+(i-3),n=Math.max(4,(I.lsA||[]).length,(I.lsH||[]).length);
   // Each row: logo + team, then the quarters. Points stand out, zeros fade, and a quarter the team won gets a soft gold chip.
   const lsRow=(nm,tn,ls,other,tot,lead)=>'<b class="'+(lead?'':'lo')+'">'+logo(tn)+esc(nm)+'</b>'+Array.from({length:n},(_,i)=>{const v=ls[i];if(v==null)return '<span class="q z">–</span>';return '<span class="q'+(v?'':' z')+(v>(other[i]||0)?' won':'')+'">'+v+'</span>';}).join('')+'<span class="t'+(lead?' w':' lo')+'">'+tot+'</span>';
-  const lines=n?'<div class="pbp-ls" style="--n:'+(n+1)+'"><span></span>'+Array.from({length:n},(_,i)=>'<span>'+QL(i)+'</span>').join('')+'<span>T</span>'+
+  // Who's watching sits in the board's empty top-left corner (no extra row).
+  const lines=n?'<div class="pbp-ls" style="--n:'+(n+1)+'"><span class="pbpwatch lsw" data-weid="'+esc(R.eid||'')+'" data-wt="1">'+watchHtml(R.eid,1)+'</span>'+Array.from({length:n},(_,i)=>'<span>'+QL(i)+'</span>').join('')+'<span>T</span>'+
     lsRow(A.abbr||g.away,A.name||g.away,I.lsA||[],I.lsH||[],last.sa,last.sa>last.sh)+lsRow(H.abbr||g.home,H.name||g.home,I.lsH||[],I.lsA||[],last.sh,last.sh>last.sa)+'</div>':'';
   return '<div class="pbp-hd"><span class="pbp-tm"><span class="pbp-tl" data-act="pbpteam" data-k="'+esc(g.away+'|'+g.home+'|'+g.kick)+'" data-side="away" role="button" aria-label="'+esc((A.name||g.away)+' stats this game')+'" style="cursor:pointer">'+logo(A.name||g.away)+(I.recA?'<small>'+esc(I.recA)+'</small>':'')+(st.state==='in'&&g.live?toPips(g.live.ato,'a'):'')+'</span><b class="'+(last.sa<last.sh?'trail':'')+'">'+last.sa+'</b></span>'+
     '<span class="pbp-st"><span>'+status+'</span>'+sub+'</span>'+
-    '<span class="pbp-tm home"><b class="'+(last.sh<last.sa?'trail':'')+'">'+last.sh+'</b><span class="pbp-tl" data-act="pbpteam" data-k="'+esc(g.away+'|'+g.home+'|'+g.kick)+'" data-side="home" role="button" aria-label="'+esc((H.name||g.home)+' stats this game')+'" style="cursor:pointer">'+logo(H.name||g.home)+(I.recH?'<small>'+esc(I.recH)+'</small>':'')+(st.state==='in'&&g.live?toPips(g.live.hto,'h'):'')+'</span></span></div>'+lines+'<div class="pbpwatch" data-weid="'+esc(R.eid||'')+'">'+watchHtml(R.eid)+'</div>'+
+    '<span class="pbp-tm home"><b class="'+(last.sh<last.sa?'trail':'')+'">'+last.sh+'</b><span class="pbp-tl" data-act="pbpteam" data-k="'+esc(g.away+'|'+g.home+'|'+g.kick)+'" data-side="home" role="button" aria-label="'+esc((H.name||g.home)+' stats this game')+'" style="cursor:pointer">'+logo(H.name||g.home)+(I.recH?'<small>'+esc(I.recH)+'</small>':'')+(st.state==='in'&&g.live?toPips(g.live.hto,'h'):'')+'</span></span></div>'+lines+(lines?'':'<div class="pbpwatch" data-weid="'+esc(R.eid||'')+'">'+watchHtml(R.eid)+'</div>')+
     '<!--pbpsplit--><div class="pbp-filter">'+pill('main','Main')+pill('all','All plays')+pill('prob','Odds')+pill('stats','Team stats')+'</div>'+
     (S.pbpQ==='prob'?pbpProb(R):S.pbpQ==='stats'?pbpStats(R):feed?'<ol class="pbp-feed">'+feed+'</ol>':'<p class="muted small">No plays yet.</p>');
 }
@@ -7784,7 +7792,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=805,SITE_UPDATED='2026-12-20',SITE_NOTE='Play-by-play: thinner quarter-by-quarter board so more plays fit on screen';
+const SITE_VERSION=806,SITE_UPDATED='2026-12-20',SITE_NOTE='Play-by-play: who is watching now sits in the corner of the quarter board instead of its own row';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
