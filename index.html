@@ -4416,6 +4416,7 @@ setTimeout(()=>{try{cdSync();}catch(e){}},3000);setInterval(()=>{if(!document.hi
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[804,'2026-12-20','Play-by-play: what is at the top of your screen stays put when new plays come in or the field changes size'],
 [803,'2026-12-20','Play-by-play: the play you are looking at stays put when new plays come in'],
 [802,'2026-12-20','Notifications: Touchdowns and Kickoff and final scores now cover every game, not just ones you picked'],
 [801,'2026-12-20','Notifications: Final scores now also sends your picks when a game you picked kicks off'],
@@ -5864,11 +5865,19 @@ function fieldESPN(g,L,R,lpX){
       tdFx+'<i class="efball" aria-hidden="true"></i><span class="efpin" style="left:'+efX(x)+'%"><span class="efpb">'+(logo(pt.name)||'')+'</span></span>'+
     '</div></div>'+(L.td?tdWhoRow(L.td):'')+'</div>';
 }
-function pbpField(){const el=document.getElementById('pbpfield');if(!el||!S.pbpData||!S.pbpData.g)return;const R=S.pbpData,g=R.g,t=document.createElement('div');
+// Keep your place in the play-by-play when something above it changes size (new plays, the field appearing, the score).
+function pbpAnchor(){const sh=$('#modal .tsheet.pbp');if(!sh||sh.scrollTop<=0)return null;const top=sh.getBoundingClientRect().top;
+  const L=[...sh.querySelectorAll('#pbptop > *')].map((e,i)=>['t'+i,e]).concat([['f',document.getElementById('pbpfield')]],[...sh.querySelectorAll('#pbpbody .pbp-play[data-pid]')].map(e=>['p'+e.dataset.pid,e]));
+  for(const [id,e] of L){if(!e)continue;const r=e.getBoundingClientRect();if(r.height&&r.bottom>top+8)return {id,off:r.top-top};}return null;}
+function pbpPin(a){const sh=$('#modal .tsheet.pbp');if(!sh||!a)return;
+  const find=()=>a.id==='f'?document.getElementById('pbpfield'):a.id[0]==='t'?sh.querySelectorAll('#pbptop > *')[Number(a.id.slice(1))]:[...sh.querySelectorAll('#pbpbody .pbp-play[data-pid]')].find(e=>'p'+e.dataset.pid===a.id);
+  const pin=()=>{const e=find();if(!e)return;const d=e.getBoundingClientRect().top-sh.getBoundingClientRect().top-a.off;if(Math.abs(d)>=1)sh.scrollTop+=d;};
+  pin();requestAnimationFrame(pin);setTimeout(pin,150);setTimeout(pin,450);}
+function pbpField(){const el=document.getElementById('pbpfield');if(!el||!S.pbpData||!S.pbpData.g)return;const R=S.pbpData,g=R.g,t=document.createElement('div');const anc=S.pbpFieldNoPin?null:pbpAnchor();
   // Same feed as the plays below, so the ball, the down and distance and the newest play always match.
   // (Scoring banners and kickoffs still come from the scoreboard, which knows about those.)
   const L=feedL(g,R,g.live,false);
-  try{const E=fieldESPN(g,L,R);t.innerHTML=E!=null?E:fieldBar(g,L);}catch(e){try{t.innerHTML=fieldBar(g,L);}catch(e2){}}morphKids(el,t);efAnimNew(el);try{adTick();}catch(e){}}
+  try{const E=fieldESPN(g,L,R);t.innerHTML=E!=null?E:fieldBar(g,L);}catch(e){try{t.innerHTML=fieldBar(g,L);}catch(e2){}}morphKids(el,t);efAnimNew(el);try{adTick();}catch(e){}if(anc)pbpPin(anc);}
 // ---- TV timeouts: while ESPN's newest play is an official (TV) timeout, the field slides away and a commercial plays
 // in its spot for up to 2:20 (the length of a real TV break), back to back if there's time. At 2:20 (or as soon as the next play comes in)
 // the commercial fades out and the field comes back. Picked at random; one that already ran isn't played again
@@ -6518,13 +6527,12 @@ async function pbpOpen(key){
     const sig=x=>{let h='';x.drives.forEach(d=>d.plays.forEach(p=>{h+=p.id+p.title+p.val+(p.wp||'')+p.people.map(q=>q.name+q.line).join()+p.tags.map(t=>t[1]).join()+'|';}));return h+((x.st.type||{}).shortDetail||'');};
     const same=S.pbpData&&S.pbpData.g===g&&sig(S.pbpData)===sig(R);S.pbpData=R;
     if(!same&&S.pbpKey===key&&$('#pbpbody')){const sh=$('#modal .tsheet'),y=sh?sh.scrollTop:0,h0=sh?sh.scrollHeight:0,old=S.pbpSeen&&S.pbpSeen.k===key?S.pbpSeen.ids:null;
-      // Scrolled down? Remember the play you're looking at (the first one showing) and where it sits on screen.
-      let anc=null;if(sh&&y>40){const top=sh.getBoundingClientRect().top;for(const li of sh.querySelectorAll('#pbpbody .pbp-play[data-pid]')){const r=li.getBoundingClientRect();if(r.bottom>top+60){anc={id:li.dataset.pid,off:r.top-top};break;}}}
-      shell(pbpView(R));
+      // Scrolled at all? Whatever is at the top of your screen (the score, the field or a play) stays exactly where it is.
+      const anc=pbpAnchor();
+      S.pbpFieldNoPin=true;try{shell(pbpView(R));}finally{S.pbpFieldNoPin=false;}
       // New plays glide in at the top (only when you're at the top; if you've scrolled down, that play stays exactly where it was).
-      if(sh&&y>40){const li=anc&&sh.querySelector('#pbpbody .pbp-play[data-pid="'+(window.CSS&&CSS.escape?CSS.escape(anc.id):anc.id)+'"]');
-        if(li){const pin=()=>{const d=li.getBoundingClientRect().top-sh.getBoundingClientRect().top-anc.off;if(Math.abs(d)>=1)sh.scrollTop+=d;};pin();requestAnimationFrame(pin);setTimeout(pin,120);}
-        else sh.scrollTop=y+(sh.scrollHeight-h0);}
+      if(anc)pbpPin(anc);
+      if(sh&&y>40){if(!anc)sh.scrollTop=y+(sh.scrollHeight-h0);}
       else if(old)document.querySelectorAll('#pbpbody .pbp-play[data-pid]').forEach(li=>{if(old.has(li.dataset.pid))return;li.classList.add('pin');
         const h=li.offsetHeight;if(!li.animate)return;
         li.animate([{height:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0},{height:h+'px',paddingTop:getComputedStyle(li).paddingTop,paddingBottom:getComputedStyle(li).paddingBottom,opacity:1}],{duration:650,easing:'cubic-bezier(.25,.8,.25,1)'});
@@ -7769,7 +7777,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=803,SITE_UPDATED='2026-12-20',SITE_NOTE='Play-by-play: the play you are looking at stays put when new plays come in';
+const SITE_VERSION=804,SITE_UPDATED='2026-12-20',SITE_NOTE='Play-by-play: what is at the top of your screen stays put when new plays come in or the field changes size';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
