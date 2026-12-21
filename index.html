@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>try{var t=localStorage.getItem('mlfl.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>try{if(localStorage.getItem('mlfl.rm')==='1')document.documentElement.dataset.rm='1';var t=localStorage.getItem('mlfl.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>MLFL Pick'em</title>
@@ -1210,7 +1210,7 @@ button.wkbt,button.bye{font:inherit;color:inherit;cursor:pointer}button.bye{back
 .efld.istd .efhd.td b{animation:tdWord .7s cubic-bezier(.2,.9,.3,1) var(--tdd,0s) both}.efld.istd .efhd.td .logo{animation:tdHdLogo .7s cubic-bezier(.2,.9,.3,1) var(--tdd,0s) both}
 @keyframes tdWord{0%{opacity:0;letter-spacing:.6em;filter:blur(3px)}100%{opacity:1;letter-spacing:.08em;filter:none}}
 @keyframes tdHdLogo{0%{opacity:0;transform:scale(.4) rotate(-20deg)}100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.eftd{display:none}.efez.tdz,.efld.istd .efhd.td b,.efld.istd .efhd.td .logo{animation:none}}
+@media not all{.eftd{display:none}.efez.tdz,.efld.istd .efhd.td b,.efld.istd .efhd.td .logo{animation:none}}
 #rply .rpfield .efld{margin:4px 0 0;border:0;background:none;padding:6px 0 0}#rply .rpfield .efld .tdwho{display:none}
 .efld .tdwho{margin-top:8px;text-align:center}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1775,7 +1775,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 :where(button,.btn,nav a,.rp,.pill){transition:scale .16s var(--ease-spring),background-color .18s ease,color .18s ease,border-color .18s ease,opacity .18s ease,box-shadow .18s ease}
 :where(button,.btn,nav a,.rp,.pill):active{scale:.96}
 :where(.ntrow,.wrr,.t3lr):active{scale:.985}
-@media (prefers-reduced-motion:reduce){#modal .overlay.m-in,#modal .overlay.m-in>.dialog,#modal .overlay.m-swap>.dialog,.m-ghost,.m-ghost>.dialog{animation-duration:.01s!important}:where(button,.btn,nav a,.rp,.pill):active{scale:none}}
+@media not all{#modal .overlay.m-in,#modal .overlay.m-in>.dialog,#modal .overlay.m-swap>.dialog,.m-ghost,.m-ghost>.dialog{animation-duration:.01s!important}:where(button,.btn,nav a,.rp,.pill):active{scale:none}}
 /* Motion, part 2: the older animations use the same curves, pop-ups ease out, and switches and bars have a little life. */
 .welov .welbox{animation:mDlgIn .4s var(--ease-spring) backwards}
 .welov.out{pointer-events:none;animation:mOvOut .2s ease-in forwards}.welov.out .welbox{animation:mDlgOut .2s ease-in forwards}
@@ -1791,7 +1791,32 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 .effd.fdtmp{transition:none}
 #pbpfield{transition:opacity .3s ease,transform .35s var(--ease-out)}
 .sbt{transition:opacity .3s ease}
-@media (prefers-reduced-motion:reduce){.welov .welbox,.welov.out,.welov.out .welbox{animation-duration:.01s!important}}
+@keyframes tdaOut{to{opacity:0;translate:0 -70%;scale:.96}}
+.tda.tda-out{pointer-events:none!important;animation:tdaOut .24s ease-in forwards!important}
+@keyframes numpop{0%{scale:1}18%{scale:1.38;color:#f2c94c;text-shadow:0 0 14px rgba(242,201,76,.75)}55%{scale:.97;color:#f2c94c}100%{scale:1}}
+.numpop{display:inline-block;animation:numpop 1.1s cubic-bezier(.3,1.35,.5,1) both}
+/* Reduce motion (Profile > Settings): everything snaps instead of moving. */
+:root[data-rm="1"] *,:root[data-rm="1"] *::before,:root[data-rm="1"] *::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important;transition-delay:0s!important;scroll-behavior:auto!important}
+:root[data-rm="1"] :where(button,.btn,nav a,.rp,.pill):active{scale:none}
+.mlqw{position:relative;display:block}.mlqw .mlqs{padding-right:40px}
+.mlqs::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.mlqx{position:absolute;right:6px;top:50%;translate:0 -50%;width:28px;height:28px;border-radius:50%;border:0;background:color-mix(in srgb,currentColor 20%,transparent);color:inherit;font:700 18px/28px system-ui;padding:0;cursor:pointer}
+.mlqw .mlqs:placeholder-shown+.mlqx{display:none}
+.mltr.mini{padding:12px 14px;cursor:pointer;margin-bottom:8px}.mltr.mini .mltr-h{margin-bottom:6px}.mltr.mini.yours{border-color:rgba(242,201,76,.55)}
+.mltr.mini .mltr-row{gap:8px}.mltr.mini .mltr-row>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mltm{display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-items:baseline;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,currentColor 6%,transparent);border-left:3px solid #2fb36b;min-width:0;font-size:.8rem;line-height:1.2}
+.mltm{--rc:#1f8f52}.mltm.tr{--rc:#7046e0}.mltm.tl{--rc:#c8640c}.mltm.tm,.mltm.tu{--rc:#a8820f}
+.mltm i{font-style:normal;font-weight:800;grid-row:span 2;align-self:center;color:var(--rc)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mltm{--rc:#a6f5c6}:root:not([data-theme="light"]) .mltm.tr{--rc:#dcc8ff}:root:not([data-theme="light"]) .mltm.tl{--rc:#ffcf9e}:root:not([data-theme="light"]) .mltm.tm,:root:not([data-theme="light"]) .mltm.tu{--rc:#f7e08a}}
+:root[data-theme="dark"] .mltm{--rc:#a6f5c6}:root[data-theme="dark"] .mltm.tr{--rc:#dcc8ff}:root[data-theme="dark"] .mltm.tl{--rc:#ffcf9e}:root[data-theme="dark"] .mltm.tm,:root[data-theme="dark"] .mltm.tu{--rc:#f7e08a}
+.mltm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mltm small{grid-column:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.7;font-size:.72rem;text-transform:uppercase;letter-spacing:.02em}
+.mltm.tr{border-left-color:#9b6bff}.mltm.tl{border-left-color:#f08a2c}
+.mltm.tm{border-left-color:#d24bff;box-shadow:inset 3px 0 0 -0px transparent}.mltm.tu{border-left-color:#e9c46a}
+.mltm.gone,.mltm.none{opacity:.6;display:block;border-left-color:transparent}
+.mltr-more{display:block;margin-top:8px;font-size:.75rem;opacity:.6;text-align:center}
+/* Small cards: the picture gives up room when the play's name runs to two lines, so the name, player and serial number always fit. */
+.mlc.cmp .mlc-hero{flex:0 1 42%;height:auto;min-height:26%}
+.mlc.cmp>:not(.mlc-hero){flex-shrink:0}
 </style>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=4"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4"><meta name="apple-mobile-web-app-title" content="MLFL Pick'em">
 <link rel="manifest" href="manifest.json?v=2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -2801,7 +2826,7 @@ function getDraft(n,k){
 function keepDraft(n,k){ls.set('mlfl.draft.'+draftKey(n,k),JSON.stringify(S.drafts[draftKey(n,k)]));}
 
 function typing(){const a=document.activeElement;return a&&$('#view').contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox';}
-function requestRender(force){if(!force&&typing()){S.stale=true;return;}S.stale=false;render();try{motionView();}catch(e){}try{pickAlarm();}catch(e){}try{pbpField();}catch(e){}try{achCheck();}catch(e){}}
+function requestRender(force){if(!force&&typing()){S.stale=true;return;}S.stale=false;const flip=flipSnap();render();try{motionView();}catch(e){}motionNums();flipPlay(flip);try{pickAlarm();}catch(e){}try{pbpField();}catch(e){}try{achCheck();}catch(e){}}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(S.stale&&!typing())requestRender();},60));
 
 function fitLabels(){
@@ -4093,23 +4118,59 @@ async function cdPost(body){const k=chatCan(),x=k&&relayX(k);if(!k||!x)throw new
 // ---------- Motion ----------
 // Sheets (anything put in #modal) ease in when they open, glide when one replaces another, and ease out when they close.
 // A sheet that just redraws itself (same sheet again) doesn't animate.
-const MOTION_OK=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+// Motion is on for everyone unless they turn on Reduce motion in Profile > Settings (the phone's own setting isn't used).
+function rmOn(){return ls.get('mlfl.rm')==='1';}
+function rmApply(){if(rmOn())document.documentElement.dataset.rm='1';else delete document.documentElement.dataset.rm;}
+rmApply();
 (()=>{const host=document.getElementById('modal');if(!host||!window.MutationObserver)return;
   const lab=o=>{const d=o&&o.querySelector&&o.querySelector('.dialog');return d?(d.getAttribute('aria-label')||d.className):'';};
   new MutationObserver(recs=>{let add=null,rem=null;recs.forEach(r=>{r.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains('overlay'))add=n;});r.removedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains('overlay')&&!n.classList.contains('m-ghost'))rem=n;});});
     if(add&&add.parentNode!==host)add=null;
     if(add&&!rem)add.classList.add('m-in');
     else if(add&&rem&&lab(add)!==lab(rem))add.classList.add('m-swap');
-    else if(rem&&!add&&MOTION_OK&&!host.querySelector('.overlay')){
+    else if(rem&&!add&&!rmOn()&&!host.querySelector('.overlay')){
       // Closing: the sheet that was just removed fades out as a lifeless copy (no ids, no buttons) on top for a moment.
       try{rem.classList.remove('m-in','m-swap');rem.classList.add('m-ghost');rem.removeAttribute('data-act');rem.querySelectorAll('[id],[data-act],video,audio,iframe').forEach(e=>{if(/VIDEO|AUDIO|IFRAME/.test(e.tagName)){e.remove();return;}e.removeAttribute('id');e.removeAttribute('data-act');});
         document.body.appendChild(rem);setTimeout(()=>rem.remove(),210);}catch(e){}}
   }).observe(host,{childList:true});})();
 // Pop-ups (Welcome Packs, Notifications are here) ease out instead of vanishing.
-function popOut(p){if(!p)return;if(!MOTION_OK){p.remove();return;}p.removeAttribute('id');p.classList.add('out');setTimeout(()=>p.remove(),220);}
+function popOut(p){if(!p)return;if(!!rmOn()){p.remove();return;}p.removeAttribute('id');p.classList.add('out');setTimeout(()=>p.remove(),220);}
+// Banners at the top (touchdowns, mentions, Council notes) slide away when they're dismissed or time out, instead of vanishing.
+(()=>{if(!window.MutationObserver)return;const key=n=>(n.dataset.act||'')+'|'+(n.dataset.k||n.dataset.id||'');
+  const watch=box=>{if(box.dataset.mo)return;box.dataset.mo='1';new MutationObserver(recs=>{recs.forEach(r=>{r.removedNodes.forEach(n=>{
+    if(rmOn()||n.nodeType!==1||!n.classList.contains('tda')||n.classList.contains('tda-out'))return;const k=key(n);if([...box.children].some(c=>!c.classList.contains('tda-out')&&key(c)===k))return;
+    try{n.classList.add('tda-out');['act','k','id'].forEach(a=>delete n.dataset[a]);n.querySelectorAll('[data-act]').forEach(e=>e.removeAttribute('data-act'));
+      const nx=r.nextSibling&&r.nextSibling.parentNode===box?r.nextSibling:null;box.insertBefore(n,nx);setTimeout(()=>n.remove(),260);}catch(e){}});});}).observe(box,{childList:true});};
+  ['tdalert','mnalert'].forEach(id=>{let b=document.getElementById(id);if(!b){b=document.createElement('div');b.id=id;document.body.appendChild(b);}watch(b);});})();
+// Numbers that change (a live score, a week or season total) pop and flash gold for a moment so your eye catches it.
+const NUMS={v:new Map(),pop:new Map()};
+function motionNums(){try{if(!!rmOn())return;const now=Date.now(),ctx=(S.season||'')+'|'+(S.selWeek||'')+'|',L=[];
+  document.querySelectorAll('#view .card.game[data-key] .sbt .pts').forEach(e=>{const c=e.closest('.card.game'),h=e.closest('.sbt').classList.contains('home');L.push(['g|'+c.dataset.key+(h?'|h':'|a'),e]);});
+  document.querySelectorAll('#view .lbr[data-k] .lbtot b').forEach(e=>{const sec=e.closest('section'),r=e.closest('.lbr');L.push(['lb|'+ctx+((sec&&sec.getAttribute('aria-label'))||S.view)+'|'+r.dataset.k,e]);});
+  document.querySelectorAll('#pbptop .pbp-tm>b').forEach((e,i)=>L.push(['pbp|'+S.pbpKey+'|'+i,e]));
+  document.querySelectorAll('#view ol.t10>li[data-id]>.bxr').forEach(e=>L.push(['t10|'+ctx+e.parentNode.dataset.id,e]));
+  document.querySelectorAll('#view .t3lr[data-k] .t3lh>.t').forEach(e=>L.push(['mvp|'+ctx+e.closest('.t3lr').dataset.k,e]));
+  L.forEach(([k,e])=>{const t=e.textContent.trim(),was=NUMS.v.get(k);NUMS.v.set(k,t);
+    if(was!=null&&was!==t&&/^[+-]?\d/.test(t)&&/^[+-]?\d/.test(was))NUMS.pop.set(k,now);
+    const at=NUMS.pop.get(k);if(at&&now-at<1100){e.classList.add('numpop');e.style.animationDelay=(-(now-at))+'ms';}else if(at)NUMS.pop.delete(k);});
+  if(NUMS.v.size>4000)NUMS.v.clear();}catch(e){}}
+// Lists that re-order (week scoreboard, standings, Race for 1st, Everyone's MVP picks, Top 10 players): each row glides
+// from where it was to its new spot, the ones moving up on top with a soft gold glow, and new arrivals fade in.
+const FLIP_Q=[['.lbl>li',e=>{const r=e.querySelector('.lbr[data-k]'),sec=e.closest('section');return r?'lb|'+((sec&&sec.getAttribute('aria-label'))||'')+'|'+r.dataset.k:'';}],
+  ['.wr>.wrr[data-k]',e=>'race|'+e.dataset.k],['.t3lb>.t3lr[data-k]',e=>'mvp|'+e.dataset.k],['ol.t10>li[data-id]',e=>'t10|'+e.dataset.id]];
+function flipSnap(){const m=new Map(),v=document.getElementById('view');if(!!rmOn()||!v||document.hidden)return null;const ctx=v.dataset.fctx||'';if(!ctx)return null;m.ctx=ctx;
+  try{FLIP_Q.forEach(([q,kf])=>v.querySelectorAll(q).forEach(e=>{const k=kf(e);if(!k)return;const p=e.parentNode;m.set(ctx+k,{y:e.getBoundingClientRect().top-p.getBoundingClientRect().top,g:ctx+k.split('|')[0]});}));}catch(e){}
+  m.groups=new Set([...m.values()].map(x=>x.g));return m;}
+function flipPlay(m){const v=document.getElementById('view');if(!v)return;const ctx=S.view+'|'+(S.season||'')+'|'+(S.selWeek||'')+'|';v.dataset.fctx=ctx;if(!m||!m.size||m.ctx!==ctx)return;
+  try{FLIP_Q.forEach(([q,kf])=>v.querySelectorAll(q).forEach(e=>{const k=kf(e);if(!k||!e.animate)return;const was=m.get(ctx+k),p=e.parentNode,y=e.getBoundingClientRect().top-p.getBoundingClientRect().top;
+    if(!was){if(m.groups.has(ctx+k.split('|')[0]))e.animate([{opacity:0,transform:'translateY(14px) scale(.98)'},{opacity:1,transform:'none'}],{duration:620,easing:'cubic-bezier(.22,1,.36,1)'});return;}
+    const dy=was.y-y;if(Math.abs(dy)<3)return;const up=dy>0;e.style.position='relative';e.style.zIndex=up?'3':'1';
+    const a=e.animate(up?[{transform:'translateY('+dy+'px) scale(1)',filter:'drop-shadow(0 0 0 rgba(242,201,76,0))'},{transform:'translateY('+(dy*.12)+'px) scale(1.025)',filter:'drop-shadow(0 6px 16px rgba(242,201,76,.45))',offset:.6},{transform:'none',filter:'drop-shadow(0 0 0 rgba(242,201,76,0))'}]
+      :[{transform:'translateY('+dy+'px)',opacity:1},{transform:'translateY('+(dy*.1)+'px)',opacity:.8,offset:.6},{transform:'none',opacity:1}],{duration:Math.min(1150,680+Math.abs(dy)*1.4),easing:'cubic-bezier(.3,1.2,.45,1)'});
+    a.onfinish=()=>{e.style.zIndex='';e.style.position='';};}));}catch(e){}}
 // Switching tabs: the new page fades up.
 function motionView(){if(S.motionView===S.view)return;const first=S.motionView==null;S.motionView=S.view;const v=document.getElementById('view');
-  if(first||!MOTION_OK||!v||!v.animate)return;v.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});}
+  if(first||!!rmOn()||!v||!v.animate)return;v.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});}
 // iPhone only shows a button's pressed look if the page listens for touches.
 document.addEventListener('touchstart',()=>{},{passive:true});
 // ---------- Settings (Profile > Settings) ----------
@@ -4118,7 +4179,8 @@ function popsOff(){return ls.get('mlfl.popsOff')==='1';}
 function soundOff(){return ls.get('mlfl.sndOff')==='1';}
 const ST_ROWS=[['ads','📺','TV ads','Commercials during TV timeouts in the play-by-play',()=>!adsOff(),'mlfl.adsOff'],
   ['pops','💬','Pop-ups','Touchdown alerts, mentions, tokens and achievements that pop up on the site',()=>!popsOff(),'mlfl.popsOff'],
-  ['snd','🔊','Music & sounds','Pack and achievement sounds, and the Hall of Fame music',()=>!soundOff(),'mlfl.sndOff']];
+  ['snd','🔊','Music & sounds','Pack and achievement sounds, and the Hall of Fame music',()=>!soundOff(),'mlfl.sndOff'],
+  ['rm','🌀','Reduce motion','Turns off the sliding, bouncing and fading around the site',()=>rmOn(),'mlfl.rm']];
 // Light / Dark / Match phone (the default follows the phone).
 function themeGet(){const t=ls.get('mlfl.theme');return t==='light'||t==='dark'?t:'';}
 function themeApply(){const t=themeGet();if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;}
@@ -4261,7 +4323,7 @@ function cdPlayers(){const st=S.cd.st,mine=(st.pcs||[]).filter(c=>Number(c.ss)==
     (mine.length?'<div class="pcgrid">'+mine.map(c=>pcCardHtml(c)).join('')+'</div>':'<p class="muted small">No player cards yet. Get one below: he earns Mole Lake Tokens every game he plays.</p>')+'</div></div>'+
     tcSection()+
     '<div class="card"><div class="pad"><b class="pch">Get a player card <small>'+(st.pcFree?'Your first one is free':TOK_ICON+PC.cost+' each')+'</small></b>'+
-    '<input type="search" class="mlqs" id="pcq" placeholder="Search player or team" autocomplete="off" value="'+esc(S.cd.pq||'')+'" oninput="S.cd.pq=this.value;pcList()">'+
+    '<span class="mlqw"><input type="search" class="mlqs" id="pcq" placeholder="Search player or team" autocomplete="off" value="'+esc(S.cd.pq||'')+'" oninput="S.cd.pq=this.value;pcList()"><button type="button" class="mlqx" data-act="mlqx" aria-label="Clear search">×</button></span>'+
     '<ul class="pclist" id="pclist">'+pcRows(P,have,full,est)+'</ul></div></div>'+
     '<div class="card mlhow"><div class="pad"><b>How player cards work</b><ul><li>A player card costs '+PC.cost+' tokens. You can have '+PC.max+' a season, one of each player.</li><li>Every game after you get him, he earns his game rating × 5 on offense, × 7 on defense (double in the playoffs). Paid once the week is final.</li><li>He also earns every day you hold him: '+PC_LV.map(L=>L[3]+' '+PC_DAY[L[2]]).join(' · ')+'. Tap Claim each day to collect it. A day you don\'t claim is gone.</li><li>Selling is meant to hurt: before a player card has earned you '+PC.cost+', you get '+(PC.cost/2)+' back. After that, you pay whatever it earned past '+PC.cost+' to sell it. You can\'t get that player again the same season.</li><li>Level up by owning his play and performance cards: their ratings add up. '+PC_LV.slice(1).map(L=>L[3]+' '+L[0]+' ('+L[1]+'x)').join(' · ')+'.</li></ul></div></div>';}
 function pcRows(P,have,full,est){const st=S.cd.st;if(!P.length)return '<li class="muted small">'+(S.plC?'No players match.':'Loading players…')+'</li>';
@@ -4369,7 +4431,7 @@ function cdSorter(k){const R=r=>{const c=cdCard(r.c);return c?Number(c.r)||0:0},
   return k==='rare'?(a,b)=>CT_ORDER[b.t]-CT_ORDER[a.t]||R(b)-R(a):k==='rate'?(a,b)=>R(b)-R(a)||CT_ORDER[b.t]-CT_ORDER[a.t]:k==='week'?(a,b)=>W(b)-W(a)||R(b)-R(a):k==='old'?(a,b)=>a.u-b.u:(a,b)=>b.u-a.u;}
 function cdQBar(sc,L,q,rar){const tms=[...new Set(L.map(r=>{const c=cdCard(r.c);return c&&c.tm;}).filter(Boolean))].sort();
   const sel=(key,opts)=>'<select aria-label="'+key+'" onchange="cdQ(\''+sc+'\',\''+key+'\',this.value)">'+opts.map(([v,t])=>'<option value="'+esc(v)+'"'+(String(q[key]||'')===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>';
-  return '<div class="mlq"><input type="search" class="mlqs" placeholder="Search player, team or play" autocomplete="off" value="'+esc(q.s||'')+'" oninput="cdQ(\''+sc+'\',\'s\',this.value)">'+
+  return '<div class="mlq"><span class="mlqw"><input type="search" class="mlqs" placeholder="Search player, team or play" autocomplete="off" value="'+esc(q.s||'')+'" oninput="cdQ(\''+sc+'\',\'s\',this.value)"><button type="button" class="mlqx" data-act="mlqx" aria-label="Clear search">×</button></span>'+
     '<div class="mlqr">'+sel('tm',[['','All teams']].concat(tms.map(t=>[t,t])))+sel('k',[['','All types'],['p','Plays'],['g','Performances']])+
     (rar?sel('f',[['','All rarities']].concat(['c','r','l','m','u'].map(t=>[t,CT[t][0]]))):'')+
     sel('sort',[['rare','Rarest'],['new','Newest'],['rate','Top rated'],['week','By week'],['old','Oldest']])+'</div></div>';}
@@ -4406,8 +4468,16 @@ function cdTrades(){const k=S.me,T=(S.cd.st.trades||[]).filter(t=>!['cancelled',
   const side=us=>(us?String(us).split(',').map(Number):[]).map(u=>{const r=byU[u];return r?cardHtml(cdCard(r.c),{t:r.t,s:r.s,sz:'xs',u:r.u}):'<div class="mlc xs mlc-load"><span>Gone</span></div>';}).join('')||'<span class="muted small">Nothing</span>';
   const mk='<div class="card mltr-new"><div class="pad"><b>Make a trade</b><small class="muted">Pick who to trade with</small><div class="mlwho">'+players().filter(p=>p.key!==k).map(p=>'<button class="pill" data-act="cdtrade" data-k="'+esc(p.key)+'">'+esc(p.name)+'</button>').join('')+'</div></div></div>';
   if(!T.length)return mk+'<p class="muted" style="text-align:center">No trades yet.</p>';
+  // Folded (the default): who, status, and a line per card (rarity, rating, player, play). Tap to open it full size.
+  const mini=us=>(us?String(us).split(',').map(Number):[]).map(u=>{const r=byU[u],c=r&&cdCard(r.c);if(!c)return '<span class="mltm gone">Gone</span>';
+      const nm=String(c.a[1]||''),sh=nm.split(' ').length>1?nm.split(' ')[0][0]+'. '+nm.split(' ').slice(1).join(' '):nm;
+      return '<span class="mltm t'+r.t+'"><i>★'+esc(c.r)+'</i><b>'+esc(sh)+'</b><small>'+esc(c.k==='p'?cdTi(c.ti):({Performance:'Game'}[c.ty]||c.ty))+'</small></span>';}).join('')||'<span class="mltm none">Nothing</span>';
+  const opened=S.cd.trOpen||new Set();
   return mk+T.map(t=>{const inc=t.to_k===k,other=inc?t.f:t.to_k;
-    return '<div class="card mltr"><div class="pad"><div class="mltr-h"><b>'+(inc?esc(pname(other))+' offered you':'You offered '+esc(pname(other)))+'</b><span class="mltr-st '+t.st+'">'+({open:'Waiting',done:'Done',declined:'Declined',cancelled:'Taken back',expired:'Expired',countered:'Countered'}[t.st]||t.st)+'</span></div>'+
+    if(!opened.has(t.id)){const yours=inc&&t.st==='open';
+      return '<div class="card mltr mini'+(yours?' yours':'')+'" data-act="cdtrx" data-id="'+t.id+'" role="button" aria-expanded="false"><div class="mltr-h"><b>'+(inc?esc(pname(other))+' offered you':'You offered '+esc(pname(other)))+'</b><span class="mltr-st '+t.st+'">'+(yours?'Your move':({open:'Waiting',done:'Done',declined:'Declined'}[t.st]||t.st))+(t.st==='open'?' · '+cdLeft(t.at):'')+'</span></div>'+
+        '<div class="mltr-row"><div><small>'+(inc?'They give':'You give')+'</small>'+mini(t.give)+'</div><div><small>'+(inc?'You give':'They give')+'</small>'+mini(t.get)+'</div></div><span class="mltr-more">Tap to see the cards'+(t.st==='open'?(inc?' and answer':' or take it back'):'')+'</span></div>';}
+    return '<div class="card mltr"><div class="pad"><div class="mltr-h" data-act="cdtrx" data-id="'+t.id+'" role="button" aria-expanded="true" style="cursor:pointer"><b>'+(inc?esc(pname(other))+' offered you':'You offered '+esc(pname(other)))+'</b><span class="mltr-st '+t.st+'">'+({open:'Waiting',done:'Done',declined:'Declined',cancelled:'Taken back',expired:'Expired',countered:'Countered'}[t.st]||t.st)+'</span></div>'+
       '<div class="mltr-row"><div><small>'+(inc?'They give':'You give')+'</small><div class="mltr-c">'+side(t.give)+'</div></div><div><small>'+(inc?'You give':'They give')+'</small><div class="mltr-c">'+side(t.get)+'</div></div></div>'+
       (t.st==='open'?'<p class="muted small" style="margin:8px 0 0">Expires in '+cdLeft(t.at)+'</p><div class="bar" style="gap:8px;justify-content:flex-end;flex-wrap:wrap">'+(inc?'<button class="btn" data-act="cdtr" data-a="decline" data-id="'+t.id+'">Decline</button><button class="btn" data-act="cdcounter" data-id="'+t.id+'">Counter</button><button class="btn primary" data-act="cdtr" data-a="accept" data-id="'+t.id+'">Accept</button>':'<button class="btn" data-act="cdtr" data-a="cancel" data-id="'+t.id+'">Take it back</button>')+'</div>':'')+'</div></div>';}).join('');}
 // ---- A card up close: set it as your favorite, or sell a duplicate ----
@@ -4533,6 +4603,7 @@ setTimeout(()=>{try{cdSync();}catch(e){}},3000);setInterval(()=>{if(!document.hi
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[817,'2026-12-21','Trades are compact (tap one to see its cards), card searches have a clear button, small cards no longer cut off, plus smoother lists, scores and banners and a Reduce motion setting'],
 [816,'2026-12-21','Race for 1st: Win and Tie also count long shots where players nobody picked push MVP picks down the ranks (shows as under 1%)'],
 [815,'2026-12-21','Smoother site, part 2: pop-ups ease out, switches and bars glide, and the field and play list use the same smooth motion'],
 [814,'2026-12-20','Smoother site: menus and sheets ease in and out, tabs fade up, and buttons press when you tap them'],
@@ -6647,7 +6718,7 @@ async function pbpOpen(key){
   // Score on top, then the live field (kept in place so the ball slides, like on the game card), then the feed.
   const shell=body=>{const parts=String(body).split('<!--pbpsplit-->'),top=parts.length>1?parts[0]:'',rest=parts.length>1?parts[1]:parts[0];
     if(!$('#pbpbody'))$('#modal').innerHTML='<div class="overlay" data-act="mclose"><div class="dialog tsheet pbp" role="dialog" aria-modal="true" aria-label="'+esc(g.away+' at '+g.home)+' play-by-play" data-act="mstay"><div class="pbtopw"><button class="pbtop" data-act="pbtop" aria-label="Back to top" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button></div>'+'<div class="pbsw"><button class="pbbk" data-act="mclose" aria-label="'+esc('Back to '+({picks:'picks',standings:'standings',players:'players',futures:'futures'}[S.view]||'picks'))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="pbstrip" id="pbpstrip"></div></div><div id="pbptop"></div><div id="pbpfield"></div><div id="pbpbody"></div></div></div>';
-    pbpStrip(key);$('#pbptop').innerHTML=top;$('#pbpbody').innerHTML=rest;pbpField();};
+    pbpStrip(key);$('#pbptop').innerHTML=top;motionNums();$('#pbpbody').innerHTML=rest;pbpField();};
   // Switching games from the strip keeps the last game showing (faded) until the new one is ready, then fades it in.
   const sw=!!(S.pbpSwitch&&$('#pbpbody'));S.pbpSwitch=false;if(!sw)shell('<p class="muted small">Loading plays…</p>');
   const load=async()=>{
@@ -7920,7 +7991,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=816,SITE_UPDATED='2026-12-21',SITE_NOTE='Race for 1st: Win and Tie also count long shots where players nobody picked push MVP picks down the ranks (shows as under 1%)';
+const SITE_VERSION=817,SITE_UPDATED='2026-12-21',SITE_NOTE='Trades are compact (tap one to see its cards), card searches have a clear button, small cards no longer cut off, plus smoother lists, scores and banners and a Reduce motion setting';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
@@ -8483,9 +8554,13 @@ const acts={
       '<button class="btn" data-act="stopen">Settings</button>'+
       '<button class="btn memout" data-act="signoutme">Sign out</button></div></div>';},
   avremove(){avSave(S.me,'');},
+  // The × in a card search box: empty it and run the search again (keeps the keyboard up).
+  mlqx(el){const i=el.parentNode&&el.parentNode.querySelector('input');if(!i)return;i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));const j=document.getElementById(i.id)||document.querySelector('.mlqw input');try{(j||i).focus();}catch(e){}},
+  // A trade in the list: tap to see its cards and buttons, tap again to fold it back.
+  cdtrx(el){const id=Number(el.dataset.id);S.cd.trOpen=S.cd.trOpen||new Set();if(S.cd.trOpen.has(id))S.cd.trOpen.delete(id);else S.cd.trOpen.add(id);requestRender(true);},
   stopen(){if(!S.me)return;$('#modal').innerHTML='<div class="overlay" data-act="mclose"><div class="dialog mem ach nt st" role="dialog" aria-modal="true" aria-label="Settings" data-act="mstay">'+stView()+'</div></div>';},
   stset(el){const r=ST_ROWS.find(x=>x[0]===el.dataset.k);if(!r)return;const key=r[5];if(ls.get(key)==='1')ls.del(key);else ls.set(key,'1');
-    if(r[0]==='ads'){try{adTick();}catch(e){}}if(r[0]==='pops'){try{mnDraw();}catch(e){}}if(r[0]==='snd'&&soundOff()){try{achStop();}catch(e){}try{if(HOF.on)hofStop();}catch(e){}}
+    if(r[0]==='ads'){try{adTick();}catch(e){}}if(r[0]==='pops'){try{mnDraw();}catch(e){}}if(r[0]==='rm')rmApply();if(r[0]==='snd'&&soundOff()){try{achStop();}catch(e){}try{if(HOF.on)hofStop();}catch(e){}}
     const d=$('.dialog.st');if(d)d.innerHTML=stView();},
   sttheme(el){const v=el.dataset.v;if(v)ls.set('mlfl.theme',v);else ls.del('mlfl.theme');themeApply();const d=$('.dialog.st');if(d)d.innerHTML=stView();},
   ntopen(){if(!S.me)return;S.nt={loaded:false};$('#modal').innerHTML='<div class="overlay" data-act="mclose"><div class="dialog mem ach nt" role="dialog" aria-modal="true" aria-label="Notifications" data-act="mstay">'+ntView()+'</div></div>';ntLoad();},
@@ -8671,7 +8746,7 @@ const acts={
   tscores(el){teamScores(el.dataset.k,el.dataset.side);},
   pbp(el){S.pbpQ='main';S.pbpSeen=null;S.pbpKeep=new Set();pbpOpen(el.dataset.k);},
   wpm(el){S.wpM=el.dataset.m;const b=$('#pbpbody .wpc');if(b&&S.pbpData)b.outerHTML=pbpProb(S.pbpData);},
-  pbpq(el){S.pbpQ=el.dataset.q;if(S.pbpData&&$('#pbpbody')){const f=$('#pbpbody .pbp-feed');const y=f?f.scrollTop:0;$('#pbpbody').innerHTML=pbpView(S.pbpData).split('<!--pbpsplit-->').pop();try{const fd=MOTION_OK&&$('#pbpbody').lastElementChild;if(fd&&fd.animate)fd.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'});}catch(e){}if(S.pbpSeen)S.pbpSeen.ids=new Set([...document.querySelectorAll('#pbpbody .pbp-play[data-pid]')].map(li=>li.dataset.pid));}},
+  pbpq(el){S.pbpQ=el.dataset.q;if(S.pbpData&&$('#pbpbody')){const f=$('#pbpbody .pbp-feed');const y=f?f.scrollTop:0;$('#pbpbody').innerHTML=pbpView(S.pbpData).split('<!--pbpsplit-->').pop();try{const fd=!rmOn()&&$('#pbpbody').lastElementChild;if(fd&&fd.animate)fd.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'});}catch(e){}if(S.pbpSeen)S.pbpSeen.ids=new Set([...document.querySelectorAll('#pbpbody .pbp-play[data-pid]')].map(li=>li.dataset.pid));}},
   byeteam(el){byeTeam(el.dataset.t);},
   mclose(){$('#modal').innerHTML='';},
   mstay(){},
