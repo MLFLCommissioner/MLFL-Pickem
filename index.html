@@ -1756,6 +1756,26 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 #pbptop .pbp-ls>.lsw .wch .sav{width:14px;height:14px}
 .tsheet .tsback{display:flex!important;width:fit-content!important;margin:0 auto 12px 0!important;align-self:flex-start!important}
 .stth{cursor:default}.stseg{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.dialog .stseg .pill{padding:6px 12px;font-size:.82rem;background:rgba(255,255,255,.07)!important;color:#f5efe6!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:none!important}.dialog .stseg .pill.on{background:#f2c94c!important;color:#1d1600!important;border-color:#f2c94c!important}
+/* ---- Motion: one feel for the whole site. Sheets ease in and out, switching sheets and tabs glides, buttons press. ---- */
+:root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-spring:cubic-bezier(.3,1.35,.5,1)}
+@keyframes mOvIn{from{opacity:0}}@keyframes mOvOut{to{opacity:0}}
+@keyframes mDlgIn{from{opacity:0;transform:translateY(18px) scale(.965)}}
+@keyframes mDlgOut{to{opacity:0;transform:translateY(10px) scale(.98)}}
+@keyframes mSheetIn{from{opacity:0;transform:translateY(26px)}}
+@keyframes mSheetOut{to{opacity:0;transform:translateY(18px)}}
+@keyframes mSwap{from{opacity:0;transform:translateY(8px)}}
+#modal .overlay.m-in{animation:mOvIn .24s ease-out backwards}
+#modal .overlay.m-in>.dialog{animation:mDlgIn .36s var(--ease-spring) backwards}
+#modal .overlay.m-in>.dialog.tsheet:not(.clog){animation:mSheetIn .34s var(--ease-out) backwards}
+#modal .overlay.m-swap>.dialog{animation:mSwap .26s var(--ease-out) backwards}
+.m-ghost{pointer-events:none!important;animation:mOvOut .2s ease-in forwards}
+.m-ghost *{pointer-events:none!important}
+.m-ghost>.dialog{animation:mDlgOut .2s ease-in forwards}
+.m-ghost>.dialog.tsheet:not(.clog){animation:mSheetOut .2s ease-in forwards}
+:where(button,.btn,nav a,.rp,.pill){transition:scale .16s var(--ease-spring),background-color .18s ease,color .18s ease,border-color .18s ease,opacity .18s ease,box-shadow .18s ease}
+:where(button,.btn,nav a,.rp,.pill):active{scale:.96}
+:where(.ntrow,.wrr,.t3lr):active{scale:.985}
+@media (prefers-reduced-motion:reduce){#modal .overlay.m-in,#modal .overlay.m-in>.dialog,#modal .overlay.m-swap>.dialog,.m-ghost,.m-ghost>.dialog{animation-duration:.01s!important}:where(button,.btn,nav a,.rp,.pill):active{scale:none}}
 </style>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=4"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4"><meta name="apple-mobile-web-app-title" content="MLFL Pick'em">
 <link rel="manifest" href="manifest.json?v=2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -2765,7 +2785,7 @@ function getDraft(n,k){
 function keepDraft(n,k){ls.set('mlfl.draft.'+draftKey(n,k),JSON.stringify(S.drafts[draftKey(n,k)]));}
 
 function typing(){const a=document.activeElement;return a&&$('#view').contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox';}
-function requestRender(force){if(!force&&typing()){S.stale=true;return;}S.stale=false;render();try{pickAlarm();}catch(e){}try{pbpField();}catch(e){}try{achCheck();}catch(e){}}
+function requestRender(force){if(!force&&typing()){S.stale=true;return;}S.stale=false;render();try{motionView();}catch(e){}try{pickAlarm();}catch(e){}try{pbpField();}catch(e){}try{achCheck();}catch(e){}}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(S.stale&&!typing())requestRender();},60));
 
 function fitLabels(){
@@ -4027,6 +4047,26 @@ async function cdPost(body){const k=chatCan(),x=k&&relayX(k);if(!k||!x)throw new
   // The relay hands out card achievements itself (Scout, Owner, Hooked, Buried Treasure and so on): check right away so they pop up now, not minutes later.
   setTimeout(()=>{try{achLoad();}catch(e){}},300);return j;}
 // A small pop-up at the bottom when you earn Mole Lake Tokens (not for selling cards). It remembers the newest one it showed.
+// ---------- Motion ----------
+// Sheets (anything put in #modal) ease in when they open, glide when one replaces another, and ease out when they close.
+// A sheet that just redraws itself (same sheet again) doesn't animate.
+const MOTION_OK=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+(()=>{const host=document.getElementById('modal');if(!host||!window.MutationObserver)return;
+  const lab=o=>{const d=o&&o.querySelector&&o.querySelector('.dialog');return d?(d.getAttribute('aria-label')||d.className):'';};
+  new MutationObserver(recs=>{let add=null,rem=null;recs.forEach(r=>{r.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains('overlay'))add=n;});r.removedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains('overlay')&&!n.classList.contains('m-ghost'))rem=n;});});
+    if(add&&add.parentNode!==host)add=null;
+    if(add&&!rem)add.classList.add('m-in');
+    else if(add&&rem&&lab(add)!==lab(rem))add.classList.add('m-swap');
+    else if(rem&&!add&&MOTION_OK&&!host.querySelector('.overlay')){
+      // Closing: the sheet that was just removed fades out as a lifeless copy (no ids, no buttons) on top for a moment.
+      try{rem.classList.remove('m-in','m-swap');rem.classList.add('m-ghost');rem.removeAttribute('data-act');rem.querySelectorAll('[id],[data-act],video,audio,iframe').forEach(e=>{if(/VIDEO|AUDIO|IFRAME/.test(e.tagName)){e.remove();return;}e.removeAttribute('id');e.removeAttribute('data-act');});
+        document.body.appendChild(rem);setTimeout(()=>rem.remove(),210);}catch(e){}}
+  }).observe(host,{childList:true});})();
+// Switching tabs: the new page fades up.
+function motionView(){if(S.motionView===S.view)return;const first=S.motionView==null;S.motionView=S.view;const v=document.getElementById('view');
+  if(first||!MOTION_OK||!v||!v.animate)return;v.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});}
+// iPhone only shows a button's pressed look if the page listens for touches.
+document.addEventListener('touchstart',()=>{},{passive:true});
 // ---------- Settings (Profile > Settings) ----------
 function adsOff(){return ls.get('mlfl.adsOff')==='1';}
 function popsOff(){return ls.get('mlfl.popsOff')==='1';}
@@ -4448,6 +4488,7 @@ setTimeout(()=>{try{cdSync();}catch(e){}},3000);setInterval(()=>{if(!document.hi
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[814,'2026-12-20','Smoother site: menus and sheets ease in and out, tabs fade up, and buttons press when you tap them'],
 [813,'2026-12-20','Race for 1st: MVP picks with a Jr. or III show their last name (Walker III), not just the suffix'],
 [812,'2026-12-20','Player ratings: a strip sack keeps its tackle for loss, and recovering your own team fumble counts a little (not as much as a takeaway)'],
 [811,'2026-12-20','Player ratings: picking up your own team fumble (like a botched snap) no longer counts as a defensive fumble recovery'],
@@ -7832,7 +7873,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=813,SITE_UPDATED='2026-12-20',SITE_NOTE='Race for 1st: MVP picks with a Jr. or III show their last name (Walker III), not just the suffix';
+const SITE_VERSION=814,SITE_UPDATED='2026-12-20',SITE_NOTE='Smoother site: menus and sheets ease in and out, tabs fade up, and buttons press when you tap them';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
