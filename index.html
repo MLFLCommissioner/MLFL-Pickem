@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>try{var t=localStorage.getItem('mlfl.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>MLFL Pick'em</title>
@@ -1754,6 +1755,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 #pbptop .pbp-ls>.lsw .wch .sav{margin-left:-4px}#pbptop .pbp-ls>.lsw .wch .sav:first-child{margin-left:0}
 #pbptop .pbp-ls>.lsw .wch .sav{width:14px;height:14px}
 .tsheet .tsback{display:flex!important;width:fit-content!important;margin:0 auto 12px 0!important;align-self:flex-start!important}
+.stth{cursor:default}.stseg{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.dialog .stseg .pill{padding:6px 12px;font-size:.82rem;background:rgba(255,255,255,.07)!important;color:#f5efe6!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:none!important}.dialog .stseg .pill.on{background:#f2c94c!important;color:#1d1600!important;border-color:#f2c94c!important}
 </style>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=4"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4"><meta name="apple-mobile-web-app-title" content="MLFL Pick'em">
 <link rel="manifest" href="manifest.json?v=2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -3742,7 +3744,7 @@ function gdDropPop(d){try{if(document.getElementById('welpop'))document.getEleme
   document.body.appendChild(el);}catch(e){}}
 function watchingGame(key){return S.pbpKey===key&&!!$('#pbpbody');}
 function tdAlert(g,key){
-  if(ls.get('mlfl.tdalerts')==='0'||watchingGame(key))return;
+  if((ls.get('mlfl.tdalerts')==='0'||popsOff())||watchingGame(key))return;
   S.tdQ=(S.tdQ||[]).filter(a=>a.key!==key);S.tdQ.push({key,g,t:Date.now()});
   setTimeout(tdDraw,0);
 }
@@ -3934,7 +3936,10 @@ function achCheck(){const k=S.meOk&&S.me;if(!k||S.season!=='cur')return;
   if(!S.achSynced&&RELAY_URL&&chatCan())return;const U=achUnlocked(k),seen=new Set(achSeenGet(k));
   const cw=Number(S.cfg&&S.cfg.currentWeek)||0,old=ACH.filter(a=>U[a.id]&&!seen.has(a.id)&&U[a.id].wk&&cw&&U[a.id].wk<cw-1);old.forEach(a=>achSeenAdd(k,a.id));
   const nw=ACH.filter(a=>U[a.id]&&!seen.has(a.id)&&!old.includes(a)&&!(S.achQ||[]).includes(a.id)).sort((a,b)=>'crlm'.indexOf(a.t)-'crlm'.indexOf(b.t)).map(a=>a.id);
-  if(!nw.length)return;S.achQ=(S.achQ||[]).concat(nw);if(!S.achOk){S.achWait=true;return;}if(!document.getElementById('achpop'))achPop();}
+  if(!nw.length)return;
+  // Pop-ups off (Settings): new achievements are still earned and listed, just without the pop-up.
+  if(popsOff()){nw.forEach(id=>achSeenAdd(k,id));return;}
+  S.achQ=(S.achQ||[]).concat(nw);if(!S.achOk){S.achWait=true;return;}if(!document.getElementById('achpop'))achPop();}
 // achPop(id) with an id just shows that card again (tapped on the Achievements page): no sound, nothing marked.
 function achPop(vid,test){const k=S.me,id=vid||(S.achQ||[]).shift();if(!id||!k)return;const a=ACH.find(x=>x.id===id);if(!a)return vid?null:achPop();
   if(!vid)achSeenAdd(k,id);if(test)vid=null;
@@ -3972,7 +3977,7 @@ function achSess(on){try{if(navigator.audioSession)navigator.audioSession.type=o
 // So on leaving, stop any sound and drop the audio; the next tap after coming back starts it fresh (pop-ups wait for it).
 function achSleep(){achStop();const c=S.achAC;S.achAC=null;S.achOk=false;if(c){try{c.close();}catch(e){}}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')achSleep();});window.addEventListener('pagehide',achSleep);
-function achSound(t){achStop();const c=achAudio(),P=achBuf(t);if(!c||!P)return achSynth(t);
+function achSound(t){achStop();if(soundOff())return;const c=achAudio(),P=achBuf(t);if(!c||!P)return achSynth(t);
   achSess(true);if(c.state==='suspended')c.resume().catch(()=>{});
   P.then(buf=>{if(!buf){if(S.achBufs)delete S.achBufs[t];achSess(false);return achSynth(t);}if(document.visibilityState==='hidden'){achSess(false);return;}
     const n=c.createBufferSource();n.buffer=buf;n.connect(c.destination);n.onended=()=>{if(S.achCur===n){S.achCur=null;achSess(false);}};S.achCur=n;n.start();});}
@@ -4022,6 +4027,20 @@ async function cdPost(body){const k=chatCan(),x=k&&relayX(k);if(!k||!x)throw new
   // The relay hands out card achievements itself (Scout, Owner, Hooked, Buried Treasure and so on): check right away so they pop up now, not minutes later.
   setTimeout(()=>{try{achLoad();}catch(e){}},300);return j;}
 // A small pop-up at the bottom when you earn Mole Lake Tokens (not for selling cards). It remembers the newest one it showed.
+// ---------- Settings (Profile > Settings) ----------
+function adsOff(){return ls.get('mlfl.adsOff')==='1';}
+function popsOff(){return ls.get('mlfl.popsOff')==='1';}
+function soundOff(){return ls.get('mlfl.sndOff')==='1';}
+const ST_ROWS=[['ads','📺','TV ads','Commercials during TV timeouts in the play-by-play',()=>!adsOff(),'mlfl.adsOff'],
+  ['pops','💬','Pop-ups','Touchdown alerts, mentions, tokens and achievements that pop up on the site',()=>!popsOff(),'mlfl.popsOff'],
+  ['snd','🔊','Music & sounds','Pack and achievement sounds, and the Hall of Fame music',()=>!soundOff(),'mlfl.sndOff']];
+// Light / Dark / Match phone (the default follows the phone).
+function themeGet(){const t=ls.get('mlfl.theme');return t==='light'||t==='dark'?t:'';}
+function themeApply(){const t=themeGet();if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;}
+themeApply();
+function stView(){return '<button class="tdx mx" data-act="mclose" aria-label="Close">×</button><button class="achback" data-act="memenu" aria-label="Back"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="achhd"><b>Settings</b><small>Saved on this device</small></div>'+
+  '<div class="ntlist">'+ST_ROWS.map(([k,ic,t,d,on])=>'<button class="ntrow" data-act="stset" data-k="'+k+'" role="switch" aria-checked="'+!!on()+'"><span class="nti" aria-hidden="true">'+ic+'</span><span class="ntt"><b>'+esc(t)+'</b><small>'+esc(d)+'</small></span><span class="ntsw" aria-hidden="true"></span></button>').join('')+
+  '<div class="ntrow stth"><span class="nti" aria-hidden="true">🌓</span><span class="ntt"><b>Appearance</b><span class="stseg" role="radiogroup" aria-label="Appearance">'+[['','Match phone'],['light','Light'],['dark','Dark']].map(([v,l])=>'<button class="pill'+(themeGet()===v?' on':'')+'" data-act="sttheme" data-v="'+v+'" role="radio" aria-checked="'+(themeGet()===v)+'">'+l+'</button>').join('')+'</span></span></div></div>';}
 // ---------- Push notifications (Profile > Notifications) ----------
 // The relay sends them; this device subscribes (with the relay's public key) and picks what it wants.
 const NT_KINDS=[['picks','📝','Picks reminders','1 hour before picks lock, if you\'re missing any'],['mvp','⭐','MVP picks & parlay','1 hour before the big Sunday lock, if any are missing'],['trades','🤝','Trades','Offers, counters, accepted and declined'],['mentions','💬','Mentions','When someone @mentions you in play chat'],['results','🏆','Week results','Who won, where you finished and the MLT you earned'],['tds','🏈','Touchdowns','Every TD in every game, with how your picks stand'],['finals','🏁','Kickoff & final scores','Every game as it starts and ends, with how your picks did']];
@@ -4076,7 +4095,7 @@ function tokNew(k,st){try{const key='mlfl.tokSeen.'+k,seen=Number(ls.get(key)||0
   if(!L.length)return;const sum=L.reduce((a,r)=>a+Number(r.amt||0),0),pay=L.every(r=>/^(pc|tc):/.test(r.ref)),first=pay?(L.length>1?'Your player and team cards earned':cdLedLabel(L[0].ref)[0].replace(/^Player card: /,'')+' earned you'):cdLedLabel(L[0].ref)[0];
   if(pay)return tokPop(sum,first);
   tokPop(sum,L.length>1?first+' + '+(L.length-1)+' more':first);}catch(e){}}
-function tokPop(n,why){if(tokPop.p&&tokPop.p.why!==why){n+=tokPop.p.n;why=tokPop.p.why.replace(/ \+ \d+ more$/,'')+' + more';}tokPop.p=null;
+function tokPop(n,why){if(popsOff())return;if(tokPop.p&&tokPop.p.why!==why){n+=tokPop.p.n;why=tokPop.p.why.replace(/ \+ \d+ more$/,'')+' + more';}tokPop.p=null;
   if(document.getElementById('achpop')||document.querySelector('.mlopen')){tokPop.p={n,why};clearTimeout(tokPop.w);tokPop.w=setTimeout(()=>{const q=tokPop.p;if(q){tokPop.p=null;tokPop(q.n,q.why);}},500);return;}let el=document.getElementById('tokpop');if(el){el.remove();}
   el=document.createElement('div');el.id='tokpop';el.className='tokpop';el.setAttribute('role','status');
   el.innerHTML=TOK_ICON+'<span class="tkt"><b>+'+tokFmt(n)+' MLT</b><small>'+esc(why)+'</small></span>';document.body.appendChild(el);
@@ -4355,7 +4374,7 @@ function cdTear(){const pts=[];for(let x=0;x<=100;x+=4)pts.push([x,15+(x%8?2.2:-
 // as the achievement jingles. Loaded when a pack is opened; each plays on its moment in the animation.
 const PK_SFX={pack:'pack',flip:'flip',r:'flip_r',l:'flip_l',m:'flip_m',u:'flip_u'};
 function pkBuf(n){S.pkBufs=S.pkBufs||{};if(!S.pkBufs[n]){const c=achAudio();if(!c)return null;S.pkBufs[n]=fetch('sfx/'+PK_SFX[n]+'.mp3?v=2').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).catch(()=>{delete S.pkBufs[n];return null;});}return S.pkBufs[n];}
-function pkPlay(n,delay){try{if(!PK_SFX[n]||document.visibilityState==='hidden')return;const c=achAudio(),P=pkBuf(n);if(!c||!P)return;achSess(true);if(c.state==='suspended')c.resume().catch(()=>{});
+function pkPlay(n,delay){try{if(!PK_SFX[n]||document.visibilityState==='hidden'||soundOff())return;const c=achAudio(),P=pkBuf(n);if(!c||!P)return;achSess(true);if(c.state==='suspended')c.resume().catch(()=>{});
   const at=performance.now()+(delay||0)*1000;P.then(buf=>{if(!buf)return;const src=c.createBufferSource();src.buffer=buf;src.connect(c.destination);src.start(c.currentTime+Math.max(0,(at-performance.now())/1000));
     clearTimeout(S.pkSess);S.pkSess=setTimeout(()=>{if(!S.achCur)achSess(false);},(Math.max(0,(at-performance.now())/1000)+buf.duration)*1000+300);});}catch(e){}}
 async function cdOpenPack(kind,test){if(S.cd.busy)return;S.cd.busy=true;Object.keys(PK_SFX).forEach(pkBuf);
@@ -4428,6 +4447,7 @@ setTimeout(()=>{try{cdSync();}catch(e){}},3000);setInterval(()=>{if(!document.hi
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[808,'2026-12-20','Settings in your profile: turn TV ads, site pop-ups, and music and sounds on or off, and pick Light, Dark or Match phone'],
 [807,'2026-12-20','Team stats: the Back to plays button sits on the left'],
 [806,'2026-12-20','Play-by-play: who is watching now sits in the corner of the quarter board instead of its own row'],
 [805,'2026-12-20','Play-by-play: thinner quarter-by-quarter board so more plays fit on screen'],
@@ -5919,6 +5939,8 @@ function adPick(gk,half){let m={};try{m=JSON.parse(ls.get('mlfl.adp')||'{}')||{}
 // Which TV timeout of the half this is (0 for the first), counted from the plays everyone has.
 function adBreakNo(R,p){let k=0,hit=false;(R.drives||[]).forEach(d=>(d.plays||[]).forEach(q=>{if(hit)return;if(q.id===p.id){hit=true;return;}if(adIsBreak(q))k++;}));return k;}
 function adTick(){const R=S.pbpData,fld=document.getElementById('pbpfield');
+  // TV ads turned off in Profile > Settings: the field just stays up during breaks.
+  if(adsOff()){if(S.ad)adKill();return;}
   if(!R||!R.g||!fld){if(S.ad)adKill();return;}
   const g=R.g,p=adLatest(R),live=!!(g.live&&!g.fin)||S.adTest;
   // A break: a TV timeout, or the end of the 1st or 3rd quarter (nothing at halftime).
@@ -6315,6 +6337,7 @@ async function chatGo(eid,pid){const G=eidGame(eid);if(!G){toast('Couldn\'t find
 // Mention alerts: checked every 20 seconds while the site is open and you're signed in. Only new ones (from now on).
 function mnDone(id){S.mnQ=(S.mnQ||[]).filter(a=>String(a.id)!==String(id));mnDraw();}
 function mnDraw(){let box=$('#mnalert');if(!box){box=document.createElement('div');box.id='mnalert';document.body.appendChild(box);}
+  if(popsOff()){S.mnQ=[];S.cnQ=[];box.innerHTML='';mnBell();return;}
   setTimeout(cnDraw,0);box.innerHTML=(S.mnQ||[]).slice(-2).reverse().map(a=>{const p=players().find(q=>q.key===a.k),nm=p?p.name:a.k,G=eidGame(a.g),gm=G?(G.g.away+' vs '+G.g.home):'';
     return '<button class="tda mn" data-act="mngo" data-id="'+a.id+'" data-g="'+esc(a.g)+'" data-p="'+esc(a.p)+'"><span class="tdl">'+stAv(a.k,nm)+'</span><span class="tdt"><span class="tde">'+esc(nm)+' mentioned you'+(gm?' · '+esc(gm):'')+'</span><span class="mnx2">'+chatMn(a.t||'')+(a.gf?' <span class="pcg">GIF</span>':'')+'</span></span><span class="tdx" data-act="mnx" data-id="'+a.id+'" aria-label="Dismiss">×</span></button>';}).join('');}
 // Mentions from the last 2 weeks drive both the pop-up alert (only ones newer than the last check) and the bell
@@ -6701,7 +6724,7 @@ function recAlert(r){
 // Once per game per device, and only if the page is on screen (not caught up on after coming back).
 function finalAlert(g,m){
   const key='mlfl.fin.'+g.away+'|'+g.home+'|'+g.kick;if(ls.get(key))return;ls.set(key,'1');
-  if(document.visibilityState!=='visible'||(S.awayUntil&&Date.now()<S.awayUntil)||ls.get('mlfl.tdalerts')==='0'||watchingGame(g.away+'|'+g.home+'|'+g.kick))return;
+  if(document.visibilityState!=='visible'||(S.awayUntil&&Date.now()<S.awayUntil)||(ls.get('mlfl.tdalerts')==='0'||popsOff())||watchingGame(g.away+'|'+g.home+'|'+g.kick))return;
   const a=Number(m.sa),h=Number(m.sh),G=Object.assign({},g,{sa:a,sh:h}),win=a>h?g.away:h>a?g.home:null,ot=/ot/i.test(String(m.detail||''));
   const sp=g.sp!=null?(evalSpread(G,'away')===true?spreadLabel(g,'away')+' covered':evalSpread(G,'home')===true?spreadLabel(g,'home')+' covered':'Spread pushed'):'';
   const ou=g.tot!=null?(a+h>g.tot?'Over '+g.tot+' hit':a+h<g.tot?'Under '+g.tot+' hit':'Total pushed'):'';
@@ -7677,7 +7700,7 @@ function hofLoad(ctx){
   return HOF.loading;
 }
 function hofPlay(force){
-  if(S.hofNoMusic||HOF.on)return;if(!force&&ls.get('mlfl.hofmute')==='1')return;
+  if(S.hofNoMusic||HOF.on)return;if(!force&&(ls.get('mlfl.hofmute')==='1'||soundOff()))return;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
   let ctx;try{ctx=HOF.ctx=new AC();HOF.gain=ctx.createGain();HOF.gain.gain.value=.45;HOF.gain.connect(ctx.destination);if(ctx.resume)ctx.resume().catch(()=>{});}catch(e){return;}
@@ -7794,7 +7817,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=807,SITE_UPDATED='2026-12-20',SITE_NOTE='Team stats: the Back to plays button sits on the left';
+const SITE_VERSION=808,SITE_UPDATED='2026-12-20',SITE_NOTE='Settings in your profile: turn TV ads, site pop-ups, and music and sounds on or off, and pick Light, Dark or Match phone';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
@@ -8354,8 +8377,14 @@ const acts={
       '<button class="btn achbtn" data-act="achopen"><span>🏆 Achievements</span><b>'+(S.achEvOk?aN:'…')+' / '+ACH.length+'</b></button>'+(cardsOpen()?'<button class="btn achbtn" data-act="cdbinder"><span>🃏 Binder</span><b>'+(S.cd&&S.cd.st?(S.cd.st.own||[]).length+' cards':'')+'</b></button>':'')+
       '<p class="muted small" id="avmsg">Your picture replaces your initials around the site (the pick tags on games keep your initials). Everyone sees it within a minute or two.</p>'+
       '<button class="btn" data-act="ntopen">Notifications</button>'+
+      '<button class="btn" data-act="stopen">Settings</button>'+
       '<button class="btn memout" data-act="signoutme">Sign out</button></div></div>';},
   avremove(){avSave(S.me,'');},
+  stopen(){if(!S.me)return;$('#modal').innerHTML='<div class="overlay" data-act="mclose"><div class="dialog mem ach nt st" role="dialog" aria-modal="true" aria-label="Settings" data-act="mstay">'+stView()+'</div></div>';},
+  stset(el){const r=ST_ROWS.find(x=>x[0]===el.dataset.k);if(!r)return;const key=r[5];if(ls.get(key)==='1')ls.del(key);else ls.set(key,'1');
+    if(r[0]==='ads'){try{adTick();}catch(e){}}if(r[0]==='pops'){try{mnDraw();}catch(e){}}if(r[0]==='snd'&&soundOff()){try{achStop();}catch(e){}try{if(HOF.on)hofStop();}catch(e){}}
+    const d=$('.dialog.st');if(d)d.innerHTML=stView();},
+  sttheme(el){const v=el.dataset.v;if(v)ls.set('mlfl.theme',v);else ls.del('mlfl.theme');themeApply();const d=$('.dialog.st');if(d)d.innerHTML=stView();},
   ntopen(){if(!S.me)return;S.nt={loaded:false};$('#modal').innerHTML='<div class="overlay" data-act="mclose"><div class="dialog mem ach nt" role="dialog" aria-modal="true" aria-label="Notifications" data-act="mstay">'+ntView()+'</div></div>';ntLoad();},
   async nton(){
     // Ask right away, while the tap still counts (iPhone needs that).
@@ -8679,6 +8708,7 @@ function eggPlay(){
   EGG.busy=true;eggShow();
   // Safety net: never stays up longer than the clip plus a little.
   EGG.t=setTimeout(eggEnd,7000);
+  if(soundOff()){clearTimeout(EGG.t);EGG.t=setTimeout(eggEnd,4900);return;}
   const AC=window.AudioContext||window.webkitAudioContext;
   const fallback=()=>{try{const a=new Audio(EGG_MP3);EGG.au=a;a.onended=eggEnd;a.play().catch(()=>{clearTimeout(EGG.t);EGG.t=setTimeout(eggEnd,4900);});}catch(e){clearTimeout(EGG.t);EGG.t=setTimeout(eggEnd,4900);}};
   if(!AC)return fallback();
