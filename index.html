@@ -792,6 +792,7 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .tss{font-weight:900;font-variant-numeric:tabular-nums;font-size:.9rem}
 .tst small.pxy{color:#7fdc97;opacity:.85}.tst small.pxn{color:#ff8f84;opacity:.9}
 .overlay.ovpass{pointer-events:none;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}.overlay.ovpass .dialog{pointer-events:auto}
+.tsheet.clog{transform:translateZ(0);-webkit-transform:translateZ(0);isolation:isolate}
 .clog .vnum{font-size:1.05rem;font-weight:900;color:var(--accent);padding:6px 10px;border-radius:999px;background:rgba(244,196,48,.12)}.clog .tsh small{display:block}
 .cll{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .cll>li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.04);font-size:.86rem;line-height:1.35}
@@ -4397,6 +4398,7 @@ setTimeout(()=>{try{cdSync();}catch(e){}},3000);setInterval(()=>{if(!document.hi
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[795,'2026-12-20','Whats new list: fixed a blank black area showing over part of the list on iPhone'],
 [794,'2026-12-20','Notifications: cleaner list of alert types'],
 [793,'2026-12-20','Notifications: optional final score alerts showing how your picks did'],
 [792,'2026-12-20','Notifications: you can also get one when someone mentions you in play chat'],
@@ -4516,6 +4518,8 @@ function changelogOpen(){
   $('#modal').innerHTML='<div class="overlay" data-act="mclose"><div class="dialog tsheet clog" data-act="mstay" role="dialog" aria-modal="true" aria-label="Changelog"><button class="tdx mx" data-act="mclose" aria-label="Close">×</button><div class="pbtopw"><button class="pbtop" data-act="pbtop" aria-label="Back to top" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button></div>'+
     '<div class="tsh"><span class="vnum">'+verTxt(SITE_VERSION)+'</span><div><b class="clhd">What\'s new '+(()=>{const L=S.verChk&&S.verChk.latest,nw=L&&L.v>SITE_VERSION;return '<button class="clref'+(nw?' new':'')+'" data-act="verload" data-v="'+(nw?L.v:SITE_VERSION)+'" aria-label="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>'+(nw?'Update':'Refresh')+'</button>';})()+'</b><small>Every update to the site, newest first</small></div></div>'+
     '<ol class="cll">'+CHANGELOG.map(row).join('')+'<li class="early"><span class="clv">Before</span><span class="clt"><small>Before v1.52</small><ul>'+CHANGELOG_EARLY.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></span></li></ol></div></div>';
+  // iPhone sometimes leaves part of a long list unpainted (black) when it opens: nudge it to draw again.
+  const d=$('.clog');if(d)requestAnimationFrame(()=>{d.style.opacity='.99';requestAnimationFrame(()=>{d.style.opacity='';d.scrollTop=0;});});
 }
 // ---- Player stats for one team in one game, from ESPN's box score ----
 // Each player gets one row: position, name, and a short line of what they did. Offense: passing, rushing, receiving
@@ -7735,7 +7739,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=794,SITE_UPDATED='2026-12-20',SITE_NOTE='Notifications: cleaner list of alert types';
+const SITE_VERSION=795,SITE_UPDATED='2026-12-20',SITE_NOTE='Whats new list: fixed a blank black area showing over part of the list on iPhone';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
