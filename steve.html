@@ -295,7 +295,9 @@ $('nx').onclick=goNext;
 function setLevel(n){lv=n;lt=0;phase='intro';B0=0;goN=false;edgeT=0;$('nx').hidden=true;obs=[];lanes=[];B=null;next=.9;mikeId=n===0?Math.floor(scroll/64)+14+(Math.random()*16|0):-1;bi=0;say='';$('lvl').textContent='LEVEL '+(lv+1+loop0*LV.length)+' '+LV[lv].n;}
 function newBoss(){B={x:W/2,y:-10,t:0,next:1.6,dir:1,thr:0,S:LV[lv].boss[bi],k:0};mkGate.p=null;FX.door();}
 function add(k,x,y,x2){const d=T[k],o=Object.assign({k,x,y,vx:0,sv:1,a:rnd(0,6),c:0,w:d.w,h:d.h},x2);obs.push(o);return o;}
-function mkGate(k,y,gw,vy){const last=mkGate.p==null?px:mkGate.p,gx=cl(last-gw/2+rnd(-62,62),XL+6,XR-gw-6);mkGate.p=gx+gw/2;return add(k,0,y,{gx,gw,vy});}
+function mkGate(k,y,gw,vy,shift){const last=mkGate.p==null?px:mkGate.p,lo=XL+6,hi=XR-gw-6,at=last-gw/2;
+  // shift: the opening moves at least 40 from the one before (never more than 62), so you can't just stand there.
+  let d=rnd(shift?40:0,62)*(Math.random()<.5?-1:1);if(shift&&(at+d<lo||at+d>hi))d=-d;const gx=cl(at+d,lo,hi);mkGate.p=gx+gw/2;return add(k,0,y,{gx,gw,vy});}
 // Living along a wall, little sidesteps and all, brings a row that fills that whole side: he has to come out to the middle.
 function sweep(){const L=LV[lv],ks=Object.keys(L.mix).filter(k=>!T[k].gate&&T[k].w<=26&&T[k].h<=30),left=px<W/2,y=-34;let c=0;for(let i=0;i<4&&c<60;i++){const k=pick(ks),d=T[k],x=left?XL+2+c:XR-2-c-d.w;add(k,x,y+rnd(-5,5));c+=d.w+4;}
   edgeT=0;next=112/speed();}
@@ -332,7 +334,7 @@ const ATK=[
  v=>mode()%2?(fan('card',v,[-.3,0,.3]),1.2):(bounce(['chip','dice'],v),.62),
  v=>mode()%2?(aim(pick(['note','slip']),v*1.15),.66):(fan('ball',v*.95,[-.34,0,.34]),1.15),
  // John: waves with a ball thrown right at him in between, a spread of pool toys, then a flurry of bouncing ones
- v=>{const m=mode()%3;return m===1?(fan(pick(['beach','ring']),v,[-.3,0,.3]),1.05):m===2?(bounce(['beach','ring'],v),.5):obs.some(o=>(o.k==='beach'||o.k==='ring')&&o.y<PY())?.15:(mkGate('wave',B.y-10,46,v),B.thr=.3,hiss(.5,.1,400,1500),1.2);},
+ v=>{const m=mode()%3;return m===1?(fan(pick(['beach','ring']),v,[-.3,0,.3]),1.05):m===2?(bounce(['beach','ring'],v),.5):obs.some(o=>(o.k==='beach'||o.k==='ring')&&o.y<PY())?.15:(mkGate('wave',B.y-10,46,v,1),B.thr=.3,hiss(.5,.1,400,1500),1.2);},
  v=>mode()%2?(rowOf(['fold','fold','mic'],v*.9,loop0?42:50),1.55):(lanesOf('mic',v),1.35),
  v=>{const m=mode()%3;if(bi===0)return m===0?(fan('cash',v,[-.3,0,.3]),1.05):m===1?(aim('memo',v*1.2),.55):(rowOf(['memo','bind'],v*.88,50),1.6);
    return m===0?(lanesOf('bind',v),1.2):m===1?(bounce(['loon','mic'],v),.45):(fan('memo',v*1.05,[-.45,-.15,.15,.45]),1.15);}
