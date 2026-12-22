@@ -325,14 +325,14 @@ const fan=(k,v,a)=>a.forEach(q=>aim(k,v,q));
 const bounce=(ks,v)=>{shoot(pick(ks),(Math.random()<.5?-1:1)*rnd(45,95),v*.9,{free:0});B.thr=.25;FX.toss();};
 const aimFan=()=>fan('chip',118+loop0*20,[-.5,-.25,0,.25,.5]);
 // Beaten once already? Now they sneak in an extra throw right at him every second or third attack.
-const EX=['box','chip','note','beach','mic','memo'],extra=()=>{if(!loop0||B.cen>0)return;B.xn=(B.xn||0)+1;if(B.xn%(loop0>1||lv<5?2:3)===0)aim(EX[lv],(118+lv*10+loop0*22)*(B.S.hard||1));};
+const EX=['box','chip','note','beach','mic','memo'],extra=()=>{if(!loop0||B.cen>0||(lv===3&&mode()%3===0))return;B.xn=(B.xn||0)+1;if(B.xn%(loop0>1||lv<5?2:3)===0)aim(EX[lv],(118+lv*10+loop0*22)*(B.S.hard||1));};
 const mode=()=>(B.t/4.5|0);
 const ATK=[
  v=>B.t>7&&Math.random()<.4?(fan('box',v*1.25,[-.26,.26]),1.05):(aim('box',v*(loop0?1.25:1.4)),.8),
  v=>mode()%2?(fan('card',v,[-.3,0,.3]),1.2):(bounce(['chip','dice'],v),.62),
  v=>mode()%2?(aim(pick(['note','slip']),v*1.15),.66):(fan('ball',v*.95,[-.34,0,.34]),1.15),
  // John: waves with a ball thrown right at him in between, a spread of pool toys, then a flurry of bouncing ones
- v=>{const m=mode()%3;return m===1?(fan(pick(['beach','ring']),v,[-.32,0,.32]),1.15):m===2?(bounce(['beach','ring'],v),.55):(mkGate('wave',B.y-10,48,v),B.thr=.3,hiss(.5,.1,400,1500),aim('beach',v*1.2),1.45);},
+ v=>{const m=mode()%3;return m===1?(fan(pick(['beach','ring']),v,[-.3,0,.3]),1.05):m===2?(bounce(['beach','ring'],v),.5):obs.some(o=>(o.k==='beach'||o.k==='ring')&&o.y<PY())?.15:(mkGate('wave',B.y-10,46,v),B.thr=.3,hiss(.5,.1,400,1500),1.2);},
  v=>mode()%2?(rowOf(['fold','fold','mic'],v*.9,loop0?42:50),1.55):(lanesOf('mic',v),1.35),
  v=>{const m=mode()%3;if(bi===0)return m===0?(fan('cash',v,[-.3,0,.3]),1.05):m===1?(aim('memo',v*1.2),.55):(rowOf(['memo','bind'],v*.88,50),1.6);
    return m===0?(lanesOf('bind',v),1.2):m===1?(bounce(['loon','mic'],v),.45):(fan('memo',v*1.05,[-.45,-.15,.15,.45]),1.15);}
