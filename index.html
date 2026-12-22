@@ -4704,6 +4704,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[828,'2026-12-21','Player ratings from Week 15 on: ordinary kick and punt return yards no longer add points, and a sack for no loss counts as a full sack'],
 [827,'2026-12-21','Player ratings: a play overturned on review counts only what stood, so a strip sack ruled incomplete no longer pays a forced fumble'],
 [826,'2026-12-21','Race for 1st odds: each game is now played out from the live score, clock and field position, so the spread and total chances fit together'],
 [825,'2026-12-21','Game cards: points now wait for the scoring play to show, so the score and the play change together'],
@@ -5059,7 +5060,8 @@ function boxStats(bx,pos,fgs){
       // yard of the return (McCollum's 67-yarder ≈ 2.8).
       // Week 15 check (Real's Week 12 and 13 per-play numbers): an interception is a flat 2.53 whatever the return, a pass breakup 0.38,
       // and forcing a fumble the defense recovers adds 1.4 (N. Smith's strip sack: 1.2 sack + 1.95 recovery + 1.4).
-      const sk=d.sk||0,full=Math.floor(sk),half=sk-full>0?1:0,itd=Math.min(tds,d.itd||0),ffn=ffCount(x.p),tfl=Math.max(0,(d.tfl||0)-(W15?ffCount(x.p,'fft'):0));
+      const sk=d.sk||0,full=Math.floor(sk),half=sk-full>0?1:0,itd=Math.min(tds,d.itd||0),ffn=ffCount(x.p),tfl=Math.max(W15?full:0,(d.tfl||0)-(W15?ffCount(x.p,'fft'):0));
+      // (Week 15+: a full sack always has its TFL. ESPN leaves it off a sack for no loss; Real still paid Ponder the full 1.2.)
       const pts=add(x,solo+' solo tackles',solo*0.2)+add(x,tfl+' TFL',tfl*0.4)+add(x,sk+' sacks',full*0.61+half*1.2)
         +add(x,Math.max(0,(d.pd||0)-it)+' passes defended',Math.max(0,(d.pd||0)-it)*0.38)+(()=>{const Q=W15&&fgs&&fgs.pdd,z=Q&&(Q[nmKey(x.p.name)]||Q[nmKey(x.p.full)]);if(!z)return 0;const n=Math.max(0,(d.pd||0)-it),d4=Math.min(n,z.d4),d3=Math.min(n-d4,z.d3);return add(x,'Pass breakups on 3rd or 4th down',d3*0.15+d4*0.31);})()+add(x,it+' INT',it*2.53)+add(x,ffn+' forced fumble'+(ffn===1?'':'s'),ffn*1.4)
         +(()=>{const own=W15&&fgs&&fgs.ownfr?Math.min(d.fr||0,fgs.ownfr[nmKey(x.p.name)]||fgs.ownfr[nmKey(x.p.full)]||0):0;return add(x,'Fumble recovered',Math.max((d.fr||0)-own,ftd-(g.b||0)-(W15?ownTdYds(x.p,/blocked/).c:0),0)*1.95)+add(x,'Own fumble recovered',own*1.18);})()+add(x,'Defensive TD',itd*1.8+(()=>{const n=Math.max(0,tds-itd);if(!n)return 0;const r=ownTdYds(x.p,/fumble|return/),ez=r.ez||0;return Math.max(0,n-ez)*1.8+(r.c?r.tot:n*30)*0.015;})())
@@ -5084,11 +5086,12 @@ function boxStats(bx,pos,fgs){
     // Like Real, ordinary returns are worth little; a return for a touchdown is worth a lot.
     // Week 15 check: Real scores a return TD like a run, 0.035 a yard + 0.8, plus 1.22 when it wins the game
     // (Gipson's 67-yd game-winning punt return, Week 12: 4.36), added straight onto the rating.
-    const rtn=(t.krt||0)+(t.prt||0);
+    // Ordinary return yards are worth nothing (Week 15+): E. Johnson, Larison, Kiner, K. Williams and M. Jones (NE at KC) all match Real without them.
+    const rtn=(t.krt||0)+(t.prt||0),RY=W15?0:0.008;
     if(NEWR&&rtn){const r=ownTdYds(x.p,/punt return|kick(?:off)? return/),ty=r.c?r.tot:rtn*Math.max(t.krl||0,t.prl||0,30),gw=x.p.gw?(x.p.gw.s||0)+(x.p.gw.k||0):0;
       kr+=add(x,'Return TD ('+ty+' yds)',ty*0.035+rtn*0.8)+add(x,'Game-winning return TD',gw*1.22);
-      pts+=add(x,Math.max(0,(t.kry||0)+(t.pry||0)-ty)+' other return yds',Math.max(0,(t.kry||0)+(t.pry||0)-ty)*0.008);}
-    else pts+=add(x,((t.kry||0)+(t.pry||0))+' return yds',((t.kry||0)+(t.pry||0))*0.008)+add(x,'Return TD',rtn*7.3)+add(x,'Game-winning TD',x.p.gw?(x.p.gw.s||0)*GW_PTS.s+(x.p.gw.k||0)*GW_PTS.k:0);x.pts=pts;x.r=Math.max(0,Math.round((rate(pts,12.5)+kr)*10)/10);x.rx=Math.max(0,(pts<=0?0:10*(1-Math.exp(-Math.pow(pts/12.5,1.28))))+kr);});
+      pts+=add(x,Math.max(0,(t.kry||0)+(t.pry||0)-ty)+' other return yds',Math.max(0,(t.kry||0)+(t.pry||0)-ty)*RY);}
+    else pts+=add(x,((t.kry||0)+(t.pry||0))+' return yds',((t.kry||0)+(t.pry||0))*RY)+add(x,'Return TD',rtn*7.3)+add(x,'Game-winning TD',x.p.gw?(x.p.gw.s||0)*GW_PTS.s+(x.p.gw.k||0)*GW_PTS.k:0);x.pts=pts;x.r=Math.max(0,Math.round((rate(pts,12.5)+kr)*10)/10);x.rx=Math.max(0,(pts<=0?0:10*(1-Math.exp(-Math.pow(pts/12.5,1.28))))+kr);});
   // Like Real, a huge game can go past 10 (kept under 15 so an odd stat line can't run away). Tying or breaking an NFL single-game record still gets the Record badge.
   const REC=[['passing yards',o=>o.py,554],['passing TDs',o=>o.ptd,7],['rushing yards',o=>o.ry,296],['rushing TDs',o=>o.rtd,6],['receiving yards',o=>o.wy,336],['catches',o=>o.rec,21],['receiving TDs',o=>o.wtd,5]];
   const RECD=[['sacks',d=>d.sk,7],['interceptions',d=>d.int,4]],RECS=[['field goals',t=>t.fgm,8],['longest field goal',t=>t.lg,66]];
@@ -5161,7 +5164,7 @@ function boxView(bkey,team){
 function hs(id,team,sz){const src=/^\d+$/.test(String(id||''))?'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+id+'.png&w=200&h=146':'';
   return '<span class="hs'+(src?'':' noimg')+'" style="--hs:'+(sz||40)+'px">'+(src?'<img src="'+esc(src)+'" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'noimg\');this.remove()">':'')+(team?'<span class="hsb">'+logo(team)+'</span>':'')+'</span>';}
 // ---- Top 10 players of the week ----
-const RATE_V=55; // bump whenever the rating formula changes, so saved ratings are worked out again
+const RATE_V=56; // bump whenever the rating formula changes, so saved ratings are worked out again
 try{Object.keys(localStorage).forEach(k=>{if(/^mlfl\.top\./.test(k)&&!k.startsWith('mlfl.top.'+RATE_V+'.'))localStorage.removeItem(k);});}catch(e){}
 // Ratings from every game's box score (the same ones as the scoring panel). Finished games are saved on the device
 // so they're downloaded once; games in progress are refreshed every 3 minutes while the page is open.
@@ -8107,7 +8110,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=827,SITE_UPDATED='2026-12-21',SITE_NOTE='Player ratings: a play overturned on review counts only what stood, so a strip sack ruled incomplete no longer pays a forced fumble';
+const SITE_VERSION=828,SITE_UPDATED='2026-12-21',SITE_NOTE='Player ratings from Week 15 on: ordinary kick and punt return yards no longer add points, and a sack for no loss counts as a full sack';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
