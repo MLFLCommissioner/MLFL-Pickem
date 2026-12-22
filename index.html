@@ -2116,6 +2116,13 @@ function gLeft(g){
 }
 // live=false: frozen starting chance. live=true: uses results and the game in progress.
 function pickChance(g,m,v,line,live){
+  const c=pickBell(g,m,v,line,live);
+  // A game in progress: blend in the played-out finishes, which take over as the clock runs down.
+  if(!live||c==null||c===1||c===0||!g.live||g.live.state!=='in')return c;
+  const L=line!=null?line:m==='s'?g.sp:g.tot;if(m==='o'&&Number(g.live.sa)+Number(g.live.sh)>Number(L))return v==='over'?1:0;
+  try{const f=gLeft(g).f,q=gdSide(g,m,v,L);return Math.min(0.9999,Math.max(0.0001,f*c+(1-f)*q));}catch(e){return c;}
+}
+function pickBell(g,m,v,line,live){
   if(!g||!v)return null;
   const mk=g.mk||{},sp=m==='s'?(line!=null?line:g.sp):null,tot=m==='o'?(line!=null?line:g.tot):null;
   if(m==='s'&&sp==null||m==='o'&&tot==null)return null;
@@ -2127,6 +2134,73 @@ function pickChance(g,m,v,line,live){
   if(m==='s'){const msp=mk.sp!=null?mk.sp:(g.sp!=null?g.sp:sp),mu=(t.h-t.a)-msp*t.f,ph=ncdf((mu+sp)/Math.max(0.5,13.5*sf));return v==='home'?ph:1-ph;}
   const mt=mk.tot!=null?mk.tot:(g.tot!=null?g.tot:tot),mu=t.a+t.h+mt*t.f,po=ncdf((mu-tot)/Math.max(0.5,13*sf));return v==='over'?po:1-po;
 }
+// ---- How a game can finish ----
+// Plays out the rest of a game drive by drive (about 11 drives a team in a full game, taking turns): each drive ends in
+// a touchdown (6, 7 or 8), a field goal, nothing, or now and then points for the defense. The betting line sets how good
+// each offense is; the live score, clock, who has the ball and where set the rest. Out comes the chance of every final
+// score, so a spread and a total are always judged on the same finish (not as two separate coin flips).
+const GD_MAX=72;let gdC=new Map();
+function gameDist(g){
+  const mk=g.mk||{},sp=mk.sp!=null?Number(mk.sp):g.sp!=null?Number(g.sp):0,tot=mk.tot!=null?Number(mk.tot):g.tot!=null?Number(g.tot):45;
+  const L=g.live&&g.live.state==='in'?g.live:null,t=gLeft(g),mins=L?t.f*60:60,ot=!!L&&Number(L.period)>4;
+  const spot=L&&!L.td&&L.poss&&L.spot!=null?Number(L.spot):null,poss=L&&!L.td?L.poss||'':L&&L.td&&L.td.kind!=='fgx'?(L.td.side==='away'?'home':'away'):'';
+  const key=[sp,tot,mins.toFixed(1),t.a,t.h,poss,spot,L?L.dd||'':'',ot].join('|');if(gdC.has(key))return gdC.get(key);
+  // One drive: [points for the offense, points for the defense, chance].
+  const drive=(pts,y,down)=>{
+    const s=Math.max(0.25,pts/22);let td=0.212*s,fg=0.155*Math.pow(s,0.6);
+    if(y!=null){const kp=Math.pow(s,0.5);td=Math.min(0.85,0.76*Math.exp(-y/57)*kp);fg=y<=8?0.2:y<=35?0.34:y<=50?0.27:0.16;
+      if(down===4){if(y<=38){td*=0.18;fg=0.8;}else{td*=0.2;fg=0.05;}}else if(down===3)td*=0.85;fg=Math.min(fg,0.97-td);}
+    const cap=Math.min(1,0.9/(td+fg));td*=cap;fg*=cap;
+    return [[7,0,td*0.92],[6,0,td*0.045],[8,0,td*0.035],[3,0,fg],[0,7,0.009],[0,2,0.0025],[0,0,Math.max(0,1-td-fg-0.0115)]];};
+  const pH=Math.max(6,(tot-sp)/2),pA=Math.max(6,(tot+sp)/2),W=GD_MAX+1,N=W*W;
+  const run=(st,ds,off)=>{const out=new Float64Array(N);for(let a=0;a<W;a++)for(let h=0;h<W;h++){const p=st[a*W+h];if(p<1e-13)continue;
+      for(const [o,d,q] of ds){const a2=Math.min(GD_MAX,a+(off==='away'?o:d)),h2=Math.min(GD_MAX,h+(off==='away'?d:o));out[a2*W+h2]+=p*q;}}return out;};
+  const fin=new Float64Array(N);
+  // How many drives are left. Late, a team that's behind hurries. (Fitted on 222 games from 2026.)
+  const ld=poss?(poss==='home'?t.h-t.a:t.a-t.h):0;let nD=mins*22/60+(L?0.4:0);
+  if(L&&mins<6&&poss&&!ot){if(ld>0)nD=Math.max(0.15,mins*22/60+Math.min(0.4,0.15+mins/10));else if(ld<0)nD+=0.8*Math.min(1,mins/2);}
+  const mix={};[[0.6,.25],[1,.5],[1.4,.25]].forEach(([k,q])=>{const v=nD*k,l=Math.floor(v);mix[l]=(mix[l]||0)+q*(1-v+l);mix[l+1]=(mix[l+1]||0)+q*(v-l);});const lo=Math.max(...Object.keys(mix).map(Number));
+  const y0=spot==null?null:poss==='away'?100-spot:spot,dn=L?Number((String(L.dd||'').match(/^(\d)/)||[])[1])||0:0;
+  (poss?[[poss,1]]:[['away',0.5],['home',0.5]]).forEach(([first,wt])=>{
+    let st=new Float64Array(N);st[0]=1;
+    for(let i=0;i<=lo;i++){
+      if(mix[i])for(let x=0;x<N;x++)fin[x]+=wt*mix[i]*st[x];
+      if(i===lo)break;
+      const off=i%2===0?first:first==='away'?'home':'away';let ds=drive(off==='away'?pA:pH,i===0?y0:null,i===0?dn:0);
+      // Not much time for this drive: scale its chances down (a kick takes seconds, a long march doesn't).
+      if(i===0&&L&&mins<2.5){const k=Math.min(1,0.15+mins/2.5*0.85),kf=y0!=null&&y0<=38?1:k;let gone=0;ds=ds.map(([o,d,q])=>{if(o===0&&d===0)return [o,d,q];const q2=q*(o===3?kf:k);gone+=q-q2;return [o,d,q2];});ds[ds.length-1][2]+=gone;}
+      st=run(st,ds,off);
+    }});
+  // Add the points already on the board; a tie at the end goes to overtime.
+  const m=new Map(),put=(a,h,p)=>{if(p>0){const k=a*1000+h;m.set(k,(m.get(k)||0)+p);}};
+  for(let a=0;a<W;a++)for(let h=0;h<W;h++){const p=fin[a*W+h];if(p<1e-13)continue;const A=t.a+a,H=t.h+h;
+    if(A!==H){put(A,H,p);continue;}
+    put(A,H,p*0.04);[[3,0,.25],[6,0,.17],[6,3,.04],[7,0,.02]].forEach(([w,l,q])=>{put(A+w,H+l,p*q);put(A+l,H+w,p*q);});}
+  const out=[...m].map(([k,p])=>[Math.floor(k/1000),k%1000,p]);if(gdC.size>300)gdC=new Map();gdC.set(key,out);return out;
+}
+// Can the game still land there? Each team can add any number of points except exactly 1.
+function gdReach(g,o){
+  const t=gLeft(g);
+  for(let a=0;a<=GD_MAX;a++){if(a===1)continue;for(let h=0;h<=GD_MAX;h++){if(h===1)continue;if(gdCell(g,t.a+a,t.h+h,o))return true;}}return false;}
+function gdCell(g,A,H,o){
+  if(o[0]!=null){const d=H-A+Number(g.sp);if((d>0?'home':d<0?'away':'push')!==o[0])return false;}
+  if(o[1]!=null){const x=A+H-Number(g.tot);if((x>0?'over':x<0?'under':'push')!==o[1])return false;}return true;}
+// Chance of one side of a line from the played-out finishes (a push counts half, like the bell curve version does).
+function gdSide(g,m,v,line){let w=0,all=0;gameDist(g).forEach(([a,h,p])=>{all+=p;const d=m==='s'?h-a+Number(line):a+h-Number(line);if(d===0)w+=p/2;else if((d>0)===(v==='home'||v==='over'))w+=p;});return all?w/all:0.5;}
+// Chance of each spread-and-total pair together. Before kickoff the betting market's own chances for each line lead;
+// as the clock runs, the played-out finishes take over.
+function gdJoint(G){
+  const g=G.g,id=o=>o[0]+'|'+o[1],P={};G.o.forEach(o=>{P[id(o)]=0;});let all=0;
+  gameDist(g).forEach(([a,h,p])=>{const o=G.o.find(x=>gdCell(g,a,h,x));if(o){P[id(o)]+=p;all+=p;}});
+  // Still possible but so rare the model missed it: a sliver, never zero.
+  G.o.forEach(o=>{P[id(o)]=Math.max(all?P[id(o)]/all:0,2e-5);});
+  // Real games surprise a bit more often than any model: soften the extremes to match how often they really happened.
+  G.o.forEach(o=>{P[id(o)]=Math.pow(P[id(o)],0.75);});
+  const w=gLeft(g).f,want=i=>{const src=i?G.po:G.ps;if(!src)return null;const mg={};G.o.forEach(o=>{mg[o[i]]=(mg[o[i]]||0)+P[id(o)];});const ks=Object.keys(mg),s=ks.reduce((t,k)=>t+(src[k]||0),0);
+    const S=ks.reduce((t,k)=>t+mg[k],0),out={};ks.forEach(k=>{out[k]=(1-w)*mg[k]/S+w*(s?(src[k]||0)/s:mg[k]/S);});return out;};
+  const T=[want(0),want(1)];
+  for(let it=0;it<40;it++)[0,1].forEach(i=>{if(!T[i])return;const mg={};G.o.forEach(o=>{mg[o[i]]=(mg[o[i]]||0)+P[id(o)];});G.o.forEach(o=>{if(mg[o[i]]>0)P[id(o)]*=T[i][o[i]]/mg[o[i]];});});
+  const S=G.o.reduce((t,o)=>t+P[id(o)],0);G.o.forEach(o=>{P[id(o)]=S?P[id(o)]/S:1/G.o.length;});return P;}
 function projWeek(week,wk,live){
   if(!week||!wk||wk.manual)return null;
   const games=week.games||{},picks=wk.p||{},mult=weekMult(week);let exp=0,best=0,any=false;
@@ -3481,8 +3555,8 @@ function raceRun(n,week,games,visible){
   // Chances of each side and of a push. A whole-number spread lands exactly often in the NFL (3 and 7 most of all).
   const KEY={1:.03,2:.025,3:.09,4:.035,6:.045,7:.06,10:.05,14:.04};
   const three=(g,m,live)=>{const L=m==='s'?g.sp:g.tot,a=m==='s'?'home':'over',b=m==='s'?'away':'under';
-    if(Number(L)!==Math.round(Number(L))){const p=pickChance(g,m,a,null,live);const q=p==null?.5:p;return {[a]:q,[b]:1-q,push:0};}
-    const hi=pickChance(g,m,a,m==='s'?L-0.5:L+0.5,live),lo=pickChance(g,m,a,m==='s'?L+0.5:L-0.5,live);
+    if(Number(L)!==Math.round(Number(L))){const p=pickBell(g,m,a,null,live);const q=p==null?.5:p;return {[a]:q,[b]:1-q,push:0};}
+    const hi=pickBell(g,m,a,m==='s'?L-0.5:L+0.5,live),lo=pickBell(g,m,a,m==='s'?L+0.5:L-0.5,live);
     let pa=hi==null?.5:hi,pb=lo==null?.5:1-lo,pp=Math.max(0,1-pa-pb);
     // The bell curve alone gives about 3% for landing exactly on any line. Real NFL margins bunch up on key numbers,
     // so scale it by how often that number really hits (3: about 9%). This carries through the game: the push chance
@@ -3491,14 +3565,9 @@ function raceRun(n,week,games,visible){
      if(pa+pb>0){const k=(1-np)/(pa+pb);pa*=k;pb*=k;pp=np;}}
     return {[a]:pa,[b]:pb,push:pp};};
   outs.forEach(G=>{G.ps=G.g.sp!=null?three(G.g,'s',G.live):null;G.po=G.g.tot!=null?three(G.g,'o',G.live):null;});
-  // A game's spread and total are chanced on their own, so rule out pairs the score can't reach: points only go up, so a
-  // side that still needs points to cover can't also have the Under if those points alone push the total over
-  // (Steelers +6.5 down 18 with the total at 36 of 38.5: covering takes 12+ more points, so it can't come with the Under).
-  const can=(G,o)=>{const g=G.g;if(o[0]==null||o[1]==null||o[1]==='over'||g.sp==null||g.tot==null)return true;const L=g.live,sc=L&&L.sa!=null?[L.sa,L.sh]:(gscore(g,false)||[0,0]);
-    const d=(Number(sc[1])||0)-(Number(sc[0])||0)+Number(g.sp),need=o[0]==='home'?(d>0?0:-d+0.5):o[0]==='away'?(d<0?0:d+0.5):Math.abs(d),cur=(Number(sc[0])||0)+(Number(sc[1])||0),T=Number(g.tot);
-    return o[1]==='push'?cur+need<=T:cur+need<T;};
-  outs.forEach(G=>{const ok=G.o.filter(o=>can(G,o));if(ok.length)G.o=ok;});
-  const prob=(G,o)=>(o[0]==null?1:G.ps[o[0]])*(o[1]==null?1:(G.o.every(x=>x[1]==='over')?1:G.po[o[1]]));
+  // Only finishes the score can still reach count, and each spread-and-total pair is chanced together (gdJoint).
+  outs.forEach(G=>{const ok=G.o.filter(o=>gdReach(G.g,o));if(ok.length)G.o=ok;G.pj=gdJoint(G);});
+  const prob=(G,o)=>G.pj[o[0]+'|'+o[1]]||0;
   const judge=(pick,B)=>{const tot={};B=B||base;
     ppl.forEach(({p,w})=>{let t=B[p.key];outs.forEach((G,k)=>{t+=rgPts(w.p&&w.p[G.gid],pick[k],mult);});
       const P=par[p.key];if(P){let pu=0;const ok=P.legs.every(l=>{const k=outs.findIndex(G=>G.gid===l.g),v=pick[k][l.m==='s'?0:1];if(v==='push'){pu++;return true;}return v===l.v;});if(ok)t+=Math.max(0,P.pay-5*mult*pu);}tot[p.key]=t;});
@@ -4635,6 +4704,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[826,'2026-12-21','Race for 1st odds: each game is now played out from the live score, clock and field position, so the spread and total chances fit together'],
 [825,'2026-12-21','Game cards: points now wait for the scoring play to show, so the score and the play change together'],
 [824,'2026-12-21','Game cards: the Touchdown or Field goal banner now holds when ESPN is two plays behind the score'],
 [823,'2026-12-21','Red zone shows only once the ball on the card is inside the 20 (it could show a play early)'],
@@ -8033,7 +8103,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=825,SITE_UPDATED='2026-12-21',SITE_NOTE='Game cards: points now wait for the scoring play to show, so the score and the play change together';
+const SITE_VERSION=826,SITE_UPDATED='2026-12-21',SITE_NOTE='Race for 1st odds: each game is now played out from the live score, clock and field position, so the spread and total chances fit together';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
