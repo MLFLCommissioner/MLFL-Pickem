@@ -4704,6 +4704,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[827,'2026-12-21','Player ratings: a play overturned on review counts only what stood, so a strip sack ruled incomplete no longer pays a forced fumble'],
 [826,'2026-12-21','Race for 1st odds: each game is now played out from the live score, clock and field position, so the spread and total chances fit together'],
 [825,'2026-12-21','Game cards: points now wait for the scoring play to show, so the score and the play change together'],
 [824,'2026-12-21','Game cards: the Touchdown or Field goal banner now holds when ESPN is two plays behind the score'],
@@ -4884,31 +4885,34 @@ function fgPlays(j,tid){try{
     return {tx,d,gw,ot:per>=5,lt:per===4&&sec<=30};}).filter(Boolean);
   // The game's date rides along, so the ratings know which formula to use (see RATE_LIFT in boxStats).
   out.at=String((((j.header&&j.header.competitions)||[])[0]||{}).date||'');
+  // A play replay reversed reads as the first call, "the play was REVERSED.", then what stands. Only what stands counts
+  // (Week 15+; Sneed's strip sack of DeVito, Week 15, was overturned to an incompletion but still paid a forced fumble).
+  const w15=Date.parse(out.at)>=Date.parse('2026-12-16T12:00Z'),ptx=p=>{const t=String(p.text||'');if(!w15)return t;const c=t.split(/\bREVERSED\.\s*/i),r=c[c.length-1];return c.length>1&&r.length>12&&/[A-Z]\.\s?[A-Z]/.test(r)?r:t;};
   // Forced fumbles this team took the ball on ("FUMBLES (N.Smith), RECOVERED by PHI-N.Smith"), from the play text (ESPN's box score has no column for them,
   // and its turnover flag misses kickoff fumbles the kicking team recovers). One taken in for a TD gets the TD instead: Real gave Lawrence's
   // strip-sack TD (Week 14, 0:11) just 2.14 in all, against 4.56 for N. Smith's strip sack and recovery (Week 13).
   out.ff=[];out.fft=[];try{const seen={},ab=String((me.team&&me.team.abbreviation)||'').toUpperCase();(((j.drives&&j.drives.previous)||[]).concat((j.drives&&j.drives.current)?[j.drives.current]:[])).forEach(d=>((d&&d.plays)||[]).forEach(p=>{
-    const t=String(p.text||''),m=t.match(/FUMBLES \(([^)]+)\)/),rc=t.match(/recovered by ([A-Z]{2,4})-/i);if(!m||!rc||rc[1].toUpperCase()!==ab||/TOUCHDOWN/i.test(t)||seen[p.id])return;seen[p.id]=1;out.ff.push(m[1].trim());
+    const t=ptx(p),m=t.match(/FUMBLES \(([^)]+)\)/),rc=t.match(/recovered by ([A-Z]{2,4})-/i);if(!m||!rc||rc[1].toUpperCase()!==ab||/TOUCHDOWN/i.test(t)||seen[p.id])return;seen[p.id]=1;out.ff.push(m[1].trim());
     // He also made the tackle for a loss on that play: Real counts the strip and recovery, not a TFL on top (Highsmith, Week 14: 3.48 for the play).
     const lm=!/sacked/i.test(t.split(/FUMBLES/)[0])&&t.split(/FUMBLES/)[0].match(/for -\d+ yards?\s*\(([^)]+)\)/);if(lm&&lm[1].split(/[;,]/).some(n=>n.trim()===m[1].trim()))out.fft.push(m[1].trim());}));}catch(e){}
   // Fumbles a player picked up for his own offense (a botched snap, a teammate's drop): ESPN's box score counts them as
   // fumble recoveries, but they aren't takeaways. Real pays about 1.18 for one instead of 1.95 (Hunter's recovery of Ewers'
   // aborted snap, Week 15: 5.50 in all, 4.32 from his plays).
   out.ownfr={};try{const tid3=String((me.team&&me.team.id)||''),ab3=String((me.team&&me.team.abbreviation)||'').toUpperCase();((j.drives&&j.drives.previous)||[]).concat((j.drives&&j.drives.current)?[j.drives.current]:[]).forEach(d=>{if(!tid3||String((d.team&&d.team.id)||'')!==tid3)return;((d&&d.plays)||[]).forEach(p=>{
-    const t=String(p.text||''),m=t.match(/[Rr][Ee][Cc][Oo][Vv][Ee][Rr][Ee][Dd] by ([A-Z]{2,4})-([A-Z][\w.'-]*(?: [A-Z][\w.'-]*)?)/);if(!/FUMBLES/i.test(t)||!m||m[1].toUpperCase()!==ab3||/NO PLAY/i.test(t))return;const k=nmKey(m[2]);if(k)out.ownfr[k]=(out.ownfr[k]||0)+1;});});}catch(e){}
+    const t=ptx(p),m=t.match(/[Rr][Ee][Cc][Oo][Vv][Ee][Rr][Ee][Dd] by ([A-Z]{2,4})-([A-Z][\w.'-]*(?: [A-Z][\w.'-]*)?)/);if(!/FUMBLES/i.test(t)||!m||m[1].toUpperCase()!==ab3||/NO PLAY/i.test(t))return;const k=nmKey(m[2]);if(k)out.ownfr[k]=(out.ownfr[k]||0)+1;});});}catch(e){}
   // Incompletions on 3rd and 4th down, by passer: Real charges only those (about 0.06 each; Lawrence, Week 14) and lets the rest go.
   out.kn={};out.inc34={};try{const tid=String((me.team&&me.team.id)||'');((j.drives&&j.drives.previous)||[]).concat((j.drives&&j.drives.current)?[j.drives.current]:[]).forEach(d=>{if(tid&&String((d.team&&d.team.id)||'')!==tid)return;((d&&d.plays)||[]).forEach(p=>{
-    const t=String(p.text||''),dn=Number((p.start&&p.start.down)||0),m=t.match(/([A-Z][\w.'-]*(?: [A-Z][\w.'-]*)?) pass incomplete/);
+    const t=ptx(p),dn=Number((p.start&&p.start.down)||0),m=t.match(/([A-Z][\w.'-]*(?: [A-Z][\w.'-]*)?) pass incomplete/);
     // Kneel-downs: Real takes 0.01 off each, not their yards.
     const kn=!/NO PLAY|Penalty/i.test(t)&&t.match(/([A-Z][\w.'-]*) kneels.*?for (-?\d+) yards?/);if(kn){const k=nmKey(kn[1]),o=out.kn[k]||(out.kn[k]={n:0,y:0});o.n++;o.y+=Number(kn[2]);}if(!m||dn<3||/NO PLAY|Penalty/i.test(t))return;const k=nmKey(m[1]);out.inc34[k]=(out.inc34[k]||0)+1;});});}catch(e){}
   // Passes this team's defenders broke up on 3rd and 4th down (the name in brackets after "pass incomplete"): Real pays more for them,
   // about 0.53 on 3rd down and 0.69 on 4th (Hunter and Hines-Allen, Week 14) against 0.38 on other downs.
   out.pdd={};try{const tid2=String((me.team&&me.team.id)||'');((j.drives&&j.drives.previous)||[]).concat((j.drives&&j.drives.current)?[j.drives.current]:[]).forEach(d=>{if(!tid2||String((d.team&&d.team.id)||'')===tid2)return;((d&&d.plays)||[]).forEach(p=>{
-    const t=String(p.text||''),dn=Number((p.start&&p.start.down)||0);if(dn<3||!/pass incomplete/i.test(t)||/NO PLAY|Penalty/i.test(t))return;const m=t.match(/pass incomplete[^(]*\(([^)]+)\)/i);if(!m)return;
+    const t=ptx(p),dn=Number((p.start&&p.start.down)||0);if(dn<3||!/pass incomplete/i.test(t)||/NO PLAY|Penalty/i.test(t))return;const m=t.match(/pass incomplete[^(]*\(([^)]+)\)/i);if(!m)return;
     m[1].split(/[;,]/).forEach(n=>{const k=nmKey(n.trim());if(!k)return;const o=out.pdd[k]||(out.pdd[k]={d3:0,d4:0});o[dn>=4?'d4':'d3']++;});});});}catch(e){}
   // Pick sixes this team's QB threw: Real leaves them off his rating (Slovis and Cousins), and charges only interceptions that weren't returned for a TD.
   out.p6={};try{((j.drives&&j.drives.previous)||[]).forEach(d=>{if(String((d.team&&d.team.id)||'')!==String(tid))return;((d&&d.plays)||[]).forEach(p=>{
-    const t=String(p.text||'').replace(/^\s*(\([^)]*\)\s*)+/,''),m=t.match(/^([A-Z][A-Za-z]{0,2}\.\s?[A-Z][A-Za-z'.-]+) pass[^]*?INTERCEPTED[^]*?TOUCHDOWN/);if(m&&!/No Play|NULLIFIED/i.test(t)){const k=nmKey(m[1]);out.p6[k]=(out.p6[k]||0)+1;}});});}catch(e){}
+    const t=ptx(p).replace(/^\s*(\([^)]*\)\s*)+/,''),m=t.match(/^([A-Z][A-Za-z]{0,2}\.\s?[A-Z][A-Za-z'.-]+) pass[^]*?INTERCEPTED[^]*?TOUCHDOWN/);if(m&&!/No Play|NULLIFIED/i.test(t)){const k=nmKey(m[1]);out.p6[k]=(out.p6[k]||0)+1;}});});}catch(e){}
   // Game situation, like Real: a run or catch counts in full while the player's team still has a 25% chance to win (before or
   // after the play, from ESPN's win probability), and less below that, down to 83% with no chance at all. Fitted to Real's
   // per-play numbers for 156 plays (Olave, D. Smith, Robinson, Irving, Brissett, Rodgers, Cousins, Slovis). out.sf maps a
@@ -4916,7 +4920,7 @@ function fgPlays(j,tid){try{
   out.sf={};try{const wpL=j.winprobability||[];if(wpL.length){const wp={};wpL.forEach(w=>{wp[w.playId]=Number(w.homeWinPercentage);});
     const mine=x=>home?x:1-x,NM='[A-Z][A-Za-z]{0,2}\\.\\s?[A-Z][A-Za-z\'.-]+',m=w=>1-0.17*Math.max(0,(0.25-w)/0.25),acc={},qb={},plays=[];let prev=0.5;
     ((j.drives&&j.drives.previous)||[]).forEach(d=>((d&&d.plays)||[]).forEach(p=>{const b=mine(prev);if(wp[p.id]!=null&&isFinite(wp[p.id]))prev=wp[p.id];const a=mine(prev);
-      if(String((d.team&&d.team.id)||'')!==String(tid))return;const t0=String(p.text||'');if(/No Play|NULLIFIED|REVERSED/i.test(t0)&&!/TOUCHDOWN/.test(t0))return;
+      if(String((d.team&&d.team.id)||'')!==String(tid))return;const t0=ptx(p);if(/No Play|NULLIFIED|REVERSED/i.test(t0)&&!/TOUCHDOWN/.test(t0))return;
       const t=t0.replace(/^\s*(\([^)]*\)\s*)+/,'');if(/kicks|punts|extra point|two-point|TWO-POINT|kneels|spiked|INTERCEPTED|sacked|incomplete/i.test(t))return;
       const ym=t.match(/for (-?\d+) yards?/),y=ym?Number(ym[1]):(/for no gain/.test(t)?0:null);if(y==null)return;const td=/TOUCHDOWN/.test(t)&&!/FUMBLES/.test(t),w=Math.max(a,b);
       const ps=t.match(new RegExp('^('+NM+') pass')),rc=ps&&t.match(new RegExp(' to ('+NM+')')),ru=!ps&&t.match(new RegExp('^('+NM+') '));
@@ -4927,7 +4931,7 @@ function fgPlays(j,tid){try{
     // Same for this team's defense: interceptions and sacks with the game out of reach count less (Bynum's pick down 14 late: 2.22,
     // Gipson's sack down 13 late: 1.08). out.sfd works like out.sf.
     out.sfd={};const ad={};prev=0.5;((j.drives&&j.drives.previous)||[]).forEach(d=>((d&&d.plays)||[]).forEach(p=>{const b=mine(prev);if(wp[p.id]!=null&&isFinite(wp[p.id]))prev=wp[p.id];const a=mine(prev);
-      if(String((d.team&&d.team.id)||'')===String(tid))return;const t=String(p.text||'');if(/No Play|NULLIFIED|REVERSED/i.test(t))return;const w=Math.max(a,b),put=(n,v)=>{const k=nmKey(n);if(!k)return;const o=ad[k]=ad[k]||[0,0];o[0]+=v;o[1]+=v*m(w);};
+      if(String((d.team&&d.team.id)||'')===String(tid))return;const t=ptx(p);if(/No Play|NULLIFIED|REVERSED/i.test(t))return;const w=Math.max(a,b),put=(n,v)=>{const k=nmKey(n);if(!k)return;const o=ad[k]=ad[k]||[0,0];o[0]+=v;o[1]+=v*m(w);};
       const ic=t.match(new RegExp('INTERCEPTED by ('+NM+')'));if(ic)put(ic[1],2.53);
       const sk=t.match(/sacked [^(]*\(([^)]+)\)/);if(sk){const ns=sk[1].split(/\s+and\s+|;\s*/).map(x=>x.trim()).filter(Boolean);ns.forEach(n=>put(n,1.21/ns.length));}}));
     Object.entries(ad).forEach(([k,[v,vm]])=>{if(v>0)out.sfd[k]=vm/v;});}}catch(e){}
@@ -5157,7 +5161,7 @@ function boxView(bkey,team){
 function hs(id,team,sz){const src=/^\d+$/.test(String(id||''))?'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+id+'.png&w=200&h=146':'';
   return '<span class="hs'+(src?'':' noimg')+'" style="--hs:'+(sz||40)+'px">'+(src?'<img src="'+esc(src)+'" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'noimg\');this.remove()">':'')+(team?'<span class="hsb">'+logo(team)+'</span>':'')+'</span>';}
 // ---- Top 10 players of the week ----
-const RATE_V=54; // bump whenever the rating formula changes, so saved ratings are worked out again
+const RATE_V=55; // bump whenever the rating formula changes, so saved ratings are worked out again
 try{Object.keys(localStorage).forEach(k=>{if(/^mlfl\.top\./.test(k)&&!k.startsWith('mlfl.top.'+RATE_V+'.'))localStorage.removeItem(k);});}catch(e){}
 // Ratings from every game's box score (the same ones as the scoring panel). Finished games are saved on the device
 // so they're downloaded once; games in progress are refreshed every 3 minutes while the page is open.
@@ -8103,7 +8107,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=826,SITE_UPDATED='2026-12-21',SITE_NOTE='Race for 1st odds: each game is now played out from the live score, clock and field position, so the spread and total chances fit together';
+const SITE_VERSION=827,SITE_UPDATED='2026-12-21',SITE_NOTE='Player ratings: a play overturned on review counts only what stood, so a strip sack ruled incomplete no longer pays a forced fumble';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
