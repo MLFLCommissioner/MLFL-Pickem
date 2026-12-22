@@ -561,10 +561,17 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .dtab th.l,.dtab td.l{text-align:left;position:sticky;left:0;background:var(--board);z-index:2;font-weight:800;box-shadow:6px 0 8px -6px rgba(0,0,0,.7)}
 .dtab th a:hover{color:var(--accent)}
 .dtab td.l .sav{width:24px;height:24px;font-size:.58rem}
-.dtab .tt{background:rgba(255,255,255,.05)}.dtab td.tt b{font-family:var(--display);font-size:1.15rem;font-weight:900}
+.dtab .tt{position:sticky;right:0;z-index:2;background:color-mix(in srgb,var(--board-ink) 8%,var(--board));box-shadow:-6px 0 8px -6px rgba(0,0,0,.7)}.dtab td.tt b{font-family:var(--display);font-size:1.15rem;font-weight:900}
 .dtab .dim{opacity:.35}
 .wchip{display:inline-block;min-width:2.2em;padding:2px 6px;border-radius:8px;background:#f2c94c;color:#1d1600;font-weight:900}
 .wchip.sm{min-width:0;padding:0 5px;font-size:.7rem;color:#f2c94c}
+.slbar{display:flex;justify-content:center;margin:0 0 10px}.slseg{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:rgba(255,255,255,.07)}
+.slseg button{border:0;background:none;color:inherit;font:inherit;font-size:.78rem;font-weight:700;padding:7px 14px;border-radius:999px;opacity:.7;cursor:pointer}.slseg button.on{background:var(--gold);color:#1a1200;opacity:1}
+.slwk{text-align:center;font-size:.8rem;font-weight:800;opacity:.85;margin:0 0 6px}
+.slkey{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:0 2px 8px}.slkey button{display:flex;align-items:center;gap:6px;min-width:0;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:.8rem;border-radius:10px;padding:7px 8px;cursor:pointer;text-align:left}
+.slkey button.on{border-color:var(--c);background:rgba(255,255,255,.1)}.slkey i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}.slkey span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.slkey b{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.slsvg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}.slsvg text{fill:var(--board-ink);font-family:inherit}.slsvg .ax{font-size:11px;opacity:.6}.slsvg .nm{font-size:12px;font-weight:700}.slsvg .nm.dim{opacity:.6}
+.slkey em{font-style:normal;opacity:.65}@media(min-width:760px){.slkey{grid-template-columns:repeat(6,1fr)}.slkey em{display:inline}}
 .dfoot{font-size:.78rem;opacity:.6;text-align:center;margin:10px 4px 2px}
 .dlist{margin:12px 4px 2px;padding-left:20px;font-size:.88rem;line-height:1.5;opacity:.85}.dlist li{margin:3px 0}
 .ttiles.rules{margin-top:4px}
@@ -4704,6 +4711,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[835,'2026-12-22','Standings: a new Season so far chart shows points back or place after every week. Tap a name to bring that line forward, or slide across to see any week. The Total column in Points by week stays in view'],
 [834,'2026-12-22','The Council no longer posts a week as final before MVP points are in, and weekly tokens and achievements pay out sooner after the last game'],
 [833,'2026-12-21','Player ratings from Week 15 on: catching a 2-point conversion counts too'],
 [832,'2026-12-21','Top 10 and MVP picks from Week 15 on: no more shared ranks. An exact tie goes to the bigger single play, then the player whose team won'],
@@ -7629,6 +7637,41 @@ function wrappedCard(){
   const pills='<div class="wrwho">'+P.map(p=>'<button class="pill'+(p.key===k?' on':'')+'" data-act="wrapk" data-k="'+esc(p.key)+'">'+esc(p.name)+'</button>').join('')+'</div>';
   return '<section class="dcard wrap"><div class="wrhd">'+stAv(k,nm)+'<div><span class="wrey">'+esc(curSeasonLabel())+' Season Wrapped</span><b>'+esc(nm)+'</b></div>'+(over?'':'<span class="wrprev" title="Only you can see this until the Super Bowl is final">Preview</span>')+'</div>'+pills+'<div class="wrgrid">'+T.join('')+'</div></section>';
 }
+// Season so far: a line per player, week by week. Either points behind the leader or place in the standings.
+// Slide a finger (or the mouse) across it to see any week; tap a name to bring that player's line forward.
+const SL_COL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#9887ef','#0aac23','#eb6263'];
+function slData(){const s=computeSeason(S.cfg,S.weeks,S.entries),nums=s.nums.filter(n=>(s.winners[n]||[]).length);if(nums.length<2)return null;
+  const P=players().map((p,i)=>{const r=s.list.find(x=>x.key===p.key);if(!r)return null;let t=Number(p.base&&p.base.points)||0;
+    return {k:p.key,n:p.name,c:SL_COL[i%SL_COL.length],t:nums.map(n=>t+=(r.byWeek[n]||0)+(n>=CROWN_FROM?(r.crownBy[n]||0):0))};}).filter(Boolean);
+  nums.forEach((n,i)=>{const top=Math.max(...P.map(p=>p.t[i]));P.forEach(p=>{(p.b=p.b||[])[i]=top-p.t[i];(p.p=p.p||[])[i]=1+P.filter(q=>q.t[i]>p.t[i]).length;});});
+  return {nums,P};}
+function slLabel(n){const w=S.weeks[n];return w&&w.round?(ROUND_SHORT[w.round]||w.round):'Week '+n;}
+function slKey(D,i){const sel=S.slSel||S.me,L=D.P.slice().sort((a,b)=>b.t[i]-a.t[i]);
+  return '<div class="slwk">After '+esc(slLabel(D.nums[i]))+'</div><div class="slkey">'+L.map(p=>'<button type="button" class="'+(p.k===sel?'on':'')+'" style="--c:'+p.c+'" onclick="slSet(\'slSel\',\''+esc(p.k)+'\')" aria-pressed="'+(p.k===sel)+'"><i></i><span><em>'+ordinal(p.p[i])+' </em>'+esc(p.n)+'</span><b>'+(p.b[i]?'−'+p.b[i]:p.t[i])+'</b></button>').join('')+'</div>';}
+function slCard(){const D=slData();if(!D)return '';const place=S.slMode==='place',N=D.nums.length,sel=S.slSel||S.me;
+  const W=Math.max(320,Math.min(1060,(window.innerWidth||400)-44)),H=W<600?270:340,L=34,R=W<600?66:78,T=14,B=26,x=i=>L+(W-L-R)*(N<2?0:i/(N-1));
+  const mx=place?D.P.length:Math.max(10,Math.ceil(Math.max(...D.P.flatMap(p=>p.b))/10)*10),y=v=>place?T+(H-T-B)*((v-1)/Math.max(1,mx-1)):T+(H-T-B)*(v/mx);
+  S.slG={W,H,L,R,T,B,N};
+  const step=mx>60?20:10,ticks=place?D.P.map((_,i)=>i+1):Array.from({length:Math.floor(mx/step)+1},(_,i)=>i*step);
+  let g=ticks.map(v=>'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v).toFixed(1)+'" y2="'+y(v).toFixed(1)+'" stroke="#fff" stroke-opacity="'+(v===(place?1:0)?.28:.08)+'"/><text class="ax" x="'+(L-7)+'" y="'+(y(v)+4).toFixed(1)+'" text-anchor="end">'+(place?ordinal(v):v?'−'+v:'1st')+'</text>').join('');
+  const every=Math.max(1,Math.ceil(N/((W-L-R)/30)));D.nums.forEach((n,i)=>{if((N-1-i)%every)return;const w=S.weeks[n];g+='<text class="ax" x="'+x(i).toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle">'+esc(w&&w.round?(ROUND_SHORT[w.round]||w.round):String(n))+'</text>';});
+  const vals=p=>place?p.p:p.b,ord=D.P.slice().sort((a,b)=>(a.k===sel)-(b.k===sel));
+  ord.forEach(p=>{const on=p.k===sel,pts=vals(p).map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+    if(on)g+='<polyline points="'+pts+'" fill="none" stroke="var(--board)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>';
+    g+='<polyline points="'+pts+'" fill="none" stroke="'+p.c+'" stroke-width="'+(on?3.5:2)+'" stroke-opacity="'+(on?1:.7)+'" stroke-linejoin="round" stroke-linecap="round"/>'+
+      '<circle cx="'+x(N-1).toFixed(1)+'" cy="'+y(vals(p)[N-1]).toFixed(1)+'" r="'+(on?5.5:4.5)+'" fill="'+p.c+'" stroke="var(--board)" stroke-width="2"/>';});
+  // Names at the ends, nudged apart when they'd overlap.
+  const ends=D.P.map(p=>({p,y:y(vals(p)[N-1])})).sort((a,b)=>a.y-b.y||b.p.t[N-1]-a.p.t[N-1]),gap=15;
+  for(let i=1;i<ends.length;i++)if(ends[i].y<ends[i-1].y+gap)ends[i].y=ends[i-1].y+gap;
+  const over=ends[ends.length-1].y-(H-B+4);if(over>0){ends[ends.length-1].y-=over;for(let i=ends.length-2;i>=0;i--)if(ends[i].y>ends[i+1].y-gap)ends[i].y=ends[i+1].y-gap;}
+  g+=ends.map(e=>'<text class="nm'+(e.p.k===sel?'':' dim')+'" x="'+(W-R+10)+'" y="'+(e.y+4).toFixed(1)+'">'+esc(e.p.n)+'</text>').join('');
+  return '<section class="dcard slc" id="slcard"><div class="thead">Season so far</div><div class="slbar"><div class="slseg" role="group" aria-label="Chart shows">'+[['back','Points back'],['place','Place']].map(([k,l])=>'<button type="button" class="'+((place?'place':'back')===k?'on':'')+'" aria-pressed="'+((place?'place':'back')===k)+'" onclick="slSet(\'slMode\',\''+k+'\')">'+l+'</button>').join('')+'</div></div>'+
+    '<div id="slkey">'+slKey(D,N-1)+'</div><svg class="slsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(place?'Place in the standings':'Points behind the leader')+' after each week" onpointermove="slMove(event)" onpointerdown="slMove(event)" onpointerleave="slMove(null)">'+g+'<line id="slx" y1="'+T+'" y2="'+(H-B)+'" stroke="#fff" stroke-opacity=".5" stroke-width="1" visibility="hidden"/></svg>'+
+    '<div class="dfoot">'+(place?'Place in the standings after each week':'Points behind 1st after each week')+' · Slide across to see any week</div></section>';}
+function slSet(k,v){S[k]=v;const el=$('#slcard');if(el)el.outerHTML=slCard();}
+function slMove(e){const G=S.slG,D=slData(),ln=$('#slx'),box=$('#slkey');if(!G||!D||!ln||!box)return;let i=G.N-1;
+  if(e){const r=e.currentTarget.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*G.W;i=Math.max(0,Math.min(G.N-1,Math.round((px-G.L)/(G.W-G.L-G.R)*(G.N-1))));}
+  const X=G.L+(G.W-G.L-G.R)*i/(G.N-1);ln.setAttribute('x1',X);ln.setAttribute('x2',X);ln.setAttribute('visibility',e?'visible':'hidden');if(box._i!==i){box._i=i;box.innerHTML=slKey(D,i);}}
 function viewStandings(){
   if(archSeason())return archStandings(archSeason());
   const hasBase=players().some(p=>p.base&&p.base.points);
@@ -7641,6 +7684,7 @@ function viewStandings(){
   h+=wrappedCard();
   h+=raceCard();
   h+=stBoard('Season standings',live?'Counts finished games so far':'',s.list,S.me);
+  h+=slCard();
   if(!s.nums.length)h+='<section class="dcard"><div class="thead">Points by week</div><p class="dfoot">Weekly results will appear here once the first week is played on this site.</p></section>';
   else h+=stWeeks(s.list,s.nums,s.winners,n=>S.weeks[n]&&S.weeks[n].round?ROUND_SHORT[S.weeks[n].round]||S.weeks[n].round:'Wk '+n,'goweek',hasBase?[{h:'Carried over',v:r=>{const p=players().find(x=>x.key===r.key);return (p&&p.base&&p.base.points)||0;}}]:[]);
   const tile=(v,l,hl)=>'<div class="ttile'+(hl?' hl':'')+'"><span class="tv'+(String(v).length>7?' sm':'')+'">'+v+'</span><span class="tl">'+l+'</span></div>';
@@ -8178,7 +8222,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=834,SITE_UPDATED='2026-12-22',SITE_NOTE='The Council no longer posts a week as final before MVP points are in, and weekly tokens and achievements pay out sooner after the last game';
+const SITE_VERSION=835,SITE_UPDATED='2026-12-22',SITE_NOTE='Standings: a new Season so far chart shows points back or place after every week. Tap a name to bring that line forward, or slide across to see any week. The Total column in Points by week stays in view';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
