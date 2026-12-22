@@ -23,7 +23,7 @@ async function get(url) {
 const html = fs.readFileSync('index.html', 'utf8');
 const a = html.indexOf('// Every made field goal'), b = html.indexOf('function boxView(');
 if (a < 0 || b < 0) { console.log('Could not find the rating code in index.html.'); process.exit(1); }
-const { boxStats, fgPlays } = new Function(html.slice(a, b) + ';return {boxStats,fgPlays};')();
+const { boxStats, fgPlays, rateCmp, tieBits } = new Function(html.slice(a, b) + ';return {boxStats,fgPlays,rateCmp,tieBits};')();
 
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 const etDay = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso)).replace(/-/g, '');
@@ -41,14 +41,13 @@ function gameRatings(j) {
       if (seen[x.p.id]) continue; seen[x.p.id] = 1;
       // Touchdowns he scored himself (rushing, receiving, returns, defense), for the Hat Trick achievement.
       const td = ((x.p.o && (x.p.o.rtd || 0) + (x.p.o.wtd || 0)) || 0) + ((x.p.s && (x.p.s.krt || 0) + (x.p.s.prt || 0)) || 0) + ((x.p.d && (x.p.d.td || 0)) || 0);
-      out.push({ id: String(x.p.id), n: x.p.full || x.p.name, t: team, tid, r: x.r, rx: x.rx != null ? x.rx : x.r, td, p: x.p });
+      out.push({ id: String(x.p.id), n: x.p.full || x.p.name, t: team, tid, r: x.r, rx: x.rx != null ? x.rx : x.r, tb: tieBits(j, tid, x), td, p: x.p });
     }
   }
   return out;
 }
-// Ties on the shown rating (one decimal) go to the higher exact rating; only an exactly equal rating shares a rank.
-const RX = (x) => (x.rx != null ? x.rx : x.r);
-const rankList = (rows) => { rows.sort((x, y) => RX(y) - RX(x)); rows.forEach((x) => { x.k = 1 + rows.filter((y) => RX(y) > RX(x)).length; }); return rows; };
+// Ranked by the site's own rule (rateCmp): exact rating, then the tiebreakers from Week 15 on.
+const rankList = (rows) => { rows.sort(rateCmp); rows.forEach((x) => { x.k = 1 + rows.filter((y) => rateCmp(y, x) < 0).length; }); return rows; };
 
 let changed = false;
 // ---- 1. Final rankings for finished weeks ----
@@ -80,7 +79,7 @@ for (const [n, w] of Object.entries(data.weeks || {})) {
     if (!eid) { missing++; continue; }
     const j = await get(API + 'summary?event=' + eid);
     if (!j) { missing++; continue; }
-    rows = rows.concat(gameRatings(j).map(({ id, n: nm, t, r, rx, td }) => ({ id, n: nm, t, r, rx, td })));
+    rows = rows.concat(gameRatings(j).map(({ id, n: nm, t, r, rx, tb, td }) => ({ id, n: nm, t, r, rx, tb, td })));
   }
   if (missing) { console.log(`Week ${n}: ${missing} game(s) not loaded yet; trying again next run.`); continue; }
   rankList(rows);
