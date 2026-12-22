@@ -90,10 +90,10 @@ const F={A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H
 function txt(s,x,y,c,k){k=k||1;g.fillStyle=c;x=Math.round(x);y=Math.round(y);for(const ch of s){const f=F[ch]||F[' '];for(let r=0;r<5;r++)for(let b=0;b<3;b++)if(+f[r]>>(2-b)&1)g.fillRect(x+b*k,y+r*k,k,k);x+=4*k;}}
 const tw=(s,k)=>(s.length*4-1)*(k||1);
 // ---- Steve ----
-const SK='#e3a57c',SK2='#c4825b',HR='#231914',BD='#33241b',PO='#121a33',PO2='#1d2849',JN='#27364f',JN2='#1c2839',NV='#13294b',YL='#f5bd2f',SH='#ece6da';
+const SK='#e3a57c',SK2='#c4825b',HR='#231914',BD='#33241b',PO='#121a33',PO2='#1d2849',JN='#1a2740',JN2='#111a2d',NV='#13294b',YL='#f5bd2f',SH='#96703f';
 function steve(x,y,t,ln){x=Math.round(x);y=Math.round(y);ln=Math.round(ln||0);const s=Math.sin(t*13),up=s>0,b=Math.abs(s)>.6?1:0;
   g.fillStyle='#0005';g.fillRect(x-10,y-1,20,3);
-  const leg=(lx,on)=>{const k=on?5:0;R(JN,lx,y-21,7,19-k);R(JN2,lx+5,y-21,2,19-k);R(SH,lx-(on?0:1),y-3-k,on?7:8,on?4:3);R('#8d8779',lx,y-k,7,1);};
+  const leg=(lx,on)=>{const k=on?5:0;R(JN,lx,y-21,7,19-k);R(JN2,lx+5,y-21,2,19-k);R(SH,lx-(on?0:1),y-3-k,on?7:8,on?4:3);R('#4a331b',lx,y-k,7,1);};
   leg(x-8,up);leg(x+1,!up);const Y=y-b,x0=x;x+=ln;
   const arm=(ax,on)=>{const k=on?-4:2;R(PO,ax,Y-40,4,8);R('#08080b',ax,Y-32+(on?-1:0),4,7+k/2);R('#3a3a46',ax,Y-32,1,6+k/2);R('#3a3a46',ax,Y-32,4,1);R(SK,ax,Y-26+k,4,3);};
   arm(x-14,!up);arm(x+10,up);
