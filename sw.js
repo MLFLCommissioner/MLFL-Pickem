@@ -5,6 +5,8 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', (e) => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch (err) { m = { title: 'MLFL', body: e.data ? e.data.text() : '' }; }
+  // Apple's form of the same message (see the relay).
+  if (m.web_push === 8030 && m.notification) { const n = m.notification; m = { title: n.title, body: n.body, tag: n.tag, url: String(n.navigate || '').replace(/^[^#]*/, '') }; }
   // Tell any open copy of the site, so it can refresh (a new trade offer shows up right away).
   self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((L) => L.forEach((c) => c.postMessage({ mlflPush: m.tag || 1 }))).catch(() => {});
   e.waitUntil(self.registration.showNotification(m.title || 'MLFL Pick\'em', {
