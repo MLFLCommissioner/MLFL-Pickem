@@ -328,7 +328,7 @@ const aimFan=()=>fan('chip',118+loop0*20,[-.5,-.25,0,.25,.5]);
 const EX=['box','chip','note','beach','mic','memo'],extra=()=>{if(!loop0||B.cen>0)return;B.xn=(B.xn||0)+1;if(B.xn%(loop0>1||lv<5?2:3)===0)aim(EX[lv],(118+lv*10+loop0*22)*(B.S.hard||1));};
 const mode=()=>(B.t/4.5|0);
 const ATK=[
- v=>B.t>7&&Math.random()<.4?(fan('box',v,[-.26,.26]),1.05):(aim('box',v*1.05),.82),
+ v=>B.t>7&&Math.random()<.4?(fan('box',v*1.25,[-.26,.26]),1.05):(aim('box',v*(loop0?1.25:1.4)),.8),
  v=>mode()%2?(fan('card',v,[-.3,0,.3]),1.2):(bounce(['chip','dice'],v),.62),
  v=>mode()%2?(aim(pick(['note','slip']),v*1.15),.66):(fan('ball',v*.95,[-.34,0,.34]),1.15),
  // John: waves with a ball thrown right at him in between, a spread of pool toys, then a flurry of bouncing ones
