@@ -340,7 +340,14 @@ const ATK=[
 function pop(s,x,y,c){pops.push({s,x:cl(x-tw(s)/2,XL+2,XR-tw(s)-2),y,c,l:.9});}
 // ---- sound ----
 let AC=null,MG=null,NB=null,snd=true;try{snd=localStorage.getItem('rsr.snd')!=='0';}catch(e){}
-function audio(){try{if(!AC){AC=new (window.AudioContext||webkitAudioContext)();const c=AC.createDynamicsCompressor();MG=AC.createGain();MG.gain.value=.9;MG.connect(c).connect(AC.destination);NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}AC.resume&&AC.resume();}catch(e){}}
+// iPhones mute web sounds in silent mode. Telling iOS this is playback (like a video), with a silent clip looping under it for older
+// versions, keeps the game's sound on. With the game muted it lets go, so your own music can keep playing.
+let hush=null;function loud(on){for(const w of[window,window.parent])try{if(w.navigator.audioSession)w.navigator.audioSession.type=on?'playback':'auto';}catch(e){}
+  try{if(!/iP(hone|ad|od)/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return;
+    if(on){if(!hush){const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i);};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+        let t='';b.forEach(q=>t+=String.fromCharCode(q));hush=document.createElement('audio');hush.loop=true;hush.setAttribute('playsinline','');hush.src='data:audio/wav;base64,'+btoa(t);}
+      if(hush.paused){const q=hush.play();if(q&&q.catch)q.catch(()=>{});}}else if(hush)hush.pause();}catch(e){}}
+function audio(){loud(snd);try{if(!AC){AC=new (window.AudioContext||webkitAudioContext)();const c=AC.createDynamicsCompressor();MG=AC.createGain();MG.gain.value=.9;MG.connect(c).connect(AC.destination);NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}AC.resume&&AC.resume();}catch(e){}}
 const beep=(f,d,ty,v,f2,dl,at)=>{if(!snd||!AC)return;try{const o=AC.createOscillator(),a=AC.createGain(),n=at||AC.currentTime+(dl||0);o.type=ty||'square';o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);a.gain.setValueAtTime(.0001,n);a.gain.exponentialRampToValueAtTime(v||.04,n+.006);a.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(a).connect(MG);o.start(n);o.stop(n+d+.02);}catch(e){}};
 const hiss=(d,v,f,f2,dl,at,ty)=>{if(!snd||!AC)return;try{const b=AC.createBufferSource(),q=AC.createBiquadFilter(),a=AC.createGain(),n=at||AC.currentTime+(dl||0);b.buffer=NB;b.loop=true;q.type=ty||'bandpass';q.Q.value=.8;q.frequency.setValueAtTime(f,n);if(f2)q.frequency.exponentialRampToValueAtTime(f2,n+d);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0001,n+d);b.connect(q).connect(a).connect(MG);b.start(n,Math.random()*.5);b.stop(n+d+.02);}catch(e){}};
 const tune=(a,ty,v,sp)=>a.forEach((f,i)=>{beep(f,.16,ty||'square',v||.045,0,i*(sp||.095));beep(f/2,.2,'triangle',.05,0,i*(sp||.095));});
@@ -479,7 +486,9 @@ function draw(){g.setTransform(1,0,0,1,0,0);if(shake>0)g.translate(rnd(-3,3)|0,r
   if(phase==='intro'&&st==='run'&&q>0)banner('LEVEL '+(lv+1+loop0*LV.length),LV[lv].n,YL);}
 let last=0,acc=0;
 function loop(n){const dt=Math.min(.1,(n-last)/1000||0);last=n;clock+=dt;acc+=dt;slow=Math.max(0,slow-dt);flash=Math.max(0,flash-dt);while(acc>=1/120){step(1/120*(slow>0&&!RM?.32:1));acc-=1/120;}for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=(q.gr||0)*dt;q.l-=dt;}parts=parts.filter(q=>q.l>0);draw();requestAnimationFrame(loop);}
-document.addEventListener('visibilitychange',()=>{last=performance.now();});
+document.addEventListener('visibilitychange',()=>{last=performance.now();try{if(document.hidden){if(hush)hush.pause();}else if(snd&&AC){loud(true);AC.resume().catch(()=>{});}}catch(e){}});
+// iOS can stop the sound after a call, an alarm or leaving the app: the next touch brings it back (lifting a finger is what iOS accepts).
+for(const n of['pointerdown','touchend','click'])addEventListener(n,()=>{if(snd&&AC&&(AC.state!=='running'||hush&&hush.paused)){loud(true);try{AC.resume().catch(()=>{});}catch(e){}}},true);
 if(location.protocol==='file:')window.__g={get s(){return{bt:B&&B.t,cen:B&&B.cen,lives,bi,st,t,score,px,obs,dodged,lv,phase,lt,lanes,loop0,shield,H,v:speed()};},set px(v){tgt=v;},begin,step,draw,god(){inv=9e9;},toCouncil(){lv=LV.length-1;phase='council';lt=0;B={k:-1};obs=[];},setLives(n){lives=n;},setLoop(n){loop0=n;},next(){goNext();},skip(p){phase=p;lt=0;obs=[];if(p==='run')lt=LV[lv].len*.6;}};
 requestAnimationFrame(loop);
 }
