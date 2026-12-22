@@ -113,7 +113,7 @@ function front(x,y,t,sad){x=Math.round(x);y=Math.round(y);const b=Math.sin(t*3)>
   R('#1b1b1b',x-4,Y-49,2,2);R('#1b1b1b',x+2,Y-49,2,2);
   R(BD,x-6,Y-47,1,3);R(BD,x+5,Y-47,1,3);R(BD,x-5,Y-45,2,1);R(BD,x+3,Y-45,2,1);R(BD,x-6,Y-44,12,1);R(BD,x-4,Y-43,8,1);R(BD,x-3,Y-46,6,1); // short, trimmed beard
   if(sad)R('#8f3a2c',x-2,Y-46,4,3);else R('#c98468',x-2,Y-45,4,1);
-  if(!sad||t<0){}R(NV,x-6,Y-58,12,7);R(NV,x-5,Y-59,10,1);R('#274a80',x-5,Y-59,10,1);R(NV,x-8,Y-52,16,2);R(YL,x-8,Y-51,16,1);R('#fff',x-2,Y-58,4,6);R('#fff',x-3,Y-57,6,4);R('#d8324a',x-2,Y-57,1,1);R('#d8324a',x-2,Y-54,1,1);R('#d8324a',x+1,Y-57,1,1);R('#d8324a',x+1,Y-54,1,1);R('#d8324a',x-2,Y-56,1,2);R('#d8324a',x+1,Y-56,1,2);
+  if(!sad||t<0){}R(NV,x-6,Y-58,12,7);R(NV,x-5,Y-59,10,1);R('#274a80',x-5,Y-59,10,1);R(NV,x-8,Y-52,16,2);R(YL,x-8,Y-51,16,1);R('#fff',x-1,Y-57,2,4);R('#fff',x-2,Y-56,4,2);R('#d8324a',x-1,Y-56,1,1);R('#d8324a',x,Y-55,1,1);
 }
 // ---- everybody else: regulars on their stools ----
 const FOLK=[['#eee','#c26a9b',1],['#d9d9d9','#4f8a6b',0],['#c9b6e8','#7a5cc0',1],['#f4f0e4','#b9502f',0],['#bfc7cf','#3f6ea8',1],['#fff','#a88a3a',0]];
@@ -319,7 +319,8 @@ function spawn(){if(edgeT>1.7&&lt>1.5)return sweep();const L=LV[lv],m=Object.ent
 const shoot=(k,vx,vy,x2)=>add(k,B.x-T[k].w/2,B.y-24,Object.assign({vx,vy,free:1},x2));
 const aim=(k,sp,off)=>{const dx=px-B.x,dy=PY()-30-B.y,a=Math.atan2(dx,dy)+(off||0);shoot(k,Math.sin(a)*sp,Math.cos(a)*sp);B.thr=.25;FX.toss();};
 const rowOf=(ks,v,gw)=>{const p=mkGate.p==null?px:mkGate.p,gx=cl(p-gw/2+rnd(-60,60),XL,XR-gw);mkGate.p=gx+gw/2;for(let x=XL+2;x<XR-16;x+=20)if(x+18<gx||x>gx+gw)add(pick(ks),x,B.y-20,{vy:v});B.thr=.3;FX.toss();};
-const lanesOf=(k,v)=>{const n=4,w=(XR-XL)/n,s=Math.random()*n|0,mine=cl((px-XL)/w|0,0,3);new Set([mine,s]).forEach(i=>lanes.push({x:XL+i*w,w,t:.75,k,v:v*2}));FX.lane();};
+const lanesOf=(k,v)=>{const n=4,w=(XR-XL)/n,s=Math.random()*n|0,mine=cl((px-XL)/w|0,0,3);// second time around Kendra leaves one lane open, always right next to him
+  const open=mine===0?1:mine===3?2:mine+(Math.random()<.5?-1:1);(loop0&&lv===4?[0,1,2,3].filter(i=>i!==open):[...new Set([mine,s])]).forEach(i=>lanes.push({x:XL+i*w,w,t:.75,k,v:v*2}));FX.lane();};
 const fan=(k,v,a)=>a.forEach(q=>aim(k,v,q));
 const bounce=(ks,v)=>{shoot(pick(ks),(Math.random()<.5?-1:1)*rnd(45,95),v*.9,{free:0});B.thr=.25;FX.toss();};
 const aimFan=()=>fan('chip',118+loop0*20,[-.5,-.25,0,.25,.5]);
@@ -332,7 +333,7 @@ const ATK=[
  v=>mode()%2?(aim(pick(['note','slip']),v*1.15),.66):(fan('ball',v*.95,[-.34,0,.34]),1.15),
  // John: waves with a ball thrown right at him in between, a spread of pool toys, then a flurry of bouncing ones
  v=>{const m=mode()%3;return m===1?(fan(pick(['beach','ring']),v,[-.32,0,.32]),1.15):m===2?(bounce(['beach','ring'],v),.55):(mkGate('wave',B.y-10,48,v),B.thr=.3,hiss(.5,.1,400,1500),aim('beach',v*1.2),1.45);},
- v=>mode()%2?(rowOf(['fold','fold','mic'],v*.9,50),1.55):(lanesOf('mic',v),1.35),
+ v=>mode()%2?(rowOf(['fold','fold','mic'],v*.9,loop0?42:50),1.55):(lanesOf('mic',v),1.35),
  v=>{const m=mode()%3;if(bi===0)return m===0?(fan('cash',v,[-.3,0,.3]),1.05):m===1?(aim('memo',v*1.2),.55):(rowOf(['memo','bind'],v*.88,50),1.6);
    return m===0?(lanesOf('bind',v),1.2):m===1?(bounce(['loon','mic'],v),.45):(fan('memo',v*1.05,[-.45,-.15,.15,.45]),1.15);}
 ];
