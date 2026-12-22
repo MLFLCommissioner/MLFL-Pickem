@@ -1,10 +1,15 @@
 # Cards robot: makes the play and performance cards for each finished week (see scripts/cards.mjs).
+# It also settles a finished week's MVP ranks first (scripts/top3.mjs), so the week's tokens and achievements don't wait
+# for the Top 3 robot: GitHub can run that one hours late, but the relay starts this one on time every hour.
 name: Cards
 
 on:
   schedule:
     - cron: '33 * * * *'   # every hour
   workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cards.yml']
 
 permissions:
   contents: write
@@ -22,6 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Settle MVP ranks
+        run: node scripts/top3.mjs || echo "MVP ranks did not finish; the next run tries again."
       - name: Make cards
         run: node scripts/cards.mjs
       - name: Work out tokens
@@ -29,18 +36,19 @@ jobs:
       - name: Save them
         run: |
           mkdir -p cards
-          if [ -z "$(git status --porcelain -- cards)" ]; then echo "Nothing new."; exit 0; fi
+          if [ -z "$(git status --porcelain -- cards data.json players.json teams.json)" ]; then echo "Nothing new."; exit 0; fi
           git config user.name "MLFL score robot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add cards
+          git add cards data.json players.json teams.json
           git commit -m "Add new cards" || exit 0
           for i in 1 2 3; do
             if git push; then exit 0; fi
             git fetch origin "$GITHUB_REF_NAME"
             git reset --hard "origin/$GITHUB_REF_NAME"
+            node scripts/top3.mjs || true
             node scripts/cards.mjs
             node scripts/earn.mjs
-            git add cards
+            git add cards data.json players.json teams.json
             if git diff --cached --quiet; then exit 0; fi
             git commit -m "Add new cards"
           done
