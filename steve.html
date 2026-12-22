@@ -461,10 +461,21 @@ function room(tt){if(phase==='council'&&st==='run')return council(tt);const y0=M
   sides(lv,tt);const b0=Math.floor(scroll/64);for(let k=-1;k<H/64+1;k++){const y=k*64+scroll%64+28,h=hash((b0-k)*3+1);light(LV[lv].lt[1+h%3],8,y,.5+.35*Math.sin(tt*4+h),1);light(LV[lv].lt[1+(h>>2)%3],W-8,y+8,.5+.35*Math.sin(tt*4.4+h),1);}}
 const banner=(a,b,c)=>{const y=Math.round(H*.43),w=Math.max(tw(a,2),tw(b||'',1))+18;R('#170a12',W/2-w/2,y-9,w,b?37:28);R(c,W/2-w/2,y-9,w,2);R(c,W/2-w/2,y+(b?26:17),w,2);txt(a,W/2-tw(a,2)/2,y,c,2);if(b)txt(b,W/2-tw(b)/2,y+16,'#fff');};
 let clock=0;
+// Start screen: security wanders in from behind the machines up top, stops to call Steve on the radio, and wanders off again.
+// Now and then a second one just strolls through.
+function patrol(y){const G=patrol.g,dt=cl(clock-patrol.t,0,.1);patrol.t=clock;const L=XL-22,Rr=XR+3;
+  G.forEach((o,i)=>{o.w-=dt;const sp=(i?34:27)*dt;
+    if(o.m==='off'){if(o.w<=0){const left=Math.random()<.5;o.x=left?L:Rr;o.to=i?(left?Rr:L):rnd(XL+18,XR-40);o.m=i?'out':'in';}}
+    else if(o.m==='in'||o.m==='out'){const d=o.to-o.x;o.x+=Math.sign(d)*Math.min(Math.abs(d),sp);if(Math.abs(d)<1){if(o.m==='in'){o.m='call';o.w=2.8;o.n=Math.random()<.4?2:1;o.say=nextCall();}else{o.m='off';o.w=i?rnd(5,9):rnd(.8,2);}}}
+    else if(o.w<=0){if(--o.n>0){o.say=nextCall();o.w=2.8;}else{o.m='out';o.to=Math.random()<.5?L:Rr;}}
+    o.y=y-(i?9:0);});
+  g.save();g.beginPath();g.rect(XL,0,XR-XL,H);g.clip();[1,0].forEach(i=>{const o=G[i];if(o.m!=='off')put('guard',o.x,o.y,o.m==='call'?clock*.5:clock);});g.restore();}
+patrol.t=0;patrol.g=[{m:'off',w:.5,x:0,y:0},{m:'off',w:6,x:0,y:0}];
 function draw(){g.setTransform(1,0,0,1,0,0);if(shake>0)g.translate(rnd(-3,3)|0,rnd(-3,3)|0);room(clock);
   if(st==='menu'){ // Steve and friends sit in the middle of the open space above the title, whatever the phone
     const cb=cv.getBoundingClientRect(),h1=document.querySelector('#start h1').getBoundingClientRect(),top=h1.height&&cb.height?(h1.top-cb.top)/cb.height*H:H*.5,c=Math.round(Math.max(48,top/2+4));
-    front(W/2,c+30,clock);[['pick',40,-36],['slip',150,-42],['ball',44,1],['gavel',146,8]].forEach(([k,x,y],i)=>put(k,x,c+y+Math.sin(clock*2+i)*3,clock));vignette();return;}
+    if(c>=98)patrol(c-74-Math.round(cl(c-106,0,18)));
+    front(W/2,c+30,clock);[['pick',40,-36],['slip',150,-42],['ball',44,1],['gavel',146,8]].forEach(([k,x,y],i)=>put(k,x,c+y+Math.sin(clock*2+i)*3,clock));vignette();if(c>=98)patrol.g.forEach(o=>{if(o.say&&o.m==='call')radio(o);});return;}
   if(st==='over'){front(W/2,H-14,clock,1);return;}
   const py=PY();lanes.forEach(l=>{if(l.t>0){g.fillStyle=(l.t*9|0)%2?'#ff4b3e66':'#ff4b3e2e';g.fillRect(l.x,0,l.w,H);for(let y=(clock*160|0)%24-24;y<H;y+=24){R('#ffb3a8',l.x+l.w/2-5,y,10,2);R('#ffb3a8',l.x+l.w/2-3,y+3,6,2);R('#ffb3a8',l.x+l.w/2-1,y+6,2,2);}}});
   const sad=phase==='clear'||phase==='swap';if(B&&(phase==='boss'||sad)&&!(sad&&lt<.6&&(clock*16|0)%2)){bossFig(B.x,B.y,B.S,clock,B.thr>0,sad);if(phase==='boss'&&B.cen>0&&B.cen<=1.9)censor(B.x,B.y);}
