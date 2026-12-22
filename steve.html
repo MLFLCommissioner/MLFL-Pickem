@@ -95,7 +95,7 @@ function steve(x,y,t,ln){x=Math.round(x);y=Math.round(y);ln=Math.round(ln||0);co
   g.fillStyle='#0005';g.fillRect(x-10,y-1,20,3);
   const leg=(lx,on)=>{const k=on?5:0;R(JN,lx,y-21,7,19-k);R(JN2,lx+5,y-21,2,19-k);R(SH,lx-(on?0:1),y-3-k,on?7:8,on?4:3);R('#8d8779',lx,y-k,7,1);};
   leg(x-8,up);leg(x+1,!up);const Y=y-b,x0=x;x+=ln;
-  const arm=(ax,on)=>{const k=on?-4:2;R(PO,ax,Y-40,4,8);R(SK,ax,Y-32+(on?-1:0),4,7+k/2);R(SK2,ax,Y-26+k,4,3);};
+  const arm=(ax,on)=>{const k=on?-4:2;R(PO,ax,Y-40,4,8);R('#08080b',ax,Y-32+(on?-1:0),4,7+k/2);R('#3a3a46',ax,Y-32,1,6+k/2);R('#3a3a46',ax,Y-32,4,1);R(SK,ax,Y-26+k,4,3);};
   arm(x-14,!up);arm(x+10,up);
   R('#33406b',x-11,Y-42,22,22);R(PO,x-10,Y-41,20,20);R(PO2,x-10,Y-41,20,1);R(PO2,x-10,Y-41,2,18);R('#0b1023',x+8,Y-40,2,19);R('#0b1023',x-10,Y-22,20,1);R('#0b1023',x-6,Y-24,12,1);
   txt('SLOT',x-7,Y-37,'#fff');txt('TECH',x-7,Y-30,'#fff');
@@ -106,8 +106,8 @@ function steve(x,y,t,ln){x=Math.round(x);y=Math.round(y);ln=Math.round(ln||0);co
 function front(x,y,t,sad){x=Math.round(x);y=Math.round(y);const b=Math.sin(t*3)>.3?1:0,Y=y-b;
   g.fillStyle='#0006';g.fillRect(x-11,y-1,22,3);
   R(JN,x-8,y-21,7,19);R(JN,x+1,y-21,7,19);R(JN2,x-3,y-21,2,19);R(JN2,x+1,y-21,2,19);R(SH,x-9,y-3,8,3);R(SH,x+1,y-3,8,3);
-  if(sad){R(PO,x-14,Y-46,4,9);R(SK,x-14,Y-54,4,8);R(PO,x+10,Y-46,4,9);R(SK,x+10,Y-54,4,8);}
-  else{R(PO,x-14,Y-40,4,8);R(SK,x-14,Y-32,4,10);R(PO,x+10,Y-40,4,8);R(SK,x+10,Y-32,4,10);}
+  if(sad){for(const a of[x-14,x+10]){R(PO,a,Y-46,4,9);R('#08080b',a,Y-52,4,6);R('#3a3a46',a,Y-52,1,6);R('#3a3a46',a,Y-47,4,1);R(SK,a,Y-55,4,3);}}
+  else{for(const a of[x-14,x+10]){R(PO,a,Y-40,4,8);R('#08080b',a,Y-32,4,8);R('#3a3a46',a,Y-32,1,8);R('#3a3a46',a,Y-32,4,1);R(SK,a,Y-24,4,3);}}
   R('#33406b',x-11,Y-42,22,22);R(PO,x-10,Y-41,20,20);R(PO2,x-4,Y-42,3,3);R(PO2,x+1,Y-42,3,3);R(PO2,x,Y-39,1,6);R('#8f98a8',x+4,Y-38,2,1);R('#fff',x+1,Y-37,8,6);R('#c9ced8',x+1,Y-32,8,1);R('#2f5d8a',x+2,Y-36,3,3);R('#dca27c',x+3,Y-35,1,1);R('#12305a',x+3,Y-36,1,1);R('#7b8394',x+6,Y-36,2,1);R('#a9b0bd',x+6,Y-34,2,1);
   R(SK2,x-3,Y-44,6,3);R(SK,x-6,Y-51,12,8);R(HR,x-7,Y-51,1,3);R(HR,x+6,Y-51,1,3);
   R('#1b1b1b',x-4,Y-49,2,2);R('#1b1b1b',x+2,Y-49,2,2);
