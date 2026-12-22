@@ -15,6 +15,8 @@ self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const hash = (e.notification.data && e.notification.data.url) || '', base = self.registration.scope;
   e.waitUntil((async () => {
+    // Leave a note of where to go: a phone can open the app at its front page instead of the link.
+    if (hash) try { await (await caches.open('mlfl-nav')).put('nav', new Response(JSON.stringify({ h: hash, at: Date.now() }))); } catch (err) {}
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const c = all.find((w) => w.url.startsWith(base));
     if (c) { await c.focus(); if (hash) c.postMessage({ mlflNav: hash }); return; }
