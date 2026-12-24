@@ -4859,7 +4859,12 @@
      "tot": 35.5,
      "sa": null,
      "sh": null,
-     "fin": false
+     "fin": false,
+     "mk": {
+      "sp": 6.5,
+      "tot": 35.5,
+      "at": "2026-12-24T15:13:50.679Z"
+     }
     },
     "2828c07018dfafbe96aba205809cc7ac": {
      "o": 1,
@@ -4873,7 +4878,12 @@
      "tot": 48.5,
      "sa": null,
      "sh": null,
-     "fin": false
+     "fin": false,
+     "mk": {
+      "sp": -3.5,
+      "tot": 48.5,
+      "at": "2026-12-24T15:13:50.679Z"
+     }
     },
     "126f27c71e8130ef87de0d137e833d9b": {
      "o": 2,
@@ -4887,7 +4897,12 @@
      "tot": 52.5,
      "sa": null,
      "sh": null,
-     "fin": false
+     "fin": false,
+     "mk": {
+      "sp": 3,
+      "tot": 52.5,
+      "at": "2026-12-24T15:13:50.679Z"
+     }
     },
     "f1af9705dbd2bbe4f1555f080ad06ba2": {
      "o": 3,
@@ -4901,7 +4916,12 @@
      "tot": 39.5,
      "sa": null,
      "sh": null,
-     "fin": false
+     "fin": false,
+     "mk": {
+      "sp": -3.5,
+      "tot": 39.5,
+      "at": "2026-12-24T15:13:50.679Z"
+     }
     },
     "ca8982dccb6c3ae01525800317287f02": {
      "o": 4,
@@ -4915,7 +4935,12 @@
      "tot": 53.5,
      "sa": null,
      "sh": null,
-     "fin": false
+     "fin": false,
+     "mk": {
+      "sp": 7.5,
+      "tot": 53.5,
+      "at": "2026-12-24T15:13:50.679Z"
+     }
     },
     "cf5cefa5556bcd0156bd394171ef6c8e": {
      "o": 5,
@@ -4929,7 +4954,12 @@
      "tot": 42.5,
      "sa": null,
      "sh": null,
-     "fin": false
+     "fin": false,
+     "mk": {
+      "sp": -7,
+      "tot": 42.5,
+      "at": "2026-12-24T15:13:50.679Z"
+     }
     },
     "8fd00347b6d77ce384d83cba814430d7": {
      "o": 6,
@@ -4943,7 +4973,12 @@
      "tot": 44.5,
      "sa": null,
      "sh": null,
-     "fin": false
+     "fin": false,
+     "mk": {
+      "sp": -6.5,
+      "tot": 44.5,
+      "at": "2026-12-24T15:13:50.679Z"
+     }
     },
     "bd13d00f06ad222b0a1b6ea4d0add763": {
      "o": 7,
@@ -4957,7 +4992,12 @@
      "tot": 42.5,
      "sa": null,
      "sh": null,
-     "fin": false
+     "fin": false,
+     "mk": {
+      "sp": 3,
+      "tot": 42.5,
+      "at": "2026-12-24T15:13:50.679Z"
+     }
     },
     "0f23afce92c2f0af28973c0a7533763e": {
      "o": 8,
@@ -4971,7 +5011,12 @@
      "tot": 41.5,
      "sa": null,
      "sh": null,
-     "fin": false
+     "fin": false,
+     "mk": {
+      "sp": -3,
+      "tot": 41.5,
+      "at": "2026-12-24T15:13:50.679Z"
+     }
     },
     "74cb0e112d069cdbda1671ae85531f43": {
      "o": 9,
@@ -4985,7 +5030,12 @@
      "tot": 42.5,
      "sa": null,
      "sh": null,
-     "fin": false
+     "fin": false,
+     "mk": {
+      "sp": 3,
+      "tot": 42.5,
+      "at": "2026-12-24T15:13:50.679Z"
+     }
     },
     "fe2eb511d4c2da3a8e88b85b4f4e9f7e": {
      "o": 10,
@@ -4999,7 +5049,12 @@
      "tot": 41.5,
      "sa": null,
      "sh": null,
-     "fin": false
+     "fin": false,
+     "mk": {
+      "sp": 4.5,
+      "tot": 41.5,
+      "at": "2026-12-24T15:13:50.679Z"
+     }
     },
     "669a7b568c2a64f9a136dadb0eda1da8": {
      "o": 11,
@@ -5013,7 +5068,12 @@
      "tot": 41.5,
      "sa": null,
      "sh": null,
-     "fin": false
+     "fin": false,
+     "mk": {
+      "sp": -3,
+      "tot": 41.5,
+      "at": "2026-12-24T15:13:50.679Z"
+     }
     },
     "29425f5c68826d615277cf9be2b82e00": {
      "o": 12,
@@ -5027,7 +5087,12 @@
      "tot": 51.5,
      "sa": null,
      "sh": null,
-     "fin": false
+     "fin": false,
+     "mk": {
+      "sp": -3,
+      "tot": 51.5,
+      "at": "2026-12-24T15:13:50.679Z"
+     }
     },
     "fc7cce3ae7c73cc7151357829e11b6d5": {
      "o": 13,
@@ -5041,7 +5106,12 @@
      "tot": 47.5,
      "sa": null,
      "sh": null,
-     "fin": false
+     "fin": false,
+     "mk": {
+      "sp": 3,
+      "tot": 47.5,
+      "at": "2026-12-24T15:13:50.679Z"
+     }
     },
     "b1c4ec04c3398a9efa25492000858384": {
      "o": 14,
@@ -5055,7 +5125,12 @@
      "tot": 54.5,
      "sa": null,
      "sh": null,
-     "fin": false
+     "fin": false,
+     "mk": {
+      "sp": 3.5,
+      "tot": 54.5,
+      "at": "2026-12-24T15:13:50.679Z"
+     }
     },
     "ca92c191ebf7361ea56f9bbc09a5f51b": {
      "o": 15,
@@ -5069,7 +5144,12 @@
      "tot": 50.5,
      "sa": null,
      "sh": null,
-     "fin": false
+     "fin": false,
+     "mk": {
+      "sp": -6,
+      "tot": 50.5,
+      "at": "2026-12-24T15:13:50.679Z"
+     }
     }
    }
   }
