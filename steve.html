@@ -349,8 +349,8 @@ const ATK=[
  // John: waves with a ball thrown right at him in between, a spread of pool toys, then a flurry of bouncing ones
  v=>{const m=mode()%3;return m===1?(fan(pick(['beach','ring']),v,[-.3,0,.3]),1.05):m===2?(bounce(['beach','ring'],v),.5):obs.some(o=>(o.k==='beach'||o.k==='ring')&&o.y<PY())?.15:(mkGate('wave',B.y-10,46,v,1),B.thr=.3,hiss(.5,.1,400,1500),1.2);},
  v=>mode()%2?(rowOf(['fold','fold','mic'],v,loop0?60:64),1.9):(lanesOf('mic',v),1.35),
- v=>{const m=mode()%3;if(bi===0)return m===0?(fan('cash',v,[-.3,0,.3]),1.05):m===1?(aim('memo',v*1.2),.55):(rowOf(['memo','bind'],v*1.1,loop0?61:64),1.5);
-   return m===0?(lanesOf('bind',v),1.2):m===1?(bounceFair(['loon','mic'],v),.5):obs.some(o=>o.vx&&!o.free&&o.y<B.y+60)?.15:(fan('memo',v*1.05,[-.45,-.15,.15,.45]),1.15);}
+ v=>{const m=mode()%3;if(bi===0)return m===0?(fan('cash',v*1.08,[-.36,-.18,0,.18,.36]),.95):m===1?(aim('memo',v*1.2),.55):(rowOf(['memo','bind'],v*.88,loop0?61:64),1.85);
+   return m===0?(lanesOf('bind',v),1.2):m===1?(bounceFair(['loon','mic'],v),.5):obs.some(o=>o.vx&&!o.free&&o.y<B.y+60)?.15:(fan('memo',v*1.05,[-.4,-.2,0,.2,.4]),1.15);}
 ];
 function pop(s,x,y,c){pops.push({s,x:cl(x-tw(s)/2,XL+2,XR-tw(s)-2),y,c,l:.9});}
 // ---- sound ----
@@ -441,12 +441,12 @@ function step(dt){
   else if(phase==='run'){next-=dt;if(next<=0&&lt<LV[lv].len)spawn();if(lt>LV[lv].len&&!obs.some(o=>!o.c&&!T[o.k].good)){phase='warn';lt=0;FX.warn();}
     nextGood-=dt;if(nextGood<=0){const k=!shield&&Math.random()<Math.max(.015,.2*Math.pow(.76,lv+loop0*LV.length))?'lock':'coin';add(k,rnd(XL+6,XR-20),-20);nextGood=rnd(5,9);}}
   else if(phase==='warn'){if(lt>2.6){phase='boss';lt=0;newBoss();}}
-  else if(phase==='boss'){if(!(B.cen>0))B.t+=dt;B.thr=Math.max(0,B.thr-dt);B.y+=(Math.min(124,H*.35)-B.y)*Math.min(1,dt*6);if(!B.landed&&B.t>.55){B.landed=1;say=B.S.say[0];sayT=2.4;shake=RM?0:.3;FX.land();puff(B.x,B.y,26,['#ffffff','#b9a9a0','#7a6a66'],110,{gr:60});}if(!(B.cen>0))B.x+=B.dir*(26+lv*5)*dt;if(B.x<XL+24||B.x>XR-24){B.dir*=-1;B.x=cl(B.x,XL+24,XR-24);}
-    sayT-=dt;if(!(B.cen>0)&&sayT<(B.S.quiet?-2.4:-.9)&&B.t<btime()-1){B.k++;say=B.S.say[B.k%B.S.say.length];sayT=2.3;beep(180+Math.random()*60,.07,'sawtooth',.03);beep(220+Math.random()*60,.07,'sawtooth',.03,0,.09);}
+  else if(phase==='boss'){if(!(B.cen>0||B.hush>0))B.t+=dt;B.thr=Math.max(0,B.thr-dt);B.y+=(Math.min(124,H*.35)-B.y)*Math.min(1,dt*6);if(!B.landed&&B.t>.55){B.landed=1;say=B.S.say[0];sayT=2.4;shake=RM?0:.3;FX.land();puff(B.x,B.y,26,['#ffffff','#b9a9a0','#7a6a66'],110,{gr:60});}if(!(B.cen>0))B.x+=B.dir*(26+lv*5)*dt;if(B.x<XL+24||B.x>XR-24){B.dir*=-1;B.x=cl(B.x,XL+24,XR-24);}
+    sayT-=dt;if(!(B.cen>0||B.hush>0)&&sayT<(B.S.quiet?-2.4:-.9)&&B.t<btime()-1){B.k++;say=B.S.say[B.k%B.S.say.length];sayT=2.3;beep(180+Math.random()*60,.07,'sawtooth',.03);beep(220+Math.random()*60,.07,'sawtooth',.03,0,.09);}
     // Alice turns around; the Council steps in before anybody sees anything.
-    if(lv===1&&!B.cd&&B.t>4.6&&!(B.cen>0)){B.cd=1;B.cen=3.6;say='HEY STEVE,|FULL MOON!';sayT=1.7;}
+    if(lv===1&&!B.cd&&B.t>4.4){B.hush=(B.hush||0)+dt;if(B.hush>.3&&!obs.some(o=>!o.c&&!T[o.k].good&&o.y<PY()-8)||B.hush>4){B.cd=1;B.hush=0;B.cen=5;say='HEY STEVE,|FULL MOON!';sayT=3.1;}}
     if(B.cen>0){const was=B.cen;B.cen-=dt;if(was>1.9&&B.cen<=1.9){beep(1000,.8,'sine',.09);shake=RM?0:.15;}if(B.cen<=0){aimFan();B.next=1.3;say='WHATEVER!';sayT=1.4;}}
-    const T0=btime();if(B.t<T0-1.2&&!(B.cen>0)){B.next-=dt;if(B.next<=0)B.next=ATK[lv]((102+lv*11+Math.min(3,loop0)*(lv<5?52:36))*(B.S.hard||1))/(B.S.hard?B.S.hard*1.08:1)*Math.max(.55,1-loop0*(lv<5?.26:.16))*(1-.18*B.t/T0),extra();}
+    const T0=btime();if(B.t<T0-1.2&&!(B.cen>0||B.hush>0)){B.next-=dt;if(B.next<=0)B.next=ATK[lv]((102+lv*11+Math.min(3,loop0)*(lv<5?52:36))*(B.S.hard||1))/(B.S.hard?B.S.hard*1.08:1)*Math.max(.55,1-loop0*(lv<5?.26:.16))*(1-.18*B.t/T0),extra();}
     if(B.t>=T0){const p=25*(lv+1+loop0*LV.length);score+=p;beat++;pop('BOSS BEATEN +'+p,W/2,H*.56,YL);say=B.S.end;const kill=obs;obs=[];lanes=[];phase=bi+1<LV[lv].boss.length?'swap':'clear';lt=0;shake=RM?0:.5;slow=.5;flash=.2;punch=1;FX.win();for(const o of kill)puff(o.x+o.w/2,o.y+o.h/2,8,CR[o.k]||[YL,'#fff'],80,{gr:150});puff(B.x,B.y-30,60,PC.concat(LV[lv].bc),190,{gr:220,l:1.1});}}
   else if(phase==='swap'){if(lt>3)B.y-=dt*240;if(lt>4.6){bi++;phase='boss';lt=0;newBoss();}}
   else if(phase==='council'){cy=Math.min(1,lt/2);const k=Math.min(TALK.length-1,Math.floor((lt-1.6)/2));if(k!==B.k&&k<TALK.length&&k>=0){B.k=k;[0,.09,.18].forEach(d=>beep(150+k*8+Math.random()*30,.07,'triangle',.07,0,d));}if(lt>1.6+TALK.length*2+1.6){if(!prac&&!seen){seen=1;clean=lost?0:1;if(LG)try{LG.council(clean);}catch(e){}}loop0++;if(lives<3)lives++;score+=250;punch=1;FX.lock();setLevel(0);}}
