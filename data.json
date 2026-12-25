@@ -13972,6 +13972,119 @@
      "at": "2026-12-18T01:27:49.700Z",
      "upd": "2026-12-18T01:27:49.700Z",
      "via": "relay"
+    },
+    "16": {
+     "p": {
+      "2828c07018dfafbe96aba205809cc7ac": {
+       "s": "away",
+       "o": "over"
+      },
+      "126f27c71e8130ef87de0d137e833d9b": {
+       "s": "away",
+       "o": "under"
+      },
+      "f1af9705dbd2bbe4f1555f080ad06ba2": {
+       "s": "home",
+       "o": "over"
+      },
+      "ca8982dccb6c3ae01525800317287f02": {
+       "s": "away",
+       "o": "under"
+      },
+      "cf5cefa5556bcd0156bd394171ef6c8e": {
+       "s": "home",
+       "o": "under"
+      },
+      "8fd00347b6d77ce384d83cba814430d7": {
+       "s": "home",
+       "o": "over"
+      },
+      "bd13d00f06ad222b0a1b6ea4d0add763": {
+       "s": "away",
+       "o": "under"
+      },
+      "0f23afce92c2f0af28973c0a7533763e": {
+       "s": "away",
+       "o": "over"
+      },
+      "74cb0e112d069cdbda1671ae85531f43": {
+       "s": "away",
+       "o": "under"
+      },
+      "fe2eb511d4c2da3a8e88b85b4f4e9f7e": {
+       "s": "away",
+       "o": "over"
+      },
+      "669a7b568c2a64f9a136dadb0eda1da8": {
+       "s": "away",
+       "o": "under"
+      },
+      "29425f5c68826d615277cf9be2b82e00": {
+       "s": "home",
+       "o": "under"
+      },
+      "fc7cce3ae7c73cc7151357829e11b6d5": {
+       "s": "away",
+       "o": "over"
+      },
+      "b1c4ec04c3398a9efa25492000858384": {
+       "s": "away",
+       "o": "under"
+      },
+      "ca92c191ebf7361ea56f9bbc09a5f51b": {
+       "s": "home",
+       "o": "over"
+      }
+     },
+     "parlay": [
+      {
+       "g": "126f27c71e8130ef87de0d137e833d9b",
+       "m": "s",
+       "v": "away"
+      },
+      {
+       "g": "ca8982dccb6c3ae01525800317287f02",
+       "m": "s",
+       "v": "away"
+      },
+      {
+       "g": "cf5cefa5556bcd0156bd394171ef6c8e",
+       "m": "s",
+       "v": "home"
+      },
+      {
+       "g": "0f23afce92c2f0af28973c0a7533763e",
+       "m": "s",
+       "v": "away"
+      },
+      {
+       "g": "b1c4ec04c3398a9efa25492000858384",
+       "m": "s",
+       "v": "away"
+      }
+     ],
+     "t3": {
+      "ids": [
+       "4429795",
+       "4361741",
+       "4241389"
+      ],
+      "nm": [
+       "Jahmyr Gibbs",
+       "Brock Purdy",
+       "CeeDee Lamb"
+      ],
+      "tm": [
+       "Lions",
+       "49ers",
+       "Cowboys"
+      ],
+      "at": "2026-12-25T01:07:47.433Z",
+      "upd": "2026-12-25T01:07:47.433Z"
+     },
+     "at": "2026-12-25T01:07:47.433Z",
+     "upd": "2026-12-25T01:07:47.433Z",
+     "via": "relay"
     }
    },
    "futures": {
