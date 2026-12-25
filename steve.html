@@ -330,9 +330,17 @@ const lanesOf=(k,v)=>{const n=4,w=(XR-XL)/n,s=Math.random()*n|0,mine=cl((px-XL)/
   const open=mine===0?1:mine===3?2:mine+(Math.random()<.5?-1:1);(loop0&&lv===4?[0,1,2,3].filter(i=>i!==open):[...new Set([mine,s])]).forEach(i=>lanes.push({x:XL+i*w,w,t:.75,k,v:v*2}));FX.lane();};
 const fan=(k,v,a)=>a.forEach(q=>aim(k,v,q));
 const bounce=(ks,v)=>{shoot(pick(ks),(Math.random()<.5?-1:1)*rnd(45,95),v*.9,{free:0});B.thr=.25;FX.toss();};
+// Johnny's balloons and mics bounce off the walls. Before one is thrown, follow it and everything else in the air down to Steve and
+// see how wide a spot stays clear the whole time it goes by. Only throw it if that leaves real room, close to the last opening.
+const clearAt=(n,vx,vy)=>{const d=T[n],y0=B.y-24,by=PY()-46,t0=(by-d.h-y0)/vy,t1=(by+36-y0)/vy,A=[],L=XL+2;
+  for(const o of obs.concat([{k:n,x:B.x-d.w/2,y:y0,w:d.w,h:d.h,vx,vy}])){if(o.c||T[o.k].good||o.vy==null)continue;const hi=XR-o.w-2,sp=hi-L;
+    for(let q=t0-.12;q<=t1+.12;q+=.05){const y=o.y+o.vy*q;if(y+o.h<by-4||y>by+40)continue;let x=o.x+(o.vx||0)*q;if(o.vx&&!o.free){let u=((x-L)%(2*sp)+2*sp)%(2*sp);x=L+(u>sp?2*sp-u:u);}A.push([x,x+o.w]);}}
+  A.sort((a,b)=>a[0]-b[0]);let e=XL+4,w=0,c=px;for(const [a,z] of A.concat([[XR-4,XR]])){if(a-e>w){w=a-e;c=(a+e)/2;}e=Math.max(e,z);}return{w,c};};
+const bounceFair=(ks,v)=>{let best=null;const last=B.open==null?px:B.open;for(let i=0;i<24;i++){const k=pick(ks),vx=(Math.random()<.5?-1:1)*rnd(40,85),r=clearAt(k,vx,v*.9),q=Math.min(r.w,50)-Math.max(0,Math.abs(r.c-last)-40);if(!best||q>best.q)best={k,vx,q,r};if(q>=44)break;}
+  if(best.r.w<34)return;B.open=best.r.c;shoot(best.k,best.vx,v*.9,{free:0});B.thr=.25;FX.toss();};
 const aimFan=()=>fan('chip',118+loop0*20,[-.5,-.25,0,.25,.5]);
 // Beaten once already? Now they sneak in an extra throw right at him every second or third attack.
-const EX=['box','chip','note','beach','mic','memo'],extra=()=>{if(!loop0||B.cen>0||(lv===3&&mode()%3===0)||(lv===4&&mode()%2)||(lv===5&&bi===0&&mode()%3===2))return;B.xn=(B.xn||0)+1;if(B.xn%(loop0>1||lv<5?2:3)===0)aim(EX[lv],(118+lv*10+loop0*22)*(B.S.hard||1));};
+const EX=['box','chip','note','beach','mic','memo'],extra=()=>{if(!loop0||B.cen>0||(lv===3&&mode()%3===0)||(lv===4&&mode()%2)||(lv===5&&mode()%3===(bi?1:2)))return;B.xn=(B.xn||0)+1;if(B.xn%(loop0>1||lv<5?2:3)===0)aim(EX[lv],(118+lv*10+loop0*22)*(B.S.hard||1));};
 const mode=()=>(B.t/4.5|0);
 const ATK=[
  v=>B.t>7&&Math.random()<.4?(fan('box',v*1.25,[-.26,.26]),1.05):(aim('box',v*(loop0?1.25:1.4)),.8),
@@ -341,8 +349,8 @@ const ATK=[
  // John: waves with a ball thrown right at him in between, a spread of pool toys, then a flurry of bouncing ones
  v=>{const m=mode()%3;return m===1?(fan(pick(['beach','ring']),v,[-.3,0,.3]),1.05):m===2?(bounce(['beach','ring'],v),.5):obs.some(o=>(o.k==='beach'||o.k==='ring')&&o.y<PY())?.15:(mkGate('wave',B.y-10,46,v,1),B.thr=.3,hiss(.5,.1,400,1500),1.2);},
  v=>mode()%2?(rowOf(['fold','fold','mic'],v,loop0?60:64),1.9):(lanesOf('mic',v),1.35),
- v=>{const m=mode()%3;if(bi===0)return m===0?(fan('cash',v,[-.3,0,.3]),1.05):m===1?(aim('memo',v*1.2),.55):(rowOf(['memo','bind'],v*.88,loop0?61:64),1.85);
-   return m===0?(lanesOf('bind',v),1.2):m===1?(bounce(['loon','mic'],v),.45):(fan('memo',v*1.05,[-.45,-.15,.15,.45]),1.15);}
+ v=>{const m=mode()%3;if(bi===0)return m===0?(fan('cash',v,[-.3,0,.3]),1.05):m===1?(aim('memo',v*1.2),.55):(rowOf(['memo','bind'],v*1.1,loop0?61:64),1.5);
+   return m===0?(lanesOf('bind',v),1.2):m===1?(bounceFair(['loon','mic'],v),.5):obs.some(o=>o.vx&&!o.free&&o.y<B.y+60)?.15:(fan('memo',v*1.05,[-.45,-.15,.15,.45]),1.15);}
 ];
 function pop(s,x,y,c){pops.push({s,x:cl(x-tw(s)/2,XL+2,XR-tw(s)-2),y,c,l:.9});}
 // ---- sound ----
