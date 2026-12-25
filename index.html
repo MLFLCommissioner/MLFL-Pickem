@@ -2957,7 +2957,7 @@ function fitLabels(){
     while(t.getBoundingClientRect().width>max&&f>60){f-=4;t.style.fontSize=f+'%';}
   });
 }
-let fitT;window.addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fitLabels,120);});
+let fitT;window.addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(()=>{if(pbpCovers()){S.pbpHid=true;return;}fitLabels();},120);});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitLabels());
 // Make the children of `cur` match the children of `next`, keeping every element that is still the same kind.
 function morphKids(cur,next){
@@ -4748,6 +4748,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[863,'2026-12-24','No more stutter when you turn your phone or close a comment'],
 [862,'2026-12-24','Play by play is smoother: no more jumping when plays come in'],
 [861,'2026-12-24','No phone notifications while you have the app open'],
 [860,'2026-12-24','Open your next pack right from the last one'],
@@ -5669,14 +5670,20 @@ async function teamIdOf(team){
 }
 // Full-screen pages close with a Back button at the top instead of an X.
 // Turning the phone sideways and back can leave an open sheet's buttons untappable on iPhone (taps land where they were in landscape).
-// After the screen settles, hide and re-show the sheet so the phone works out where everything is again.
-(()=>{let t=0;const fix=()=>{const o=document.querySelector('#modal .overlay');if(!o)return;const sh=o.querySelector('.dialog'),y=sh?sh.scrollTop:0;
-  // The page behind is pinned while a sheet is open; turning the phone can scroll the page anyway, and then every tap on the sheet
-  // lands off by that much. Put the page back at the top and re-pin it.
-  const b=document.body.style;if(b.position==='fixed'){const top=b.top;b.position='';void document.body.offsetHeight;b.position='fixed';b.top=top;}
-  if(window.scrollY||window.scrollX)window.scrollTo(0,0);
-  o.style.display='none';void o.offsetHeight;o.style.display='';if(sh){sh.scrollTop=y+1;sh.scrollTop=y;}};
-  const go=()=>{clearTimeout(t);t=setTimeout(()=>{fix();setTimeout(fix,400);setTimeout(fix,1000);},250);};
+// Once the screen settles, hide and re-show the sheet (within one frame, so it isn't seen) so the phone works out where everything is.
+// Only when the phone really turned: the keyboard opening and closing also changes the screen size, and this used to run then too,
+// three times over, which made the whole screen stutter.
+(()=>{let t=0,w=innerWidth,done='';const size=()=>innerWidth+'x'+innerHeight;
+  // The page behind is pinned while a sheet is open; it can get scrolled anyway, and then every tap on the sheet lands off by that much.
+  const top0=()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0);};
+  const fix=()=>{const o=document.querySelector('#modal .overlay');done=size();if(!o)return;const sh=o.querySelector('.dialog'),y=sh?sh.scrollTop:0;
+    const b=document.body.style;if(b.position==='fixed'){const top=b.top;b.position='';void document.body.offsetHeight;b.position='fixed';b.top=top;top0();}
+    // Showing it again would replay its opening animation and the glow on new plays: those are over, so take them off first.
+    o.classList.remove('m-in','m-swap');o.querySelectorAll('.pin').forEach(e=>e.classList.remove('pin'));
+    o.style.display='none';void o.offsetHeight;o.style.display='';if(sh&&sh.scrollTop!==y)sh.scrollTop=y;};
+  const go=()=>{clearTimeout(t);t=setTimeout(()=>{
+    if(innerWidth===w){const vv=window.visualViewport,o=document.querySelector('#modal .overlay');if(o&&document.body.style.position==='fixed'&&(!vv||vv.height>innerHeight*.8))top0();return;}
+    w=innerWidth;fix();setTimeout(()=>{if(done!==size()||(document.body.style.position==='fixed'&&window.scrollY))fix();},700);},300);};
   window.addEventListener('orientationchange',go);window.addEventListener('resize',go);try{window.visualViewport&&visualViewport.addEventListener('resize',go);}catch(e){}try{screen.orientation&&screen.orientation.addEventListener('change',go);}catch(e){}})();
 function backBtn(act,label){const V={picks:'picks',standings:'standings',players:'players',futures:'futures'};return '<button class="tsback" data-act="'+act+'"><span aria-hidden="true">‹</span> '+esc(label||('Back to '+(V[S.view]||'picks')))+'</button>';}
 async function byeTeam(team){
@@ -7058,7 +7065,7 @@ function pbpRedraw(key,draw){
   const N=S.pbpNew;S.pbpNew=[];
   if(!first&&N.length<7&&!(anc&&anc.id[0]==='p')&&!rmOn())N.forEach(li=>{if(!li.animate||!li.isConnected)return;
     // The real play takes over from its "details coming in" row: start at that row's height instead of from nothing.
-    const swap=pid&&li.dataset.pid===pid,cs=getComputedStyle(li),h=li.offsetHeight,pt=cs.paddingTop,pb=cs.paddingBottom;if(li.dataset.pid)li.classList.add('pin');li.style.overflow='hidden';
+    const swap=pid&&li.dataset.pid===pid,cs=getComputedStyle(li),h=li.offsetHeight,pt=cs.paddingTop,pb=cs.paddingBottom;if(li.dataset.pid){li.classList.add('pin');setTimeout(()=>li.classList.remove('pin'),3200);}li.style.overflow='hidden';
     const A=li.animate(swap?[{height:ph+'px'},{height:h+'px'}]:[{height:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0},{height:h+'px',paddingTop:pt,paddingBottom:pb,opacity:1}],{duration:swap?350:650,easing:'cubic-bezier(.25,.8,.25,1)'});
     A.onfinish=A.oncancel=()=>{li.style.overflow='';if(!li.getAttribute('style'))li.removeAttribute('style');};
     if(!swap)[...li.children].forEach(c=>c.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:0,transform:'translateY(-8px)',offset:.35},{opacity:1,transform:'none'}],{duration:900,easing:'ease-out'}));});
@@ -8317,7 +8324,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=862,SITE_UPDATED='2026-12-24',SITE_NOTE='Play by play is smoother: no more jumping when plays come in';
+const SITE_VERSION=863,SITE_UPDATED='2026-12-24',SITE_NOTE='No more stutter when you turn your phone or close a comment';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
