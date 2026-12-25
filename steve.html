@@ -221,8 +221,8 @@ const LV=[
   boss:[{n:'KENDRA WILSON',hard:1.1,top:'#8a2456',tr:'#ffd0e4',leg:'#26202c',hair:'#caa04a',long:1,prop:'mic',say:['NO WAY WE\'RE|DOING THAT!','YOU GOTTA GET THAT|APPROVED WITH US FIRST!','BUT MICHAEL|SAID!','DO YOU KNOW|WHO I AM?','JOSH, HOLD|MY CLIPBOARD!','NOT ON|MY STAGE!'],end:"I'M TELLING|MICHAEL!"}]},
  {n:'BACK ADMIN',len:38,mix:{memo:5,bind:4,roll:3,cash:2,cup:2,slip:2,gavel:1.5},busy:0,bc:'#c22335',lt:['#6a7488','#cfe0ff','#ffe9b0','#cfe0ff'],
   floor(){R('#4a5364',0,0,W,96);for(let y=0;y<96;y+=24)for(let x=XL;x<XR;x+=24){R(((x-XL)/24+y/24)&1?'#4f596b':'#455062',x,y,24,24);for(let i=0;i<5;i++)R('#5b667a',x+hash(x+y*3+i)%22,y+hash(x*3+y+i*7)%22,2,1);}},side:'office',yell:[],
-  boss:[{n:'MICHAEL FAIRBANKS',ti:'GM NO. 7,831',hard:1.13,top:'#28334a',tr:'#c22335',tie:1,leg:'#1d2638',hair:'#6b5138',prop:'cash',say:['YOU ONLY WORK HERE|FOR THE MONEY?','HURRY UP, I GOT|MONEY TO SPEND!','HAVE A CELEBRATORY|DRINK!','WHO ARE YOU|AGAIN?','I START MONDAY!','HAVE YOU SEEN|KENDRA?'],end:'DAMN YOU,|STEVE!'},
-   {n:'JOHNNY PHILLIPS',ti:'INTERIM GM',time:30,hard:1.15,top:'#6b6f52',tr:'#f5bd2f',tie:1,leg:'#33362a',hair:'#2b2119',prop:'memo',say:['ITS ABOUT|PERCEPTION!','I JUST BOOKED|THIS NEW EVENT!','RIGHT RIGHT|RIGHT!','*GOOFY LAUGH*','LETS CIRCLE|BACK!'],end:'BUT I WAS IN|THE MILITARY!'}]}
+  boss:[{n:'MICHAEL FAIRBANKS',ti:'GM NO. 7,831',hard:1.1,top:'#28334a',tr:'#c22335',tie:1,leg:'#1d2638',hair:'#6b5138',prop:'cash',say:['YOU ONLY WORK HERE|FOR THE MONEY?','HURRY UP, I GOT|MONEY TO SPEND!','HAVE A CELEBRATORY|DRINK!','WHO ARE YOU|AGAIN?','I START MONDAY!','HAVE YOU SEEN|KENDRA?'],end:'DAMN YOU,|STEVE!'},
+   {n:'JOHNNY PHILLIPS',ti:'INTERIM GM',time:30,hard:1.12,top:'#6b6f52',tr:'#f5bd2f',tie:1,leg:'#33362a',hair:'#2b2119',prop:'memo',say:['ITS ABOUT|PERCEPTION!','I JUST BOOKED|THIS NEW EVENT!','RIGHT RIGHT|RIGHT!','*GOOFY LAUGH*','LETS CIRCLE|BACK!'],end:'BUT I WAS IN|THE MILITARY!'}]}
 ];
 const DOORS=[['CFO',['THAT COMES OUT|OF YOUR CHECK!','DO YOU KNOW WHAT|THAT COSTS?']],['PAY',['PAYROLL CLOSED|AT NOON!','YOU FORGOT TO|PUNCH IN!','NO OVERTIME,|STEVE!']],['ACCTG',['THE NUMBERS|DONT ADD UP!','WHERE IS|THE RECEIPT?']],['COMPLY',['ARE YOU ALLOWED|BACK HERE?','THATS A WRITE UP!','WHERE IS|YOUR BADGE?']],['HR',['WHICH GM|ARE WE ON NOW?','MY DOOR IS|ALWAYS CLOSED!','WE NEED|TO TALK.']],['MKTG',['GET BACK ON|THE FLOOR!','SMILE FOR|THE FLYER!']],['IT',['DID YOU TRY|RESTARTING IT?','SUBMIT A|TICKET!']],['SLOTS',['GET TO WORK!','14 IS DOWN|AGAIN!']]];
 const tiles=LV.map(l=>{const c=document.createElement('canvas');c.width=W;c.height=96;const o=g;g=c.getContext('2d');l.floor();g=o;return c;});
@@ -288,7 +288,7 @@ const TALK=['STEVE.|STEP FORWARD.','YOU DID GREAT|OUT THERE.','YOU TOOK ON EVERY
 // ---- state ----
 let st='menu',phase='run',lv=0,loop0=0,lt=0,t=0,score=0,dodged=0,px=W/2,obs=[],pops=[],lanes=[],next=0,nextGood=6,shield=false,inv=0,scroll=0,shake=0,dead=0,why='',tgt=null,prac=false,B=null,beat=0,lean=0,opx=W/2,slow=0,flash=0,chain=0,punch=0,dust=0,lives=3,bi=0,say='',sayT=0,cy=0;
 const keys={},runs=[];let best=0;try{best=+localStorage.getItem('rsr.best3')||0;}catch(e){}
-const PY=()=>H-24,prog=()=>Math.min(1,lt/LV[lv].len),ease=()=>phase==='clear'?.4:phase==='intro'?.45+.2*Math.min(1,lt/3.3):phase==='run'?Math.min(1,.65+lt*.1):1,speed=()=>ease()*(phase==='council'?0:phase==='boss'||phase==='swap'?80+lv*9+loop0*25:Math.min(400,92+lv*18.5+prog()*36+loop0*88)),btime=()=>LV[lv].boss[bi].time||20;
+const PY=()=>H-24,prog=()=>Math.min(1,lt/LV[lv].len),ease=()=>phase==='clear'?.4:phase==='intro'?.45+.2*Math.min(1,lt/3.3):phase==='run'?Math.min(1,.65+lt*.1):1,speed=()=>ease()*(phase==='council'?0:phase==='boss'||phase==='swap'?80+lv*9+loop0*25:Math.min(400,92+lv*18.5+prog()*36+loop0*88)*(lv===5?.96:1)),btime=()=>LV[lv].boss[bi].time||20;
 let B0=0,goN=false,lost=0,seen=0,clean=0,campX=0,campT=0,edgeT=0;
 const goNext=()=>{if(phase!=='clear'||goN||$('nx').hidden)return;goN=true;lt=4.45;$('nx').hidden=true;FX.door();if(document.activeElement)document.activeElement.blur();};
 $('nx').onclick=goNext;
@@ -320,14 +320,19 @@ function spawn(){if(edgeT>1.7&&lt>1.5)return sweep();const L=LV[lv],m=Object.ent
   next=(d.gate?140:k==='slot'||k==='amp'||k==='roll'||k==='guard'?92:Math.max(62-Math.min(8,loop0*4),100-lv*5-prog()*8-loop0*14))/speed();}
 const shoot=(k,vx,vy,x2)=>add(k,B.x-T[k].w/2,B.y-24,Object.assign({vx,vy,free:1},x2));
 const aim=(k,sp,off)=>{const dx=px-B.x,dy=PY()-30-B.y,a=Math.atan2(dx,dy)+(off||0);shoot(k,Math.sin(a)*sp,Math.cos(a)*sp);B.thr=.25;FX.toss();};
-const rowOf=(ks,v,gw)=>{const p=mkGate.p==null?px:mkGate.p,gx=cl(p-gw/2+rnd(-60,60),XL,XR-gw);mkGate.p=gx+gw/2;for(let x=XL+2;x<XR-16;x+=20)if(x+18<gx||x>gx+gw)add(pick(ks),x,B.y-20,{vy:v});B.thr=.3;FX.toss();};
+// A row with one opening (Kendra's chairs, Michael's paperwork). The opening always moves far enough that the last spot isn't safe
+// anymore, and the row is built out from it on both sides, so it's exactly as wide as it says.
+const rowOf=(ks,v,gw)=>{const lo=XL+4,hi=XR-gw-4,mv=gw-13,near=mkGate.p==null||B.t-(B.rt||-9)>3?px:mkGate.p,at=cl(near-gw/2,lo,hi);B.rt=B.t;
+  let d=rnd(mv,mv+16)*(Math.random()<.5?-1:1);if(at+d<lo||at+d>hi)d=-d;const gx=cl(at+d,lo,hi);mkGate.p=gx+gw/2;
+  const side=(a,z,right)=>{const L=z-a,n=L<10?0:Math.max(1,Math.ceil((L-10)/20)),q=L/n;for(let i=0;i<n;i++){const k=pick(ks),w=T[k].w;add(k,right?a+i*q:z-i*q-w,B.y-20,{vy:v});}};
+  side(XL,gx,0);side(gx+gw,XR,1);B.thr=.3;FX.toss();};
 const lanesOf=(k,v)=>{const n=4,w=(XR-XL)/n,s=Math.random()*n|0,mine=cl((px-XL)/w|0,0,3);// second time around Kendra leaves one lane open, always right next to him
   const open=mine===0?1:mine===3?2:mine+(Math.random()<.5?-1:1);(loop0&&lv===4?[0,1,2,3].filter(i=>i!==open):[...new Set([mine,s])]).forEach(i=>lanes.push({x:XL+i*w,w,t:.75,k,v:v*2}));FX.lane();};
 const fan=(k,v,a)=>a.forEach(q=>aim(k,v,q));
 const bounce=(ks,v)=>{shoot(pick(ks),(Math.random()<.5?-1:1)*rnd(45,95),v*.9,{free:0});B.thr=.25;FX.toss();};
 const aimFan=()=>fan('chip',118+loop0*20,[-.5,-.25,0,.25,.5]);
 // Beaten once already? Now they sneak in an extra throw right at him every second or third attack.
-const EX=['box','chip','note','beach','mic','memo'],extra=()=>{if(!loop0||B.cen>0||(lv===3&&mode()%3===0))return;B.xn=(B.xn||0)+1;if(B.xn%(loop0>1||lv<5?2:3)===0)aim(EX[lv],(118+lv*10+loop0*22)*(B.S.hard||1));};
+const EX=['box','chip','note','beach','mic','memo'],extra=()=>{if(!loop0||B.cen>0||(lv===3&&mode()%3===0)||(lv===4&&mode()%2)||(lv===5&&bi===0&&mode()%3===2))return;B.xn=(B.xn||0)+1;if(B.xn%(loop0>1||lv<5?2:3)===0)aim(EX[lv],(118+lv*10+loop0*22)*(B.S.hard||1));};
 const mode=()=>(B.t/4.5|0);
 const ATK=[
  v=>B.t>7&&Math.random()<.4?(fan('box',v*1.25,[-.26,.26]),1.05):(aim('box',v*(loop0?1.25:1.4)),.8),
@@ -335,8 +340,8 @@ const ATK=[
  v=>mode()%2?(aim(pick(['note','slip']),v*1.15),.66):(fan('ball',v*.95,[-.34,0,.34]),1.15),
  // John: waves with a ball thrown right at him in between, a spread of pool toys, then a flurry of bouncing ones
  v=>{const m=mode()%3;return m===1?(fan(pick(['beach','ring']),v,[-.3,0,.3]),1.05):m===2?(bounce(['beach','ring'],v),.5):obs.some(o=>(o.k==='beach'||o.k==='ring')&&o.y<PY())?.15:(mkGate('wave',B.y-10,46,v,1),B.thr=.3,hiss(.5,.1,400,1500),1.2);},
- v=>mode()%2?(rowOf(['fold','fold','mic'],v*.9,loop0?42:50),1.55):(lanesOf('mic',v),1.35),
- v=>{const m=mode()%3;if(bi===0)return m===0?(fan('cash',v,[-.3,0,.3]),1.05):m===1?(aim('memo',v*1.2),.55):(rowOf(['memo','bind'],v*.88,50),1.6);
+ v=>mode()%2?(rowOf(['fold','fold','mic'],v,loop0?60:64),1.9):(lanesOf('mic',v),1.35),
+ v=>{const m=mode()%3;if(bi===0)return m===0?(fan('cash',v,[-.3,0,.3]),1.05):m===1?(aim('memo',v*1.2),.55):(rowOf(['memo','bind'],v*.88,loop0?61:64),1.85);
    return m===0?(lanesOf('bind',v),1.2):m===1?(bounce(['loon','mic'],v),.45):(fan('memo',v*1.05,[-.45,-.15,.15,.45]),1.15);}
 ];
 function pop(s,x,y,c){pops.push({s,x:cl(x-tw(s)/2,XL+2,XR-tw(s)-2),y,c,l:.9});}
