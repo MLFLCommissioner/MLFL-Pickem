@@ -967,7 +967,8 @@ button.wkbt,button.bye{font:inherit;color:inherit;cursor:pointer}button.bye{back
 @keyframes pbpIn{0%{max-height:0;opacity:0;padding-top:0;padding-bottom:0;transform:translateY(-14px)}55%{opacity:1}100%{max-height:600px;opacity:1;transform:none}}
 @keyframes pbpGlow{0%,30%{background:rgba(244,196,48,.13)}100%{background:transparent}}
 .pbp-play.pin{overflow:hidden;animation:pbpGlow 3s ease-out both;border-radius:12px}
-.pbp-play.pend .pbh.none{display:flex;align-items:center;justify-content:center;font-size:1.6rem}.pbp-play.pend{animation:pendPulse 1.6s ease-in-out infinite}@keyframes pendPulse{50%{opacity:.7}}
+.pbp-play.pend .pbh.none{display:flex;align-items:center;justify-content:center;font-size:1.6rem}.tsheet.pbp{overflow-anchor:none}
+.pbp-play.pend{animation:pendPulse 1.6s ease-in-out infinite}@keyframes pendPulse{50%{opacity:.7}}
 @media not all{.pbp-play.pin{animation:none}}
 /* Play-by-play and team panels take the whole screen (What's new stays a pop-up). */
 .overlay:has(> .tsheet:not(.clog)){padding:0;align-items:stretch;justify-content:stretch}
@@ -2942,7 +2943,12 @@ function getDraft(n,k){
 function keepDraft(n,k){ls.set('mlfl.draft.'+draftKey(n,k),JSON.stringify(S.drafts[draftKey(n,k)]));}
 
 function typing(){const a=document.activeElement;return a&&$('#view').contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox';}
-function requestRender(force){if(!force&&typing()){S.stale=true;return;}S.stale=false;const flip=flipSnap();render();try{motionView();}catch(e){}motionNums();flipPlay(flip);try{pickAlarm();}catch(e){}try{pbpField();}catch(e){}try{achCheck();}catch(e){}}
+// A game's plays fill the whole screen on a phone. Redrawing the page hidden behind them made the plays stutter every few
+// seconds, so that waits until the game is closed (and is done before you see the page again).
+function pbpCovers(){const sh=$('#modal .tsheet.pbp');return !!sh&&sh.getBoundingClientRect().width>=innerWidth-2;}
+try{new MutationObserver(()=>{if(S.pbpHid&&!$('#pbpbody')){S.pbpHid=false;requestRender();}}).observe($('#modal'),{childList:true});}catch(e){}
+function requestRender(force){if(!force&&typing()){S.stale=true;return;}
+  if(!force&&pbpCovers()){S.pbpHid=true;try{pickAlarm();}catch(e){}try{pbpStrip(S.pbpKey);pbpField();}catch(e){}try{achCheck();}catch(e){}return;}S.stale=false;const flip=flipSnap();render();try{motionView();}catch(e){}motionNums();flipPlay(flip);try{pickAlarm();}catch(e){}try{pbpField();}catch(e){}try{achCheck();}catch(e){}}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(S.stale&&!typing())requestRender();},60));
 
 function fitLabels(){
@@ -2966,6 +2972,7 @@ function morphKids(cur,next){
     for(const at of [...ca.attributes])if(!nb.hasAttribute(at.name))ca.removeAttribute(at.name);
     for(const at of [...nb.attributes])if(ca.getAttribute(at.name)!==at.value)ca.setAttribute(at.name,at.value);
     if(ca.tagName==='DETAILS')ca.open=nb.hasAttribute('open');
+    if(ca.classList.contains('pbp-feed')){feedMorph(ca,nb);return;}
     morphKids(ca,nb);
     // Form controls keep their live state in properties, not attributes: copy it over (except the one being typed in).
     if(ca!==document.activeElement){
@@ -2976,6 +2983,16 @@ function morphKids(cur,next){
   });
   while(cur.childNodes.length>b.length)cur.removeChild(cur.lastChild);
 }
+// The list of plays: each play keeps its own row (and its pictures) as new ones come in above it. Returns nothing; new rows go in S.pbpNew.
+function feedMorph(cur,next){
+  const keys=el=>{const n={},K=new Map();[...el.children].reverse().forEach(li=>{let k=li.dataset.pid?'p'+li.dataset.pid:li.classList.contains('pbp-drive')?'d':li.className+li.textContent;n[k]=(n[k]||0)+1;K.set(k+'|'+n[k],li);});return K;};
+  const A=keys(cur),B=new Map([...keys(next)].reverse());A.forEach((el,k)=>{if(!B.has(k))el.remove();});
+  let ref=cur.firstElementChild;S.pbpNew=S.pbpNew||[];
+  B.forEach((nb,k)=>{const el=A.get(k),h=nb.outerHTML;if(!el){nb._h=h;cur.insertBefore(nb,ref);S.pbpNew.push(nb);return;}
+    if(el===ref)ref=ref.nextElementSibling;else cur.insertBefore(el,ref);
+    if((el._h||el.outerHTML)!==h){const pin=el.classList.contains('pin');for(const at of [...nb.attributes])if(el.getAttribute(at.name)!==at.value)el.setAttribute(at.name,at.value);if(pin)el.classList.add('pin');morphKids(el,nb);}
+    el._h=h;});}
+function morphHtml(el,h){if(!el.firstChild){el.innerHTML=h;return;}const t=document.createElement('template');t.innerHTML=h;morphKids(el,t.content);}
 function render(){
   const act=document.activeElement&&document.activeElement.id;
   S.isOwner=!!S.owner&&(S.view==='commish'||cmodeOn()||!(S.cfg&&gateOn()));
@@ -4263,7 +4280,7 @@ function motionNums(){try{if(!!rmOn())return;const now=Date.now(),ctx=(S.season|
   document.querySelectorAll('#view ol.t10>li[data-id]>.bxr').forEach(e=>L.push(['t10|'+ctx+e.parentNode.dataset.id,e]));
   document.querySelectorAll('#view .t3lr[data-k] .t3lh>.t').forEach(e=>L.push(['mvp|'+ctx+e.closest('.t3lr').dataset.k,e]));
   L.forEach(([k,e])=>{const t=e.textContent.trim(),was=NUMS.v.get(k);NUMS.v.set(k,t);
-    if(was!=null&&was!==t&&/^[+-]?\d/.test(t)&&/^[+-]?\d/.test(was))NUMS.pop.set(k,now);
+    if(was!=null&&was!==t&&/^[+-]?\d/.test(t)&&/^[+-]?\d/.test(was)){NUMS.pop.set(k,now);e.classList.remove('numpop');void e.offsetWidth;}
     const at=NUMS.pop.get(k);if(at&&now-at<1100){e.classList.add('numpop');e.style.animationDelay=(-(now-at))+'ms';}else if(at)NUMS.pop.delete(k);});
   if(NUMS.v.size>4000)NUMS.v.clear();}catch(e){}}
 // Lists that re-order (week scoreboard, standings, Race for 1st, Everyone's MVP picks, Top 10 players): each row glides
@@ -4731,6 +4748,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[862,'2026-12-24','Play by play is smoother: no more jumping when plays come in'],
 [861,'2026-12-24','No phone notifications while you have the app open'],
 [860,'2026-12-24','Open your next pack right from the last one'],
 [859,'2026-12-24','Small update to the Commissioner tab'],
@@ -6316,10 +6334,11 @@ function fieldESPN(g,L,R,lpX){
 // Keep your place in the play-by-play when something above it changes size (new plays, the field appearing, the score).
 function pbpAnchor(){const sh=$('#modal .tsheet.pbp');if(!sh||sh.scrollTop<=0)return null;const top=sh.getBoundingClientRect().top;
   const L=[...sh.querySelectorAll('#pbptop > *')].map((e,i)=>['t'+i,e]).concat([['f',document.getElementById('pbpfield')]],[...sh.querySelectorAll('#pbpbody .pbp-play[data-pid]')].map(e=>['p'+e.dataset.pid,e]));
-  for(const [id,e] of L){if(!e)continue;const r=e.getBoundingClientRect();if(r.height&&r.bottom>top+8)return {id,off:r.top-top};}return null;}
+  for(const [id,e] of L){if(!e)continue;const r=e.getBoundingClientRect();if(r.height&&r.bottom>top+8)return {id,y:sh.scrollTop,at:r.top-top+sh.scrollTop};}return null;}
 function pbpPin(a){const sh=$('#modal .tsheet.pbp');if(!sh||!a)return;
-  const find=()=>a.id==='f'?document.getElementById('pbpfield'):a.id[0]==='t'?sh.querySelectorAll('#pbptop > *')[Number(a.id.slice(1))]:[...sh.querySelectorAll('#pbpbody .pbp-play[data-pid]')].find(e=>'p'+e.dataset.pid===a.id);
-  const pin=()=>{const e=find();if(!e)return;const d=e.getBoundingClientRect().top-sh.getBoundingClientRect().top-a.off;if(Math.abs(d)>=1)sh.scrollTop+=d;};
+  const find=()=>a.id==='f'?document.getElementById('pbpfield'):a.id[0]==='t'?sh.querySelectorAll('#pbptop > *')[Number(a.id.slice(1))]:[...sh.querySelectorAll('#pbpbody .pbp-play[data-pid]')].find(e=>'p'+e.dataset.pid===a.id||'ppend-'+e.dataset.pid===a.id);
+  let at=a.at,y0=a.y;
+  const pin=()=>{const e=find();if(!e||!sh.isConnected)return;const n=e.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop,d=n-at;at=n;if(Math.abs(d)>=1)sh.scrollTop=(y0==null?sh.scrollTop:y0)+d;y0=null;};
   pin();requestAnimationFrame(pin);setTimeout(pin,150);setTimeout(pin,450);}
 function pbpField(){const el=document.getElementById('pbpfield');if(!el||!S.pbpData||!S.pbpData.g)return;const R=S.pbpData,g=R.g,t=document.createElement('div');const anc=S.pbpFieldNoPin?null:pbpAnchor();
   // Same feed as the plays below, so the ball, the down and distance and the newest play always match.
@@ -6954,11 +6973,11 @@ function pbpStrip(key){const el=document.getElementById('pbpstrip');if(!el)retur
     G=G0.some(g=>st(g)===0)?G0.map((g,i)=>[g,i]).sort((a,b)=>({0:0,2:1,1:2}[st(a[0])]-{0:0,2:1,1:2}[st(b[0])])||a[1]-b[1]).map(x=>x[0]):G0;
   const ord=n=>['','1st','2nd','3rd','4th'][n]||'OT';
   const was=el.scrollLeft,had=el.childElementCount;
-  el.innerHTML=G.map(g=>{const k=g.away+'|'+g.home+'|'+g.kick,s=st(g),sc=s===1?null:(g.live&&g.live.sa!=null?[g.live.sa,g.live.sh]:g.sa!=null?[g.sa,g.sh]:null);
+  morphHtml(el,G.map(g=>{const k=g.away+'|'+g.home+'|'+g.kick,s=st(g),sc=s===1?null:(g.live&&g.live.sa!=null?[g.live.sa,g.live.sh]:g.sa!=null?[g.sa,g.sh]:null);
     const ht=s===0&&/half/i.test(g.live.detail||'');
     const top=s===0?'<i class="pbsd"></i><b>'+esc(ht?'Half':(g.live.clock||''))+'</b> '+(ht?'':ord(g.live.period)):s===2?'<b>Final</b>':esc(chi(g.kick,{weekday:'short'})+' '+chi(g.kick,{hour:'numeric',minute:'2-digit'}));
     const n=(v,o)=>sc?'<span'+(v>o?' class="w"':'')+'>'+v+'</span>':'';
-    const rz=s===0&&gRZ(g.live);return '<button class="pbsg'+(k===key?' on':'')+(s===0?' live':'')+(s===2?' fin':'')+(rz?' rz':'')+'" data-act="pbpgo" data-k="'+esc(k)+'"><span class="pbst">'+top+(rz?'<span class="rzs">RZ</span>':'')+'</span><span class="pbss">'+logo(g.away)+(sc?n(sc[0],sc[1])+'<em>-</em>'+n(sc[1],sc[0]):'<em>@</em>')+logo(g.home)+'</span></button>';}).join('');
+    const rz=s===0&&gRZ(g.live);return '<button class="pbsg'+(k===key?' on':'')+(s===0?' live':'')+(s===2?' fin':'')+(rz?' rz':'')+'" data-act="pbpgo" data-k="'+esc(k)+'"><span class="pbst">'+top+(rz?'<span class="rzs">RZ</span>':'')+'</span><span class="pbss">'+logo(g.away)+(sc?n(sc[0],sc[1])+'<em>-</em>'+n(sc[1],sc[0]):'<em>@</em>')+logo(g.home)+'</span></button>';}).join(''));
   // Redraws of the same game keep your place. Opening a game, or switching to another one, puts it in the middle
   // (sliding there when you switch).
   const same=had&&el._key===key;el._key=key;if(had)el.scrollLeft=was;
@@ -6985,7 +7004,8 @@ async function pbpOpen(key){
   // Score on top, then the live field (kept in place so the ball slides, like on the game card), then the feed.
   const shell=body=>{const parts=String(body).split('<!--pbpsplit-->'),top=parts.length>1?parts[0]:'',rest=parts.length>1?parts[1]:parts[0];
     if(!$('#pbpbody'))$('#modal').innerHTML='<div class="overlay" data-act="mclose"><div class="dialog tsheet pbp" role="dialog" aria-modal="true" aria-label="'+esc(g.away+' at '+g.home)+' play-by-play" data-act="mstay"><div class="pbtopw"><button class="pbtop" data-act="pbtop" aria-label="Back to top" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button></div>'+'<div class="pbsw"><button class="pbbk" data-act="mclose" aria-label="'+esc('Back to '+({picks:'picks',standings:'standings',players:'players',futures:'futures'}[S.view]||'picks'))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="pbstrip" id="pbpstrip"></div></div><div id="pbptop"></div><div id="pbpfield"></div><div id="pbpbody"></div></div></div>';
-    pbpStrip(key);$('#pbptop').innerHTML=top;motionNums();$('#pbpbody').innerHTML=rest;pbpField();};
+    pbpStrip(key);const sh=$('#modal .tsheet.pbp'),put=sh._drawn===key?morphHtml:(el,h)=>{el.innerHTML=h;};sh._drawn=key;put($('#pbptop'),top);motionNums();put($('#pbpbody'),rest);pbpField();};
+  const redraw=R=>pbpRedraw(key,()=>shell(pbpView(R)));
   // Switching games from the strip keeps the last game showing (faded) until the new one is ready, then fades it in.
   const sw=!!(S.pbpSwitch&&$('#pbpbody'));S.pbpSwitch=false;if(!sw)shell('<p class="muted small">Loading plays…</p>');
   const load=async()=>{
@@ -7006,18 +7026,7 @@ async function pbpOpen(key){
     // ESPN often corrects a play a minute later (the spot, a replay, who made the tackle), so compare every play, not just the newest.
     const sig=x=>{let h='';x.drives.forEach(d=>d.plays.forEach(p=>{h+=p.id+p.title+p.val+(p.wp||'')+p.people.map(q=>q.name+q.line).join()+p.tags.map(t=>t[1]).join()+'|';}));return h+((x.st.type||{}).shortDetail||'');};
     const same=S.pbpData&&S.pbpData.g===g&&sig(S.pbpData)===sig(R);S.pbpData=R;
-    if(!same&&S.pbpKey===key&&$('#pbpbody')){const sh=$('#modal .tsheet'),y=sh?sh.scrollTop:0,h0=sh?sh.scrollHeight:0,old=S.pbpSeen&&S.pbpSeen.k===key?S.pbpSeen.ids:null;
-      // Scrolled at all? Whatever is at the top of your screen (the score, the field or a play) stays exactly where it is.
-      const anc=pbpAnchor();
-      S.pbpFieldNoPin=true;try{shell(pbpView(R));}finally{S.pbpFieldNoPin=false;}
-      // New plays glide in at the top (only when you're at the top; if you've scrolled down, that play stays exactly where it was).
-      if(anc)pbpPin(anc);
-      if(sh&&y>40){if(!anc)sh.scrollTop=y+(sh.scrollHeight-h0);}
-      else if(old)document.querySelectorAll('#pbpbody .pbp-play[data-pid]').forEach(li=>{if(old.has(li.dataset.pid))return;li.classList.add('pin');
-        const h=li.offsetHeight;if(!li.animate)return;
-        li.animate([{height:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0},{height:h+'px',paddingTop:getComputedStyle(li).paddingTop,paddingBottom:getComputedStyle(li).paddingBottom,opacity:1}],{duration:650,easing:'cubic-bezier(.25,.8,.25,1)'});
-        [...li.children].forEach(c=>c.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:0,transform:'translateY(-8px)',offset:.35},{opacity:1,transform:'none'}],{duration:900,easing:'ease-out'}));});
-      S.pbpSeen={k:key,ids:new Set([...document.querySelectorAll('#pbpbody .pbp-play[data-pid]')].map(li=>li.dataset.pid))};}
+    if(!same&&S.pbpKey===key&&$('#pbpbody'))redraw(R);
     return S.pbpData;};
   try{await load();}catch(e){if(S.pbpKey===key){pbpSwapIn();shell('<p class="muted small">Couldn\'t load the plays from ESPN. Try again in a moment.</p>');}return;}
   if(sw&&S.pbpKey===key)pbpSwapIn();
@@ -7032,7 +7041,7 @@ async function pbpOpen(key){
     return !!lp&&(Number(L.sa)>lp.sa||Number(L.sh)>lp.sh);};
   S.pbpT=setInterval(()=>{if(!$('#pbpbody')||S.pbpKey!==key){clearInterval(S.pbpT);return;}
     const st=(S.pbpData&&S.pbpData.st&&S.pbpData.st.type)||{};if(st.completed){clearInterval(S.pbpT);return;}
-    if(!document.hidden&&S.pbpData){const pl=pbpPend(S.pbpData),pk=pl?pl.lp.id:'';if(pk!==(S.pbpPendK||'')){S.pbpPendK=pk;const sh=$('#modal .tsheet'),y=sh?sh.scrollTop:0,h0=sh?sh.scrollHeight:0;shell(pbpView(S.pbpData));if(sh&&y>40)sh.scrollTop=y+(sh.scrollHeight-h0);}}
+    if(!document.hidden&&S.pbpData){const pl=pbpPend(S.pbpData),pk=pl?pl.lp.id:'';if(pk!==(S.pbpPendK||'')){S.pbpPendK=pk;redraw(S.pbpData);}}
     if(busy||document.hidden)return;const now=Date.now(),bh=behind()||!!(S.pbpData&&pbpPend(S.pbpData));if(bh&&!behindSince)behindSince=now;if(!bh)behindSince=0;
     const fast=bh&&now-behindSince<60000;if(now-lastAt<(fast?1500:5000))return;
     busy=true;lastAt=now;load().catch(()=>{}).finally(()=>{busy=false;});},500);
@@ -7040,6 +7049,20 @@ async function pbpOpen(key){
 // The new game fades and slides in where the last one was.
 function pbpSwapIn(){clearTimeout(S.pbpSwapT);const sh=$('#modal .tsheet');if(!sh||!sh.classList.contains('pbswap'))return;sh.scrollTop=0;sh.classList.remove('pbswap');
   ['#pbptop','#pbpfield','#pbpbody'].forEach((q,i)=>{const e=$(q);if(e&&e.animate)e.animate([{opacity:.25,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:380,delay:i*50,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});});}
+// Redraw an open game. Whatever is at the top of your screen (the score, the field or a play) stays exactly where it is, and
+// new rows open up smoothly, unless they're above what you're reading.
+function pbpRedraw(key,draw){
+  const anc=pbpAnchor(),first=!(S.pbpSeen&&S.pbpSeen.k===key&&$('#pbpbody .pbp-feed')),pd=$('#pbpbody .pbp-play.pend'),pid=pd?pd.dataset.pid.slice(5):'',ph=pd?pd.offsetHeight:0;
+  S.pbpNew=[];S.pbpFieldNoPin=true;try{draw();}finally{S.pbpFieldNoPin=false;}
+  if(anc)pbpPin(anc);
+  const N=S.pbpNew;S.pbpNew=[];
+  if(!first&&N.length<7&&!(anc&&anc.id[0]==='p')&&!rmOn())N.forEach(li=>{if(!li.animate||!li.isConnected)return;
+    // The real play takes over from its "details coming in" row: start at that row's height instead of from nothing.
+    const swap=pid&&li.dataset.pid===pid,cs=getComputedStyle(li),h=li.offsetHeight,pt=cs.paddingTop,pb=cs.paddingBottom;if(li.dataset.pid)li.classList.add('pin');li.style.overflow='hidden';
+    const A=li.animate(swap?[{height:ph+'px'},{height:h+'px'}]:[{height:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0},{height:h+'px',paddingTop:pt,paddingBottom:pb,opacity:1}],{duration:swap?350:650,easing:'cubic-bezier(.25,.8,.25,1)'});
+    A.onfinish=A.oncancel=()=>{li.style.overflow='';if(!li.getAttribute('style'))li.removeAttribute('style');};
+    if(!swap)[...li.children].forEach(c=>c.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:0,transform:'translateY(-8px)',offset:.35},{opacity:1,transform:'none'}],{duration:900,easing:'ease-out'}));});
+  S.pbpSeen={k:key,ids:new Set([...document.querySelectorAll('#pbpbody .pbp-play[data-pid]')].map(li=>li.dataset.pid))};}
 function pbpView(R){
   const g=R.g,T=R.teams,A=T[R.awayId]||{},H=T[R.homeId]||{},st=(R.st&&R.st.type)||{};
   const all=[];R.drives.forEach(d=>d.plays.forEach(p=>all.push(p)));
@@ -8294,7 +8317,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=861,SITE_UPDATED='2026-12-24',SITE_NOTE='No phone notifications while you have the app open';
+const SITE_VERSION=862,SITE_UPDATED='2026-12-24',SITE_NOTE='Play by play is smoother: no more jumping when plays come in';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
