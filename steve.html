@@ -340,7 +340,7 @@ const bounceFair=(ks,v)=>{let best=null;const last=B.open==null?px:B.open;for(le
   if(best.r.w<34)return;B.open=best.r.c;shoot(best.k,best.vx,v*.9,{free:0});B.thr=.25;FX.toss();};
 const aimFan=()=>fan('chip',118+loop0*20,[-.5,-.25,0,.25,.5]);
 // Beaten once already? Now they sneak in an extra throw right at him every second or third attack.
-const EX=['box','chip','note','beach','mic','memo'],extra=()=>{if(!loop0||B.cen>0||(lv===3&&mode()%3===0)||(lv===4&&mode()%2)||(lv===5&&mode()%3===(bi?1:2)))return;B.xn=(B.xn||0)+1;if(B.xn%(loop0>1||lv<5?2:3)===0)aim(EX[lv],(118+lv*10+loop0*22)*(B.S.hard||1));};
+const EX=['box','chip','note','beach','mic','memo'],extra=()=>{if(!loop0||B.cen>0||(lv===3&&mode()%3===0)||(lv===4&&mode()%2)||(lv===5&&(bi?mode()%3:mode()%3===2)))return;B.xn=(B.xn||0)+1;if(B.xn%(loop0>1||lv<5?2:3)===0)aim(EX[lv],(118+lv*10+loop0*22)*(B.S.hard||1));};
 const mode=()=>(B.t/4.5|0);
 const ATK=[
  v=>B.t>7&&Math.random()<.4?(fan('box',v*1.25,[-.26,.26]),1.05):(aim('box',v*(loop0?1.25:1.4)),.8),
@@ -349,8 +349,8 @@ const ATK=[
  // John: waves with a ball thrown right at him in between, a spread of pool toys, then a flurry of bouncing ones
  v=>{const m=mode()%3;return m===1?(fan(pick(['beach','ring']),v,[-.3,0,.3]),1.05):m===2?(bounce(['beach','ring'],v),.5):obs.some(o=>(o.k==='beach'||o.k==='ring')&&o.y<PY())?.15:(mkGate('wave',B.y-10,46,v,1),B.thr=.3,hiss(.5,.1,400,1500),1.2);},
  v=>mode()%2?(rowOf(['fold','fold','mic'],v,loop0?60:64),1.9):(lanesOf('mic',v),1.35),
- v=>{const m=mode()%3;if(bi===0)return m===0?(fan('cash',v*1.08,[-.36,-.18,0,.18,.36]),.95):m===1?(aim('memo',v*1.2),.55):(rowOf(['memo','bind'],v*.88,loop0?61:64),1.85);
-   return m===0?(lanesOf('bind',v),1.2):m===1?(bounceFair(['loon','mic'],v),.5):obs.some(o=>o.vx&&!o.free&&o.y<B.y+60)?.15:(fan('memo',v*1.05,[-.4,-.2,0,.2,.4]),1.15);}
+ v=>{const m=mode()%3;if(bi===0)return m===0?(fan('cash',v*(loop0?1:1.05),[-.24,0,.24]),loop0?1.1:1):m===1?(aim('memo',v*1.2),.55):(rowOf(['memo','bind'],v*.88,loop0?61:64),1.85);
+   return m===0?(lanesOf('bind',v),1.2):m===1?(bounceFair(['loon','mic'],v),.5):obs.some(o=>o.vx&&!o.free&&o.y<B.y+150)?.15:(fan('memo',v*1.05,[-.25,0,.25]),loop0?1.35:1.15);}
 ];
 function pop(s,x,y,c){pops.push({s,x:cl(x-tw(s)/2,XL+2,XR-tw(s)-2),y,c,l:.9});}
 // ---- sound ----
