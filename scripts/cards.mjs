@@ -1,7 +1,7 @@
 // MLFL cards robot. Runs after the Top 3 robot (see .github/workflows/top3.yml).
 // For every week whose games are all final, it reads each game from ESPN and makes the week's cards:
 //   cards/w<N>.json   every card of week N, with what the site needs to draw it
-//   cards/index.json  { c: [[id, tier, week, round, punter?, player id, rating, team], ...], wk: [weeks done] } for the relay to deal packs from
+//   cards/index.json  { c: [[id, tier, week, round, 1 punter / 2 kicker / 0, player id, rating, team], ...], wk: [weeks done] } for the relay to deal packs from
 //   cards/pr.json     { s: season, w: { week: { player id: [rating, defense?, kickoff ms, playoffs?] } }, t: { week: { team: [won, points, kickoff ms, playoffs?] } } }
 // A week is only done once, so a card never changes after it's made (its tier and copies stay fixed).
 import fs from 'node:fs';
@@ -67,7 +67,7 @@ for (const [n, w] of Object.entries(data.weeks || {}).sort((a, b) => Number(a[0]
   if (missing || !cards.length) { console.log(`Week ${wk}: ${missing} game(s) not loaded (${cards.length} cards); trying again next run.`); continue; }
   markUnreal(cards);
   fs.writeFileSync(`cards/w${wk}.json`, JSON.stringify(cards));
-  index.c = index.c.filter((r) => r[2] !== wk).concat(cards.map((c) => { const pk = c.ty === 'Punt' || (c.k === 'g' && c.st && c.st[0] && c.st[0][1] === 'AVG'); return [c.id, c.t, wk, c.rd || '', pk ? 1 : 0, String((c.a && c.a[0]) || ''), c.r, c.tm || '']; }));
+  index.c = index.c.filter((r) => r[2] !== wk).concat(cards.map((c) => { const pk = c.ty === 'Punt' || (c.k === 'g' && c.st && c.st[0] && c.st[0][1] === 'AVG'), kk = c.ty === 'Field goal' || (c.k === 'g' && c.pos === 'K'); return [c.id, c.t, wk, c.rd || '', pk ? 1 : kk ? 2 : 0, String((c.a && c.a[0]) || ''), c.r, c.tm || '']; }));
   pr.w[wk] = R; pr.t = pr.t || {}; pr.t[wk] = T;
   index.wk = [...new Set(index.wk.concat(wk))].sort((a, b) => a - b);
   const cnt = {}; cards.forEach((c) => { cnt[c.t] = (cnt[c.t] || 0) + 1; });
