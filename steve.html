@@ -35,7 +35,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 #over{justify-content:center;background:#170a12dd}
 #fin{font-size:44px;line-height:1;color:var(--brass)}
 #why{color:#ffb3a8;font-size:12px}
-#x{display:none;position:absolute;right:8px;top:calc(34px);z-index:5;width:44px;height:44px;border:2px solid #ffffff55;background:#170a12cc;cursor:pointer;font-size:14px}.lg #x{display:block}.lg #start>p{display:none}.lg #start{gap:11px;padding-bottom:18px}.lg #start .lgb{gap:5px}.lg #start ol li{padding:5px 8px}.lg #prac,.lg .tst,.lg #lb{display:none}
+#x{display:none;position:absolute;right:8px;top:calc(34px);z-index:5;width:44px;height:44px;border:2px solid #ffffff55;background:#170a12cc;cursor:pointer;font-size:14px}.lg #x{display:block}
+/* During a run the pause button sits where the X is; the X comes back once it's paused. */
+#pz{display:none;position:absolute;right:8px;top:34px;z-index:5;width:44px;height:44px;border:2px solid #ffffff55;background:#170a12cc;cursor:pointer;font-size:13px}.run #pz{display:block}.run.lg #x{display:none}#x{z-index:7}
+#pause{justify-content:center;background:#170a12dd;z-index:6;gap:18px}#pause h2{margin:0;font-size:26px;font-weight:400;color:var(--brass)}
+#pz:focus-visible,.ln:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+.lg #start>p{display:none}.lg #start{gap:11px;padding-bottom:18px}.lg #start .lgb{gap:5px}.lg #start ol li{padding:5px 8px}.lg #prac,.lg .tst,.lg #lb{display:none}
 .lgb{display:grid;gap:8px;justify-items:center;width:100%}.lgb:empty{display:none}.lgb h2{margin:0;font-size:13px;font-weight:400;color:var(--brass)}.lgb .nt{color:#8dffb2}
 #nx{position:absolute;left:50%;top:60%;transform:translateX(-50%);z-index:4;white-space:nowrap}#nx[hidden]{display:none}#nx:active{transform:translate(-50%,4px)}
 #prac{display:grid;gap:6px;justify-items:center}#pl,#bl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#bl button{padding:0 8px;font-size:9px}#pl button{width:44px}#pl button,#bl button{height:44px;border:2px solid var(--brass);background:#2a0f20;cursor:pointer}#pl button:active,#bl button:active{background:var(--brass);color:#2a1206}
@@ -51,6 +56,7 @@ small{font-size:10px;line-height:1.7;opacity:.75;max-width:34ch}
 <div id="cab"><main id="scr">
   <canvas id="c" aria-label="Game screen"></canvas>
   <button id="x" aria-label="Close the game">X</button>
+  <button id="pz" aria-label="Pause">II</button>
   <button id="nx" class="go" hidden>NEXT LEVEL</button>
   <div class="hud"><b id="sc">0</b><span id="lvl"></span><button id="snd" aria-label="Sound on or off">MUTE</button></div>
   <section class="pane" id="start">
@@ -66,6 +72,12 @@ small{font-size:10px;line-height:1.7;opacity:.75;max-width:34ch}
     <ul id="hl"></ul>
     <small id="hx"></small>
     <button class="go" id="hb">GOT IT</button>
+  </section>
+  <section class="pane" id="pause" hidden>
+    <h2>PAUSED</h2><p id="ps"></p>
+    <button class="go" id="rs">RESUME</button>
+    <button class="ln" id="er">END RUN</button>
+    <small>Ending the run counts your score as it is.</small>
   </section>
   <section class="pane" id="over" hidden>
     <p id="why"></p><div id="fin">0</div><p id="sub"></p>
@@ -349,7 +361,7 @@ const ATK=[
  // John: waves with a ball thrown right at him in between, a spread of pool toys, then a flurry of bouncing ones
  v=>{const m=mode()%3;return m===1?(fan(pick(['beach','ring']),v,[-.3,0,.3]),1.05):m===2?(bounce(['beach','ring'],v),.5):obs.some(o=>(o.k==='beach'||o.k==='ring')&&o.y<PY())?.15:(mkGate('wave',B.y-10,46,v,1),B.thr=.3,hiss(.5,.1,400,1500),1.2);},
  v=>mode()%2?(rowOf(['fold','fold','mic'],v,loop0?60:64),1.9):(lanesOf('mic',v),1.35),
- v=>{const m=mode()%3;if(bi===0)return m===0?(fan('cash',v*(loop0?1:1.05),[-.24,0,.24]),loop0?1.1:1):m===1?(aim('memo',v*1.2),.55):(rowOf(['memo','bind'],v*.88,loop0?61:64),1.85);
+ v=>{const m=mode()%3;if(bi===0)return m===0?(fan('cash',v*(loop0?1:1.05),[-.24,0,.24]),loop0?1.1:1):m===1?(aim('memo',v*1.2),.55):(rowOf(['memo','bind'],v*1.15,loop0?46:47),1.35);
    return m===0?(lanesOf('bind',v),1.2):m===1?(bounceFair(['loon','mic'],v),.5):obs.some(o=>o.vx&&!o.free&&o.y<B.y+150)?.15:(fan('memo',v*1.05,[-.25,0,.25]),loop0?1.35:1.15);}
 ];
 function pop(s,x,y,c){pops.push({s,x:cl(x-tw(s)/2,XL+2,XR-tw(s)-2),y,c,l:.9});}
@@ -384,15 +396,22 @@ const PENT=[0,2,4,7,9,12,14,16,19,21,24],FX={
 // a small tune per room: bass, a plucked line and a hat; faster and meaner for the boss
 const ROOT=[45,43,48,41,46,50,45,40],BASS=[[0,0,7,0,5,5,3,7],[0,7,0,7,3,3,5,5],[0,0,0,3,5,5,7,10]],LEAD=[[12,-1,15,19,-1,17,15,-1,12,-1,10,12,-1,15,17,-1],[19,17,15,-1,12,-1,15,17,19,-1,22,19,17,-1,15,-1],[12,15,17,19,-1,19,17,15,12,10,-1,12,15,-1,12,-1]];
 let mt=0,ms=0;const mf=n=>440*Math.pow(2,(n-69)/12);
-setInterval(()=>{if(!AC||!snd||document.hidden||st!=='run'){mt=0;return;}const n=AC.currentTime,boss=phase==='boss'||phase==='warn',sp=60/(112+lv*4+loop0*8+(boss?26:0))/4;if(mt<n-.2)mt=n+.05;
+setInterval(()=>{if(!AC||!snd||document.hidden||st!=='run'||paused||cd>0){mt=0;return;}const n=AC.currentTime,boss=phase==='boss'||phase==='warn',sp=60/(112+lv*4+loop0*8+(boss?26:0))/4;if(mt<n-.2)mt=n+.05;
   while(mt<n+.14){const q=ms++,bar=q>>4,r=ROOT[lv],B0=BASS[(lv+(boss?2:0))%3],L0=LEAD[(lv+(bar>>2&1))%3];
     if(q%2===0)beep(mf(r+(B0[(q>>1)%8])-(0)),sp*1.7,'triangle',.085,0,0,mt);
     const l=boss?[12,12,-1,12,13,-1,12,-1,10,10,-1,10,13,-1,15,-1][q%16]:L0[q%16];if(l>=0&&(boss||bar%4!==3||q%16<10))beep(mf(r+12+l),sp*1.5,'square',boss?.022:.017,0,0,mt);
     if(q%4===2)hiss(.04,.028,7000,0,0,mt,'highpass');if(q%8===4)hiss(.1,.07,1800,900,0,mt);if(q%8===0||boss&&q%8===6)beep(120,.12,'sine',.16,45,0,mt);mt+=sp;}},30);
 const sl=()=>{$('snd').textContent=snd?'MUTE':'SOUND';};sl();
 $('snd').onclick=()=>{snd=!snd;sl();audio();try{localStorage.setItem('rsr.snd',snd?'1':'0');}catch(e){}};
-function begin(at){audio();parts=[];chain=0;slow=flash=0;ms=0;
+function begin(at){audio();paused=false;cd=0;$('pause').hidden=true;parts=[];chain=0;slow=flash=0;ms=0;
   prac=typeof at==='number';st='run';t=0;score=0;dodged=0;beat=0;loop0=0;lost=0;seen=0;clean=0;px=W/2;pops=[];nextGood=9;shield=false;inv=0;lives=3;tgt=null;mkGate.p=null;opx=px;lean=0;setLevel(prac?at:0);$('start').hidden=$('over').hidden=true;$('sc').textContent='0';if(LG&&!prac)try{LG.start();}catch(e){}tune([330,494]);if(document.activeElement)document.activeElement.blur();}
+// ---- pause ----
+// Pausing freezes everything. Resuming counts down first, so there's time to get a finger back on Steve. Leaving the app pauses too.
+let paused=false,cd=0;
+function pause(){if(st!=='run'||paused)return;paused=true;cd=0;drag=null;tgt=null;for(const k in keys)keys[k]=0;$('ps').textContent=score+(score===1?' point':' points')+' so far';$('pause').hidden=false;}
+function resume(){if(!paused)return;paused=false;cd=1.8;$('pause').hidden=true;audio();if(document.activeElement)document.activeElement.blur();}
+$('pz').onclick=pause;$('rs').onclick=resume;
+$('er').onclick=()=>{if(!paused)return;paused=false;cd=0;$('pause').hidden=true;$('nx').hidden=true;why='You called it a night.';done();};
 if(LG){document.body.classList.add('lg');$('x').onclick=()=>LG.close();}
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rowsH=(L,me)=>[0,1,2,3,4].map(i=>'<li class="'+(L[i]?(L[i].k===me?'me':''):'no')+'"><span>'+(i+1)+'</span><span>'+(L[i]?esc(L[i].n):'Open spot')+'</span><span>'+(L[i]?Number(L[i].b)||0:'-')+'</span></li>').join('');
@@ -425,7 +444,7 @@ let drag=null;const sx=e=>{const r=cv.getBoundingClientRect();return (e.clientX-
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;drag={id:e.pointerId,x:sx(e)};try{cv.setPointerCapture(e.pointerId);}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(st!=='run')return;if(e.pointerType==='mouse'){tgt=sx(e);return;}if(drag&&drag.id===e.pointerId){const x=sx(e);tgt=cl((tgt==null?px:tgt)+(x-drag.x)*1.35,XL+10,XR-10);drag.x=x;}});
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>drag=null);
-addEventListener('keydown',e=>{if(!$('how').hidden){if(['Escape','Enter',' '].includes(e.key)){e.preventDefault();$('how').hidden=true;}return;}if(e.key==='Escape'&&LG&&st!=='run'){LG.close();return;}const k=e.key.toLowerCase(),b=document.activeElement&&document.activeElement.tagName==='BUTTON';if(['arrowleft','arrowright','a','d'].includes(k)||k===' '&&!b)e.preventDefault();if((k===' '||k==='enter')&&!b&&!e.repeat&&st==='run'&&phase==='clear'){goNext();return;}if((k===' '||k==='enter')&&!b&&!e.repeat&&(st==='menu'||st==='over')){e.preventDefault();begin();return;}keys[k]=1;if(['arrowleft','arrowright','a','d'].includes(k))tgt=null;});
+addEventListener('keydown',e=>{if(st==='run'&&!e.repeat&&['escape','p'].includes(e.key.toLowerCase())){e.preventDefault();paused?resume():pause();return;}if(paused)return;if(!$('how').hidden){if(['Escape','Enter',' '].includes(e.key)){e.preventDefault();$('how').hidden=true;}return;}if(e.key==='Escape'&&LG&&st!=='run'){LG.close();return;}const k=e.key.toLowerCase(),b=document.activeElement&&document.activeElement.tagName==='BUTTON';if(['arrowleft','arrowright','a','d'].includes(k)||k===' '&&!b)e.preventDefault();if((k===' '||k==='enter')&&!b&&!e.repeat&&st==='run'&&phase==='clear'){goNext();return;}if((k===' '||k==='enter')&&!b&&!e.repeat&&(st==='menu'||st==='over')){e.preventDefault();begin();return;}keys[k]=1;if(['arrowleft','arrowright','a','d'].includes(k))tgt=null;});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0;});
 document.addEventListener('touchmove',e=>{if(!(e.target.closest&&e.target.closest('#how')))e.preventDefault();},{passive:false});
 // ---- one step ----
@@ -510,9 +529,9 @@ function draw(){g.setTransform(1,0,0,1,0,0);if(shake>0)g.translate(rnd(-3,3)|0,r
   // blocks close and open between rooms
   let q=phase==='clear'?cl((lt-4.45)/.5,0,1):phase==='intro'&&st==='run'||phase==='council'?1-cl(lt/.45,0,1):0;if(q>0)for(let y=0,j=0;y<H;y+=18,j++)for(let x=0,i=0;x<W;x+=18,i++){const w=Math.round(18*cl(q*2-(i+j)%7/7,0,1));if(w>0)R('#170a12',x+(18-w)/2,y+(18-w)/2,w,w);}
   if(phase==='intro'&&st==='run'&&q>0)banner('LEVEL '+(lv+1+loop0*LV.length),LV[lv].n,YL);}
-let last=0,acc=0;
-function loop(n){const dt=Math.min(.1,(n-last)/1000||0);last=n;clock+=dt;acc+=dt;slow=Math.max(0,slow-dt);flash=Math.max(0,flash-dt);while(acc>=1/120){step(1/120*(slow>0&&!RM?.32:1));acc-=1/120;}for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=(q.gr||0)*dt;q.l-=dt;}parts=parts.filter(q=>q.l>0);draw();requestAnimationFrame(loop);}
-document.addEventListener('visibilitychange',()=>{last=performance.now();try{if(document.hidden){if(hush)hush.pause();}else if(snd&&AC){loud(true);AC.resume().catch(()=>{});}}catch(e){}});
+let last=0,acc=0,wasRun=false;
+function loop(n){const dt=Math.min(.1,(n-last)/1000||0);last=n;{const r=st==='run'&&!paused;if(r!==wasRun){wasRun=r;document.body.classList.toggle('run',r);}}if(st==='run'&&(paused||cd>0)){acc=0;cd=Math.max(0,cd-dt);draw();if(cd>0)banner('GET READY',String(Math.ceil(cd/.6)),YL);requestAnimationFrame(loop);return;}clock+=dt;acc+=dt;slow=Math.max(0,slow-dt);flash=Math.max(0,flash-dt);while(acc>=1/120){step(1/120*(slow>0&&!RM?.32:1));acc-=1/120;}for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=(q.gr||0)*dt;q.l-=dt;}parts=parts.filter(q=>q.l>0);draw();requestAnimationFrame(loop);}
+document.addEventListener('visibilitychange',()=>{last=performance.now();try{if(document.hidden){pause();if(hush)hush.pause();}else if(snd&&AC){loud(true);AC.resume().catch(()=>{});}}catch(e){}});
 // iOS can stop the sound after a call, an alarm or leaving the app: the next touch brings it back (lifting a finger is what iOS accepts).
 for(const n of['pointerdown','touchend','click'])addEventListener(n,()=>{if(snd&&AC&&(AC.state!=='running'||hush&&hush.paused)){loud(true);try{AC.resume().catch(()=>{});}catch(e){}}},true);
 if(location.protocol==='file:')window.__g={get s(){return{bt:B&&B.t,cen:B&&B.cen,lives,bi,st,t,score,px,obs,dodged,lv,phase,lt,lanes,loop0,shield,H,v:speed()};},set px(v){tgt=v;},begin,step,draw,god(){inv=9e9;},toCouncil(){lv=LV.length-1;phase='council';lt=0;B={k:-1};obs=[];},setLives(n){lives=n;},setLoop(n){loop0=n;},next(){goNext();},skip(p){phase=p;lt=0;obs=[];if(p==='run')lt=LV[lv].len*.6;}};
