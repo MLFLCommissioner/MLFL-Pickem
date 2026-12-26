@@ -397,7 +397,9 @@ function openPack(o) {
   const A = o.audio || {}, buzz = (ms) => { try { o.buzz && o.buzz(ms); } catch (e) {} };
   const snd = (n, q) => { q = q || {}; try { if (A.off && A.off()) return null; const c = A.ctx && A.ctx(), b = KIT.snd[n]; if (!c || !b || !b.buf) return null; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b.buf; s.playbackRate.value = q.r || 1; g.gain.value = (q.v == null ? 1 : q.v) * .9; s.connect(g); let out = g; if (q.p && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = clamp(q.p, -1, 1); g.connect(p); out = p; } out.connect(busOf(c)); const at = c.currentTime + (q.d || 0), V = (q.v == null ? 1 : q.v) * .9; if (q.g) { g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(V, at + .012); g.gain.setValueAtTime(V, at + q.g - .035); g.gain.linearRampToValueAtTime(0, at + q.g); s.start(at, q.o || 0, q.g + .02); } else s.start(at, b.lead + (q.o || 0)); A.used && A.used(b.buf.duration + (q.d || 0)); return { stop(t) { try { const k = c.currentTime; g.gain.cancelScheduledValues(k); g.gain.setValueAtTime(g.gain.value, k); g.gain.linearRampToValueAtTime(0, k + (t || .12)); s.stop(k + (t || .12) + .02); } catch (e) {} } }; } catch (e) { return null; } };
   const busOf = (c) => { if (KIT.bus && KIT.bus.context === c) return KIT.bus; const g = c.createGain(); try { const k = c.createDynamicsCompressor(); k.threshold.value = -5; k.knee.value = 5; k.ratio.value = 14; k.attack.value = .002; k.release.value = .14; g.connect(k); k.connect(c.destination); } catch (e) { g.connect(c.destination); } return KIT.bus = g; };
-  let riser = null;
+  let riser = null, tearV = null;
+  // The rip is one long sound faded up and down by how fast it's going, never cut into pieces.
+  const voice = (n) => { try { if (A.off && A.off()) return null; const c = A.ctx && A.ctx(), b = KIT.snd[n]; if (!c || !b || !b.buf || !c.createBiquadFilter) return null; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b.buf; s.loop = true; s.loopStart = .12; s.loopEnd = b.buf.duration - .15; f.type = 'lowpass'; f.frequency.value = 1500; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(busOf(c)); s.start(0, .15 + rnd()); let v0 = 0; return { set(v, fq, r) { const t = c.currentTime; A.used && A.used(.6); g.gain.setTargetAtTime(v, t, v > v0 ? .018 : .055); f.frequency.setTargetAtTime(fq, t, .035); s.playbackRate.setTargetAtTime(r, t, .06); v0 = v; }, stop(k) { try { const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, k || .03); s.stop(t + (k || .03) * 6); } catch (e) {} } }; } catch (e) { return null; } };
 
   // ---------------------------------------------------------------- camera and room
   const cam = { x: 0, y: 0, r: 0, z: new Spring(1, 1.8, .8), tr: 0, M: null, v: [0, 0, 0, 1] };
@@ -468,7 +470,7 @@ function openPack(o) {
   // ---------------------------------------------------------------- scene 1: off the shelf
   let ready = null, dealt = false;
   async function intro(first) {
-    const my = ++seq; phase = 'in'; pk.on = true; pk.tear = pk.to = pk.tv = 0; pk.auto = false; pk.strip = null; pk.split = false; pk.fade = 1; pk.curl = 22; pk.open.set(0); pk.glow.set(0); pk.trem = 0; pk.sway = 0; pk.sweep = -9; pk.gc = [1, .82, .5]; pk.lit = 1;
+    const my = ++seq; phase = 'in'; pk.on = true; pk.tear = pk.to = pk.tv = pk.sp = pk.tp = 0; pk.auto = false; pk.strip = null; pk.split = false; pk.fade = 1; pk.curl = 22; pk.open.set(0); pk.glow.set(0); pk.trem = 0; pk.sway = 0; pk.sweep = -9; pk.gc = [1, .82, .5]; pk.lit = 1;
     const G = PAL[KINDS[o.kind] || 'reg']; room({ a: mix3(hex(G.c), hex(G.glow), .5) }, .42, .1); hint.classList.remove('on'); skipB.classList.remove('on'); next.classList.remove('on'); sum.classList.remove('on'); ban.style.opacity = 0;
     const r = first && o.from; if (r && r.width) { pk.x.set(r.left + r.width / 2 - W / 2); pk.y.set(r.top + r.height / 2 - H / 2); pk.s.set(r.width / PW); pk.ry.set(0); pk.rx.set(0); pk.rz.set(0); pk.z.set(0); }
     else { pk.x.set(0); pk.y.set(-H * .5 - PH * .7); pk.s.set(ps * .92); pk.ry.set(-.9); pk.rx.set(.5); pk.rz.set(.22); pk.z.set(0); }
@@ -476,12 +478,12 @@ function openPack(o) {
     tw(.9, (u) => { pk.sweep = lerp(-1.8, 1.9, u); }, E.io2, .18); tw(1, (u) => { pk.sway = u; }, E.io2, .3);
     await wait(.62); if (my !== seq) return; phase = 'ready'; hint.classList.add('on');
   }
-  function startTear() { phase = 'tear'; hint.classList.remove('on'); pk.open.go(1, 1.6, .7); pk.glow.go(.75, 1.8, 1); }
+  function startTear() { phase = 'tear'; notch = 0; tearV = voice('rip'); hint.classList.remove('on'); pk.open.go(1, 1.6, .7); pk.glow.go(.75, 1.8, 1); }
   function autoTear(d) { if (pk.auto) return; pk.auto = true; const a = Math.max(pk.to, pk.tear); tw(d, (u) => { pk.to = lerp(a, 1.03, u); }, d > .4 ? E.io2 : E.out2); }
 
   // ---------------------------------------------------------------- scene 2: it gives way
   async function burst() {
-    const my = ++seq; phase = 'burst'; pk.tear = pk.to = 1.03;
+    const my = ++seq; phase = 'burst'; if (tearV) { tearV.stop(.025); tearV = null; } pk.tear = pk.to = 1.03;
     if (!dealt) { pk.glow.go(1.3, 1.4, .3); pk.trem = 1; hint.querySelector('span').textContent = 'Getting your cards'; hint.classList.add('on'); await ready; hint.classList.remove('on'); pk.trem = 0; if (my !== seq || dead) return; }
     if (!cards.length) return finish(true);
     const bt = TIER[best], hot = best === 'c' ? [1, .9, .66] : best === 'm' ? [1, .75, 1] : bt.a;
@@ -627,7 +629,7 @@ function openPack(o) {
     if (phase === 'end') return; phase = 'end'; ++seq; sum.classList.remove('on'); hint.classList.remove('on'); skipB.classList.remove('on'); if (!fail) snd('whoosh', { v: .5, r: .9 }); else if (pk.on && o.from && o.from.width) { const r = o.from; pk.x.go(r.left + r.width / 2 - W / 2, 2.4, 1); pk.y.go(r.top + r.height / 2 - H / 2, 2.4, 1); pk.s.go(r.width / PW, 2.4, 1); pk.open.go(0, 4, 1); pk.glow.go(0, 4, 1); }
     if (o.onLeave) o.onLeave(fail); cards.forEach((c, i) => { c.y.go(c.y.x + 90, 2, 1); c.s.go(c.s.x * .86, 2, 1); }); root.classList.add('bye'); tw(.3, null).then(() => close(fail)); setTimeout(() => close(fail), 700);
   }
-  function close(fail, gone) { if (dead) return; dead = true; cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); removeEventListener('resize', onSize); root.remove(); B.size(1, 1, 1); F.size(1, 1, 1); if (o.onClose) o.onClose(fail, gone); }
+  function close(fail, gone) { if (dead) return; dead = true; if (tearV) tearV.stop(); cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); removeEventListener('resize', onSize); root.remove(); B.size(1, 1, 1); F.size(1, 1, 1); if (o.onClose) o.onClose(fail, gone); }
 
   // ---------------------------------------------------------------- every frame
   let SH = {}, dprF = 2, dprB = .6, slowN = 0, slowT = 0;
@@ -649,7 +651,7 @@ function openPack(o) {
     // pack
     if (pk.on) {
       ['x', 'y', 'z', 'rx', 'ry', 'rz', 's', 'open', 'glow', 'dent'].forEach((k) => pk[k].step(dt));
-      const was = pk.tear; if (phase === 'tear') { pk.tear += (pk.to - pk.tear) * (1 - Math.exp(-dt * 26)); pk.tv = (pk.tear - was) / Math.max(dt, .004); pk.curl = lerp(24, 13, pk.tear); tearing(dt, was); if (pk.tear > .985) burst(); }
+      const was = pk.tear; if (phase === 'tear') { const q = pk.to * NOTCH, fl = Math.floor(q), stick = pk.auto ? 0 : 1 - sat((pk.sp - .5) / 1.1), aim = pk.to >= 1 ? pk.to : lerp(pk.to, (fl + smooth(.5, .95, q - fl)) / NOTCH, stick); pk.tear += (aim - pk.tear) * (1 - Math.exp(-dt * lerp(26, 48, stick))); pk.tv = (pk.tear - was) / Math.max(dt, .004); pk.sp += (Math.max(0, pk.to - pk.tp) / Math.max(dt, .004) - pk.sp) * (1 - Math.exp(-dt * 14)); pk.tp = pk.to; pk.curl = lerp(24, 13, pk.tear); tearing(dt, was); if (pk.tear > .985) burst(); }
       if (phase === 'ready') { const q = (real * .28) % 1; pk.sweep = lerp(-2.2, 2.4, q); }
       const sw = pk.sway, tr = pk.trem, tilt = phase === 'ready' || phase === 'in' ? 1 : .55; pk.M = M(pk.x.x + (tr ? rr(-2, 2) * tr : 0), pk.y.x + Math.sin(real * 1.5) * 6 * sw, pk.z.x, pk.rx.x + Math.sin(real * 1.05 + 1) * .055 * sw - ptr.ty.x * .30 * tilt, pk.ry.x + Math.sin(real * .82) * .15 * sw + ptr.tx.x * .42 * tilt, pk.rz.x + Math.sin(real * .63 + 2) * .014 * sw + (tr ? rr(-.01, .01) * tr : 0), pk.s.x);
       if (pk.strip) { const s = pk.strip; s.t += dt; s.vy += 1350 * dt * U; s.vx *= Math.exp(-dt * .9); s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; s.rz += pk.dir * 3.4 * dt; s.rx -= 4.2 * dt; s.ry += 2.2 * dt; s.a = 1 - smooth(.55, 1.05, s.t); if (s.a <= 0) pk.strip.off = true; }
@@ -667,10 +669,12 @@ function openPack(o) {
     for (let i = lights.length - 1; i >= 0; i--) { const q = lights[i]; q.t += dt; if (q.t >= q.d) lights.splice(i, 1); }
   }
   // sparks, foil and noise off the point where it is giving way
-  let grain = 0, tearN = 0;
+  const NOTCH = 44; let notch = 0, tearN = 0, zipI = 0;
   function tearing(dt, was) {
-    const sp = Math.abs(pk.tv), u = pk.dir > 0 ? pk.tear : 1 - pk.tear; if (pk.tear > .995 || pk.tear < .004) return; const p = onPack(u, TV, 16), cols = foilCols(); tearN += (pk.tear - was) * 74; while (tearN > 1) { tearN--; flakes(p[0], p[1], p[2], 1, cols, 330, { dir: -PI / 2 + pk.dir * .5, fan: 1.8 }); if (rnd() < .75) sparks(p[0], p[1], p[2], 1, [1, .86, .55], 520, { dir: -PI / 2 + pk.dir * .7, fan: 1.6, l: .7 }); }
-    pk.ry.v += pk.dir * sp * dt * 1.1; pk.rz.v += pk.dir * sp * dt * .35; grain -= dt; if (sp > .05 && grain <= 0) { grain = .034; const b = KIT.snd.rip; if (b && b.buf) snd('rip', { v: clamp(.22 + sp * .42, 0, .95), r: clamp(.86 + sp * .16, .86, 1.35) * rr(.96, 1.05), o: rr(.02, b.buf.duration - .2), g: .095, p: (u - .5) * .9 }); if ((tearing.b = (tearing.b || 0) + 1) % 2 === 0) buzz(4); }
+    const sp = Math.abs(pk.tv), u = pk.dir > 0 ? pk.tear : 1 - pk.tear; if (tearV) { const k = sat((pk.sp - .10) / 2.3); tearV.set(.62 * Math.pow(k, .85), 1500 + 9500 * sat(pk.sp / 2.2), .86 + .34 * sat(pk.sp / 2.8)); }
+    if (pk.tear > .995 || pk.tear < .004) return; const p = onPack(u, TV, 16), cols = foilCols(); tearN += (pk.tear - was) * 74; while (tearN > 1) { tearN--; flakes(p[0], p[1], p[2], 1, cols, 330, { dir: -PI / 2 + pk.dir * .5, fan: 1.8 }); if (rnd() < .75) sparks(p[0], p[1], p[2], 1, [1, .86, .55], 520, { dir: -PI / 2 + pk.dir * .7, fan: 1.6, l: .7 }); }
+    pk.ry.v += pk.dir * sp * dt * 1.1; pk.rz.v += pk.dir * sp * dt * .35;
+    const at = Math.floor(pk.tear * NOTCH + .08), n = at - notch; if (n > 0) { notch = at; const m = Math.min(n, 3), gap = Math.max(.012, Math.min(dt, .05) / m); for (let i = 0; i < m; i++) { zipI = (zipI + 1 + (rnd() * 4 | 0)) % 6; snd('zip' + (zipI + 1), { v: lerp(.95, .42, sat((pk.sp - .3) / 1.6)) * rr(.86, 1.06), r: lerp(.90, 1.24, pk.tear) * rr(.975, 1.025), d: i * gap, p: (u - .5) * .8 }); } buzz(5); if (pk.sp < 1) { flakes(p[0], p[1], p[2], 1, cols, 260, { dir: -PI / 2 + pk.dir * .4, fan: 1.6 }); pk.rz.v += pk.dir * .10; pk.dent.v += 1.2; } }
   }
   function render() {
     const lit = (l) => { SH = { uH: [W / 2, H / 2], uP: PER, uCam: cam.v, uT: real % 600 }; return l; };
@@ -726,7 +730,7 @@ function openPack(o) {
 }
 // ---- looks for the page parts: cards, hints, buttons, the title that slams in ----
 const CSS = `
-@font-face{font-family:MLFX;font-weight:900;font-style:italic;font-display:block;src:url(__BASE__mlfx.woff2?v=1) format('woff2')}
+@font-face{font-family:MLFX;font-weight:900;font-style:italic;font-display:block;src:url(__BASE__mlfx.woff2?v=2) format('woff2')}
 .mlopen.pfx{position:fixed;top:0;left:0;width:100vw;height:100dvh;z-index:9000;display:block;padding:0;margin:0;overflow:hidden;background:none;opacity:1;transition:none;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;color:#fff;font-family:Barlow,sans-serif;contain:strict}
 @supports not (height:100dvh){.mlopen.pfx{height:100vh}}
 .pfx canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -770,14 +774,14 @@ const CSS = `
 `;
 let styled = false; const style = () => { if (styled) return; styled = true; const s = document.createElement('style'); s.id = 'pfxcss'; s.textContent = CSS.replace('__BASE__', KIT.base); document.head.append(s); try { document.fonts.load('italic 900 40px MLFX'); } catch (e) {} };
 // ---- what the site calls ----
-const SOUNDS = ['lift', 'crk1', 'crk2', 'crk3', 'rip', 'burst', 'rise', 'tick', 'land', 'flip1', 'flip2', 'flip3', 'tink', 'whoosh', 'tray', 'stamp', 'sum', 'r_up', 'r_hit', 'coin', 'spin', 'l_up', 'l_hit', 'm_up', 'm_hit', 'u_up', 'u_hit'];
+const SOUNDS = ['lift', 'crk1', 'crk2', 'crk3', 'rip', 'zip1', 'zip2', 'zip3', 'zip4', 'zip5', 'zip6', 'burst', 'rise', 'tick', 'land', 'flip1', 'flip2', 'flip3', 'tink', 'whoosh', 'tray', 'stamp', 'sum', 'r_up', 'r_hit', 'coin', 'spin', 'l_up', 'l_hit', 'm_up', 'm_hit', 'u_up', 'u_hit'];
 // All the sounds come down as one small file: a list of names and sizes, then the clips end to end.
 function soundPack() { return KIT.pack = KIT.pack || fetch(KIT.base + 'snd.bin?v=' + VER).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => { const n = new DataView(b).getUint32(0, true), L = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), m = {}; let at = 4 + n; L.forEach(([k, z]) => { m[k] = b.slice(at, at + z); at += z; }); return m; }).catch(() => { KIT.pack = null; return {}; }); }
 function loadSound(n, ctx) {
   const k = KIT.snd[n] = KIT.snd[n] || {}; if (k.buf || k.busy || !ctx) return k.busy;
   return k.busy = soundPack().then((m) => { if (!m[n]) throw 0; return new Promise((ok, no) => { const p = ctx.decodeAudioData(m[n].slice(0), ok, no); if (p && p.catch) p.catch(no); }); }).then((buf) => { const d = buf.getChannelData(0); let i = 0; const top = Math.min(d.length, buf.sampleRate * .09 | 0); while (i < top && Math.abs(d[i]) < .0035) i++; k.lead = i >= top ? 0 : Math.max(0, i / buf.sampleRate - .001); k.buf = buf; k.busy = null; }).catch(() => { k.busy = null; });
 }
-const VER = '1';
+const VER = '2';
 let probe = null;
 // Can this phone do it at all? Checked once, with a tiny throwaway drawing.
 function supported() { if (probe != null) return probe; try { probe = !!(window.WebGL2RenderingContext && document.createElement('canvas').getContext('webgl2')); } catch (e) { probe = false; } return probe; }
