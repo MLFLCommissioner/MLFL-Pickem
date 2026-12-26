@@ -1835,6 +1835,17 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 /* Small cards: the picture gives up room when the play's name runs to two lines, so the name, player and serial number always fit. */
 .mlc.cmp .mlc-hero{flex:0 1 42%;height:auto;min-height:26%}
 .mlc.cmp>:not(.mlc-hero){flex-shrink:0}
+.nvi{display:none}.nvs{display:none}
+@media (max-width:640px){nav .wrap{gap:2px;padding:5px 8px;overflow:visible}nav .wrap a{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 1px 5px;border-radius:12px;font-size:clamp(.58rem,2.75vw,.7rem);line-height:1.1;letter-spacing:-.01em}.nvi{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.nvl{display:none}.nvs{display:block;white-space:nowrap}}
+.latebox{background:rgba(229,83,75,.16);border:2px solid #e5534b;border-radius:14px;padding:12px 14px;text-align:left;margin:4px 0}.latebox>b{display:block;font-size:1.05rem;color:#ff9a90;line-height:1.25}.latebox ul{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}.latebox li{display:grid;gap:1px;font-weight:700}.latebox li small{font-weight:500;opacity:.75;font-size:.8rem}.latebox p{margin:0;font-size:.86rem;line-height:1.4;opacity:.9}
+.dcheck.bad{background:rgba(229,83,75,.2);box-shadow:0 0 0 6px rgba(229,83,75,.09)}.dcheck.bad svg{stroke:#ff8f84}
+.ndtop{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;align-items:baseline;padding:12px 16px 4px}.ndtop span{font-size:.85rem;opacity:.75;font-variant-numeric:tabular-nums}
+.ndl{list-style:none;margin:0;padding:8px 12px 4px;display:grid;gap:8px}.ndl li{border:1px solid var(--line);border-left:4px solid #3fae6a;border-radius:12px;padding:10px 12px;display:grid;gap:8px}.ndl li.warm{border-left-color:#e0a92e}.ndl li.hot{border-left-color:#e5534b}
+.ndh{display:flex;align-items:center;gap:9px}.ndh>b{font-size:1.02rem}.ndc{margin-left:auto;font-weight:700;font-size:.86rem;font-variant-numeric:tabular-nums}.ndl li.ok .ndc{color:#2f9558}
+.ndn{display:flex;flex-wrap:wrap;gap:6px}.ndn span{font-size:.8rem;border-radius:8px;padding:4px 8px;background:color-mix(in srgb,#e0a92e 18%,transparent)}.ndn span.hot{background:color-mix(in srgb,#e5534b 20%,transparent)}
+.ndx{font-size:.8rem;opacity:.7}.ndb{display:flex;flex-wrap:wrap;gap:6px}.ndb .btn{min-height:36px;padding:6px 11px;font-size:.84rem}.ndb .btn.on{border-color:#e0a92e;box-shadow:inset 0 0 0 1px #e0a92e}.ndhelp{padding:4px 16px 12px}
+.bkauto{border:1px solid var(--line);border-left:4px solid #3fae6a;border-radius:12px;padding:10px 12px;margin:0 0 10px;display:grid;gap:4px}.bkauto .bar{margin-top:6px;flex-wrap:wrap}
+.rcneed{font-size:.8rem;line-height:1.4;margin-top:6px;opacity:.92}.rcfut{display:block;opacity:.8;margin-top:2px}.rcfut img,.rcfut svg{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
 body.stvon>*:not(#stevef){visibility:hidden!important}
 </style>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=4"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4"><meta name="apple-mobile-web-app-title" content="MLFL Pick'em">
@@ -2762,8 +2773,8 @@ const isAndroid=()=>/android/i.test(navigator.userAgent);
 // Shown at the very bottom of every page on phones, unless the site is already opened from the home screen.
 function a2hsShow(){const el=document.getElementById('a2foot');if(el)el.hidden=isStandalone()||!(isIOS()||isAndroid()||A2HS);}
 document.addEventListener('DOMContentLoaded',a2hsShow);window.addEventListener('load',a2hsShow);
-function doneBox(title,sub,bodyHtml){
-  $('#modal').innerHTML='<div class="overlay"><div class="dialog done" role="dialog" aria-modal="true"><div class="dcheck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div class="deyebrow">'+esc(sub)+'</div><h2>'+esc(title.replace(/\s*✓$/,''))+'</h2>'+bodyHtml+'<div class="bar dlg-bar"><button class="btn primary" id="dlg-no">OK</button></div></div></div>';
+function doneBox(title,sub,bodyHtml,warn){
+  $('#modal').innerHTML='<div class="overlay"><div class="dialog done" role="dialog" aria-modal="true"><div class="dcheck'+(warn?' bad':'')+'" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+(warn?'M12 5v9M12 18.5v.1':'M5 12.5l4.5 4.5L19 7.5')+'"/></svg></div><div class="deyebrow">'+esc(sub)+'</div><h2>'+esc(title.replace(/\s*✓$/,''))+'</h2>'+bodyHtml+'<div class="bar dlg-bar"><button class="btn primary" id="dlg-no">OK</button></div></div></div>';
   $('#dlg-no').onclick=()=>{$('#modal').innerHTML='';};$('#dlg-no').focus();
 }
 function confirmBox(title,bodyHtml,yesLabel,onYes){
@@ -2996,6 +3007,9 @@ function feedMorph(cur,next){
     if((el._h||el.outerHTML)!==h){const pin=el.classList.contains('pin');for(const at of [...nb.attributes])if(el.getAttribute(at.name)!==at.value)el.setAttribute(at.name,at.value);if(pin)el.classList.add('pin');morphKids(el,nb);}
     el._h=h;});}
 function morphHtml(el,h){if(!el.firstChild){el.innerHTML=h;return;}const t=document.createElement('template');t.innerHTML=h;morphKids(el,t.content);}
+// Phones: every tab fits across the bar, as a small picture over a short name. Wider screens keep the full names.
+const NAV_S={hof:'Hall',commish:'Commish'},NAV_P={picks:'<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 9l1.6 1.6L12.4 8M8 15.2l1.6 1.6 2.8-2.6M15 10h2M15 16h2"/>',standings:'<path d="M4 20.5v-7h5v7M9.5 20.5v-14h5v14M15 20.5V10h5v10.5M3 20.5h18"/>',futures:'<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',players:'<circle cx="9" cy="8" r="3.6"/><path d="M2.8 20c.4-3.8 2.9-6 6.2-6s5.8 2.2 6.2 6M15.6 4.8a3.5 3.5 0 010 6.4M17.6 14.4c2 .8 3.3 2.700 3.600 5.600"/>',cards:'<rect x="8.500" y="3.500" width="11.500" height="15.500" rx="2"/><path d="M5.600 6.500L3.900 7.100a1.600 1.600 0 00-1 2l3.500 10.100a1.600 1.600 0 002 1l2.400-.8M12 9.500l2.200-2.200 2.300 2.200-2.300 3.800z"/>',hof:'<path d="M3.500 8l4.300 3.700L12 5l4.200 6.700L20.500 8l-1.600 10.500H5.100z"/>',commish:'<path d="M12 3.200l7.500 2.800v5.300c0 4.600-3.200 7.800-7.500 9.500-4.300-1.700-7.500-4.900-7.500-9.500V6z"/><path d="M8.700 11.800l2.300 2.300 4.300-4.400"/>'};
+const NAV_I=k=>'<svg class="nvi" viewBox="0 0 24 24" aria-hidden="true">'+(NAV_P[k]||'')+'</svg>';
 function render(){
   const act=document.activeElement&&document.activeElement.id;
   S.isOwner=!!S.owner&&(S.view==='commish'||cmodeOn()||!(S.cfg&&gateOn()));
@@ -3006,7 +3020,7 @@ function render(){
   if(!tabs.some(t=>t[0]===S.view))S.view='picks';
   // The Commissioner tab only shows for the commissioner: signed in with the GitHub token on this device, or signed in as Tyler. #commish links still open it.
   const showC=!!S.owner||S.me==='tyler'||S.view==='commish';
-  $('#nav').innerHTML=tabs.filter(t=>t[0]!=='commish'||showC).map(t=>'<a href="#'+t[0]+'"'+(S.view===t[0]?' aria-current="page"':'')+'>'+t[1]+'</a>').join('');
+  $('#nav').innerHTML=tabs.filter(t=>t[0]!=='commish'||showC).map(t=>'<a href="#'+t[0]+'"'+(S.view===t[0]?' aria-current="page"':'')+' aria-label="'+t[1]+'">'+NAV_I(t[0])+'<span class="nvl">'+t[1]+'</span><span class="nvs">'+(NAV_S[t[0]]||t[1])+'</span></a>').join('');
   $('#season').textContent=((S.view==='picks'||S.view==='standings'||S.view==='futures')&&archSeason()?archSeason().id:curSeasonLabel())+' Season';
   const cm=S.cfg&&gateOn()&&cmodeOn()&&S.view!=='commish',me=$('#me'),showMe=S.cfg&&(cm||(gateOn()&&!S.isOwner&&(S.me||isVisitor())));me.hidden=!showMe;
   if(cm)me.innerHTML='Commissioner view · <button class="linkbtn" data-act="cmode">Turn off</button>';
@@ -3163,7 +3177,7 @@ function viewPicks(){
   h+='<div class="games">'+(liveOnly?liveG:games).map(([gid,g])=>gameCard(gid,g,n,sel,sub,draft,sent,sc,open,visible)).join('')+'</div>';
   h+=topCard(n,sel);
   h+=top3Card(n,sel,open);
-  h+='<div class="two">'+parlayCard(week,n,sel,sub,draft,sc,open,visible)+'<div class="stack">'+(canAdd?(S.owner?'<button class="btn primary" data-act="submit">'+(S.isOwner?'Submit '+esc(pname(sel))+"'s picks":'Confirm picks')+'</button>':'<button class="btn primary" data-act="getcode">Confirm picks</button>'):'')+totalsCard(n,sel,sc,sub)+'</div></div>';
+  h+='<div class="two">'+parlayCard(week,n,sel,sub,draft,sc,open,visible)+'<div class="stack">'+(n===S.cfg.currentWeek&&week.open!==false&&mayEdit(sel)?lateBox(lateLost(n,sel)):'')+(canAdd?(S.owner?'<button class="btn primary" data-act="submit">'+(S.isOwner?'Submit '+esc(pname(sel))+"'s picks":'Confirm picks')+'</button>':'<button class="btn primary" data-act="getcode">Confirm picks</button>'):'')+totalsCard(n,sel,sc,sub)+'</div></div>';
   h+='<div id="wkboard" class="sbanchor">'+weekTable(week,n)+'</div>';
   h+=weekRace(n,sel,week,games,visible);
   // Key, drawn with the same tiles the game cards use.
@@ -4751,6 +4765,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[873,'2026-12-25','All tabs fit across the phone screen. A clear warning names any game whose picks were too late to save. The Title race shows on Standings from Week 15, with what each player has to gain and which futures would help.'],
 [872,'2026-12-25','Small fixes behind the scenes'],
 [871,'2026-12-25','Play-by-play: when the kicking team recovers a fumble or muff, the play leads with who recovered it, then who forced it and who fumbled. Recovered fumbles show what the play is worth to the player who got the ball.'],
 [870,'2026-12-25','Play-by-play: fumbles now say who recovered them and for which team. A punt or kickoff fumble the kicking team recovers also shows in Main.'],
@@ -8024,9 +8039,9 @@ function viewPlayers(){
   return h;
 }
 /* ---------- Title race (clinch / elimination) ---------- */
-// From Wild Card week on: each player's best possible finish = points now + the most every remaining playoff game
+// From Week 15 on: each player's best possible finish = points now + the most every remaining playoff game
 // could still give them (double points, +6 for both picks) + a parlay that can still hit + futures whose team is
-// still alive. Teams count as alive unless we know they're out, and players with no picks yet are assumed to make
+// still alive, plus the most MVP picks can give (three lone picks at #1-3: 22 a week). Teams count as alive unless we know they're out, and players with no picks yet are assumed to make
 // them, so "eliminated" and "clinched" are only shown when they're certain.
 const ROUND_GAMES={'Wild Card':6,'Divisional':4,'Conference Championships':2,'Super Bowl':1};
 function teamsOut(){
@@ -8037,16 +8052,24 @@ function teamsOut(){
     if(i>=1)[...AFC,...NFC].forEach(t=>{if(!inR.has(t))out.add(t);});});
   return out;
 }
+const RACE_FROM=15;
+// The most MVP points a week can still give: #1, #2 and #3 (5, 3 and 3), doubled if nobody else picked them.
+function mvpMost(week,w){const ids=(w&&w.t3&&w.t3.ids)||null,all=week&&S.dl&&Object.values(week.games||{}).every(g=>kicked(g)||pastDeadline(g));return all?[10,6,6].slice(0,(ids||[]).length).reduce((a,b)=>a+b,0):22;}
 function raceData(){
-  const post=Object.keys(S.weeks).map(Number).filter(n=>S.weeks[n].round);
-  if(!post.length)return null;
+  const post=Object.keys(S.weeks).map(Number).filter(n=>S.weeks[n].round),reg=Object.keys(S.weeks).map(Number).filter(n=>!S.weeks[n].round),lastReg=Math.max(0,...reg);
+  if(!post.length&&lastReg<RACE_FROM)return null;
+  // Every week still to be played or finished, then the playoff rounds.
+  const left=[];reg.forEach(n=>left.push([n,S.weeks[n],16,1]));if(!post.length)for(let n=lastReg+1;n<=18;n++)left.push([n,null,16,1]);
+  ROUNDS.forEach((rd,i)=>{const n=post.find(x=>S.weeks[x].round===rd);left.push([n!=null?n:19+i,n!=null?S.weeks[n]:null,ROUND_GAMES[rd],2]);});
   const cs=computeSeason(S.cfg,S.weeks,S.entries),fr=S.cfg.futuresResult||{},out=teamsOut();
+  const mvpLeft=(n,w)=>t3On(n)&&!(w&&(w.t3top||w.t3settle===false)),crownLeft=(n,w)=>!w||!weekComplete(w)||(!(cs.winners[n]||[]).length&&mvpLeft(n,w));
   const rows=cs.list.map(r=>{
     let max=r.points;
-    ROUNDS.forEach(rd=>{
-      const n=post.find(x=>S.weeks[x].round===rd),week=n!=null?S.weeks[n]:null;
-      if(!week){max+=ROUND_GAMES[rd]*6+(ROUND_GAMES[rd]>=5?20:0);return;}
-      const w=subWeek(r.key,n),mult=weekMult(week);
+    left.forEach(([n,week,ng,mult])=>{
+      const w=week?subWeek(r.key,n):null;
+      if(mvpLeft(n,week))max+=mvpMost(week,w);
+      if(!week){max+=ng*3*mult+(ng>=5?20:0);return;}
+      if(weekComplete(week))return;
       Object.entries(week.games||{}).forEach(([gid,g])=>{
         if(g.nc||gscore(g,true))return;
         const pk=(w&&w.p&&w.p[gid])||{};
@@ -8066,9 +8089,9 @@ function raceData(){
     const f=S.entries[r.key]&&S.entries[r.key].futures;
     [['afc',10],['nfc',10],['sb',20]].forEach(([k,v])=>{if(fr[k])return;const t=f&&f.at&&f[k];if(t&&!out.has(t))max+=v;});
     // Chase the Crown: best case, they win every round left and keep the streak going.
-    {const left=ROUNDS.filter(rd=>{const n=post.find(x=>S.weeks[x].round===rd);return n==null||!weekComplete(S.weeks[n]);}).length,
+    {const L=left.filter(([n,w])=>n>=CROWN_FROM&&crownLeft(n,w)).length,
       ws=Object.keys(cs.winners||{}).map(Number).filter(x=>(cs.winners[x]||[]).length).sort((a,b)=>b-a),m=ws[0],st=m!=null&&m>=CROWN_FROM-1&&cs.winners[m].includes(r.key)?(r.crownBy[m]||0):0;
-      max+=left*st+left*(left+1)/2;}
+      max+=L*st+L*(L+1)/2;}
     return {key:r.key,name:r.name,now:r.points,points:r.points,won:r.won,cpp:r.cpp,max};
   });
   const lead=Math.max(...rows.map(r=>r.now));
@@ -8079,22 +8102,26 @@ function raceData(){
     r.need=Math.max(0,lead-r.now);
   });
   const done=ROUNDS.every(rd=>{const n=post.find(x=>S.weeks[x].round===rd);return n!=null&&weekComplete(S.weeks[n]);});
-  return {rows,lead,done};
+  // What it takes to catch the leader: points to make up, over how many weeks, and the futures he has that the leader doesn't.
+  const wl=left.filter(([,w])=>!w||!weekComplete(w)).length,top=rows[0],fu=k=>{const f=S.entries[k]&&S.entries[k].futures;return f&&f.at?f:{};};
+  rows.forEach(r=>{r.wl=wl;r.fut=r===top?[]:[['afc','AFC',10],['nfc','NFC',10],['sb','Super Bowl',20]].filter(([k])=>!fr[k]&&fu(r.key)[k]&&!out.has(fu(r.key)[k])&&fu(r.key)[k]!==fu(top.key)[k]).map(([k,l,v])=>({t:fu(r.key)[k],l,v}));});
+  return {rows,lead,done,wl,playoffs:!!post.length};
 }
 function raceCard(){
   const d=raceData();if(!d||d.done)return '';
-  const top=Math.max(1,...d.rows.map(r=>r.max)),lo=Math.min(...d.rows.map(r=>r.now)),base=Math.max(0,lo-10),pc=v=>((v-base)/(top-base)*100).toFixed(1);
-  const champ=d.rows.find(r=>r.clinch==='title');
+  const po=d.playoffs,top=po?Math.max(1,...d.rows.map(r=>r.max)):d.lead,lo=Math.min(...d.rows.map(r=>r.now)),base=Math.max(0,po?lo-10:lo-Math.max(10,(d.lead-lo)*.6)),pc=v=>((v-base)/(top-base)*100).toFixed(1);
+  const champ=d.rows.find(r=>r.clinch==='title'),wks=d.wl===1?'1 week':d.wl+' weeks';
   const rows=d.rows.map((r,i)=>{
-    const st=r.clinch==='title'?['Clinched the title','cl']:r.clinch==='tie'?['Clinched at least a tie on points','cl']:r.out?['Eliminated','el']:i===0?['Leading','ld']:r.need===0?['Tied · '+(stTieWhy(d.rows[i-1],r)||'even')+(stTieWhy(d.rows[i-1],r)?' tiebreak':''),'al']:['Alive · '+r.need+' back','al'];
+    const st=r.clinch==='title'?['Clinched the title','cl']:r.clinch==='tie'?['Clinched at least a tie on points','cl']:r.out?['Eliminated','el']:i===0?[po?'Leading':'Leading · '+r.now,'ld']:r.need===0?['Tied · '+(stTieWhy(d.rows[i-1],r)||'even')+(stTieWhy(d.rows[i-1],r)?' tiebreak':''),'al']:[po?'Alive · '+r.need+' back':r.now+' · '+r.need+' back','al'];
     const pos=stRank(d.rows,i);
     return '<li class="rc '+st[1]+(pos===2?' p2':pos===3?' p3':'')+'"><div class="rch"><span class="lbname">'+stAv(r.key,r.name)+esc(r.name)+(r.key===S.me?' <small>(you)</small>':'')+'</span><span class="rcst">'+esc(st[0])+'</span></div>'+
-      '<div class="rctrack"><span class="rcnow" style="width:'+pc(r.now)+'%"></span><span class="rcpot" style="left:'+pc(r.now)+'%;width:'+(pc(r.max)-pc(r.now)).toFixed(1)+'%"></span><i class="rclead" style="left:'+pc(d.lead)+'%"></i></div>'+
-      '<div class="rcnums"><span>'+r.now+' now</span><span>best case '+r.max+'</span></div></li>';}).join('');
+      '<div class="rctrack"><span class="rcnow" style="width:'+pc(r.now)+'%"></span>'+(po?'<span class="rcpot" style="left:'+pc(r.now)+'%;width:'+(pc(r.max)-pc(r.now)).toFixed(1)+'%"></span><i class="rclead" style="left:'+pc(d.lead)+'%"></i>':'')+'</div>'+
+      (po?'<div class="rcnums"><span>'+r.now+' now</span><span>best case '+r.max+'</span></div>':'')+(r.out||r.clinch||champ?'':i===0?(d.rows[1]?'<div class="rcneed">Up '+(r.now-d.rows[1].now)+' on '+esc(d.rows[1].name)+' with '+wks+' to go</div>':''):
+      '<div class="rcneed">'+(r.need?(d.wl>1?'Needs to gain about '+(Math.round(r.need/d.wl*10)/10)+' a week on ':'Needs to gain '+r.need+' this week on ')+esc(d.rows[0].name):'Level with '+esc(d.rows[0].name)+' with '+wks+' to go')+(r.fut.length?'<span class="rcfut">Futures that would help: '+r.fut.map(f=>logo(f.t)+'<b>'+esc(f.t)+'</b> '+f.l+' +'+f.v).join(' · ')+'</span>':'')+'</div>')+'</li>';}).join('');
   const alive=d.rows.filter(r=>!r.out).length;
   return '<section class="dcard race"><div class="thead">Title race</div><div class="tnote">'+(champ?esc(champ.name)+' can\'t be caught.':alive+' still alive for the title')+'</div><ol class="rclist">'+rows+'</ol>'+
-    '<div class="pfkey"><span><i class="k"></i>Points now</span><span><i class="k pot"></i>Still possible</span><span><i class="k ldl"></i>Leader\'s total</span></div>'+
-    '<div class="dfoot">Best case = every remaining playoff pick hits (double points), a parlay that can still hit, and futures whose team is still alive. A bar that can\'t reach the leader\'s line is eliminated.</div></section>';
+    (!po?'<div class="dfoot">Counts finished games so far. Best-case totals and eliminations show up here once the playoffs start.</div></section>':'<div class="pfkey"><span><i class="k"></i>Points now</span><span><i class="k pot"></i>Still possible</span><span><i class="k ldl"></i>Leader\'s total</span></div>'+
+    '<div class="dfoot">Best case = every remaining pick hits (double points in the playoffs), every parlay that can still hit, the most MVP points, the crown every week, and futures whose team is still alive. A bar that can\'t reach the leader\'s line is eliminated.</div></section>');
 }
 /* ---------- Futures ---------- */
 // Futures as one card per player: AFC, NFC and Super Bowl picks with logos, and a check or cross once decided.
@@ -8365,7 +8392,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=872,SITE_UPDATED='2026-12-25',SITE_NOTE='Small fixes behind the scenes';
+const SITE_VERSION=873,SITE_UPDATED='2026-12-25',SITE_NOTE='All tabs fit across the phone screen. A clear warning names any game whose picks were too late to save. The Title race shows on Standings from Week 15, with what each player has to gain and which futures would help.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
@@ -8466,9 +8493,14 @@ function relaySend(n,k,c){
     if(r.ok&&j.ok&&j.entry){
       S.entries[k]=S.entries[k]||{};S.entries[k].weeks=S.entries[k].weeks||{};S.entries[k].weeks[n]=j.entry;
       if(c.t3){delete S.t3d[draftKey(n,k)];ls.del('mlfl.t3d.'+draftKey(n,k));ls.del('mlfl.t3s.'+draftKey(n,k));}
-      delete S.drafts[draftKey(n,k)];ls.del('mlfl.draft.'+draftKey(n,k));clearSent(n,k);requestRender(true);
-      const a=j.added||{},sk=(j.skipped||[]).length,np=a.picks||0,nl=((j.entry.parlay||[]).length);
-      doneBox('Picks locked ✓',wname(n)+' · '+pname(k),'<div class="dsum"><div class="dtile"><b>'+np+'</b><span>pick'+(np===1?'':'s')+' locked</span></div>'+(c.par||a.legs?'<div class="dtile'+(a.legs?' gold':'')+'"><b>'+nl+'/5</b><span>parlay legs</span></div>':'')+(a.t3?'<div class="dtile gold"><b>'+j.entry.t3.ids.length+'/3</b><span>MVP picks</span></div>':'')+'</div>'+(sk?'<p class="dnote"><strong>'+sk+' pick'+(sk===1?' was':'s were')+' too late</strong> (that game already locked) and '+(sk===1?'wasn\'t':'weren\'t')+' saved.</p>':'')+'<p class="dnote">Saved to the league. No need to text the commissioner. Everyone sees them once each game\'s picks lock.</p>');
+      delete S.drafts[draftKey(n,k)];ls.del('mlfl.draft.'+draftKey(n,k));clearSent(n,k);
+      // Everything the relay turned away joins what this phone already knew was locked, with the games named.
+      const L=(c.lost||[]).slice();(j.skipped||[]).forEach(q=>{const [gid,m]=String(q).split('|'),g=S.weeks[n].games[gid];if(!g)return;const w=m==='s'?'spread':'over/under',z=L.find(y=>y.gid===gid);if(z){if(!z.m.includes(w))z.m.push(w);}else L.push({gid,g,m:[w],x:c.p[gid]||{}});});
+      // Not kicked off yet: keep those picks on this phone, so they're still there if late picks get turned on.
+      {const keep=L.filter(z=>!kicked(z.g)&&z.x&&(z.x.s||z.x.o));if(keep.length){const d=getDraft(n,k);keep.forEach(z=>{d.p[z.gid]=Object.assign({},z.x,d.p[z.gid]||{});});keepDraft(n,k);}}
+      requestRender(true);
+      const a=j.added||{},sk=L.length?0:(j.skipped||[]).length,np=a.picks||0,nl=((j.entry.parlay||[]).length);
+      doneBox(L.length?'Some picks were not saved':'Picks locked ✓',wname(n)+' · '+pname(k),lateBox(L,true)+'<div class="dsum"><div class="dtile"><b>'+np+'</b><span>pick'+(np===1?'':'s')+' locked</span></div>'+(c.par||a.legs?'<div class="dtile'+(a.legs?' gold':'')+'"><b>'+nl+'/5</b><span>parlay legs</span></div>':'')+(a.t3?'<div class="dtile gold"><b>'+j.entry.t3.ids.length+'/3</b><span>MVP picks</span></div>':'')+'</div>'+(sk?'<p class="dnote"><strong>'+sk+' pick'+(sk===1?' was':'s were')+' too late</strong> (that game already locked) and '+(sk===1?'wasn\'t':'weren\'t')+' saved.</p>':'')+'<p class="dnote">Saved to the league. No need to text the commissioner. Everyone sees them once each game\'s picks lock.</p>',!!L.length);
       return;}
     if(j&&j.error&&(r.status===401||r.status===409)){doneBox('Picks not saved',wname(n)+' · '+pname(k),'<p>'+esc(j.error)+'</p>');const d=$('#modal .dcheck');if(d)d.remove();return;}
     throw new Error('relay '+r.status);
@@ -8565,8 +8597,16 @@ function histDiff(old){
 // Preseason checklist (Commissioner > History and restore > Download checklist).
 // KEEP THIS UP TO DATE: when a feature, robot, relay table or outside service is added or changed, add it to the list below.
 const PRESEASON_TXT="MLFL Pick'em: check before the season starts\n=============================================\nCopy everything below the line and send it to Claude. Attach your newest relay backup and your relay worker file (mlfl-relay-worker.js) to the same message.\n\n----------------------------------------------------------------\n\nHi Claude. I'm Tyler, the commissioner of the MLFL pick'em league. The new NFL season is coming up. Please check that everything is ready before Week 1, fix what is broken, and tell me what needs me.\n\nHow it is set up:\n- Site: https://mlflcommissioner.github.io/MLFL-Pickem/ (one index.html file).\n- GitHub repo: MLFLCommissioner/MLFL-Pickem. It holds the site, data.json, players.json, the card files and the robots in .github/workflows. Please add the repo to this session.\n- Relay: a Cloudflare Worker with a D1 database. It keeps tokens, cards, player and team cards, trades, achievements, play chat and announcements. Its code is not on GitHub. My copy of the worker file and my latest relay backup are attached.\n- Players: Ron, Josh, Thomas, Steve, Charlie and me (Tyler).\n\nPlease check:\n1. Robots. Are all four GitHub Actions workflows (Update final scores, Top 3 rankings, Cards, Set up next week) turned on? GitHub turns them off after 60 days with no activity. Tell me exactly where to tap to turn them back on.\n2. Data sources. Do the ESPN endpoints the site and robots use (scoreboard, game summary, play-by-play, rosters, injuries, headshots, logos) still answer in the same shape? Does the odds board still build from DraftKings lines?\n3. New season. Walk me through Start a new season in Commissioner Settings. Make sure last season is kept, standings and weekly winners reset, and the Week 1 board builds.\n4. Schedule. Week 1 date, Thursday, Wednesday and holiday games, international games, bye weeks, and the playoff rounds and Super Bowl week.\n5. Rosters and cards. Players who retired, changed teams or are rookies. New player cards build, ratings and headshots look right, and the card set and pack odds make sense for the new season.\n6. Relay. Compare my attached worker file with what the site expects: the achievement allowlist, tokens, packs, trades and chat. Look through my backup to make sure nothing is missing. If the relay needs changes, send me the full file to paste into Cloudflare myself.\n7. Council announcements. Update any token or pack amounts that are out of date.\n8. Sign-in. Every player can still sign in with their passkey, and visitors only see what they should.\n9. Limits. The odds service plan and the Cloudflare free limits are still enough for a season.\n10. Full test. Run the whole site on a test copy (picks, parlays, MVP picks, live scores and play-by-play, packs, binder, trades, achievements, Season Wrapped, visitor view, commissioner tools) and fix anything broken.\n11. Anything newer. Read the CHANGELOG list in index.html for everything added since this checklist was written, and check those features too.\n12. Player ratings. Our ratings copy the Real app's (boxStats in index.html, refit in Weeks 14-15 of 2026 from Real's per-play numbers). After Week 1, I'll send screenshots of Real's top 10 and their Performance rating lists (Real's website blocks you from signing in, so screenshots are the way). Compare them with ours and refit anything Real changed. Plays are also scaled by ESPN's win probability (out.sf in fgPlays), so check that ESPN still sends winprobability in the game summary.\n\nHow I like you to work:\n- Show me a preview of anything I will see, and wait for me to say \"send it\" before you put it live.\n- Never ask me to paste tokens, keys or passwords, and never show anyone's passkey.\n- Keep the relay code off GitHub. Send me the file and I will paste it into Cloudflare.\n- With each update, bump the site version and add a changelog entry.\n- At the end, give me a short list of anything I still have to do myself.\n";
+// The relay copies its own database early every Tuesday and keeps the last 8 copies.
+function autoBkHtml(){
+  if(!S.bkA){S.bkA={at:Date.now()};cdPost({chat:'backup',list:1}).then(j=>{S.bkA=j;requestRender();}).catch(()=>{S.bkA={err:1};requestRender();});}
+  const A=S.bkA,L=A.l||[],w=t=>chi(t,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  if(A.err)return '<p class="muted small">Automatic backups: sign in with your passkey on this device to see them.</p>';
+  if(!A.l)return '<p class="muted small">Checking the automatic backups…</p>';
+  return '<div class="bkauto"><b>'+(L.length?'✓ Backs itself up every Tuesday':'Automatic backup is on')+'</b><small>'+(L.length?'Last one '+esc(w(L[0].id))+' · '+Number(L[0].n).toLocaleString()+' rows. The last 8 are kept.':'The first copy is being made.')+'</small>'+(L.length?'<div class="bar"><select id="bkpick" class="btn" aria-label="Which automatic backup">'+L.map(r=>'<option value="'+r.id+'">'+esc(w(r.id))+'</option>').join('')+'</select><button class="btn" data-act="autobk">Download it</button></div>':'')+'</div>';
+}
 function adminBackup(){
-  return '<h4 class="sub">Back up the relay</h4><p class="muted small">Saves everything the relay keeps (tokens, cards, player and team cards, trades, achievements, play chat, announcements) as one file on this device. GitHub has no copy of these, so keep the file somewhere safe. Do it at least once a season.</p><div class="bar"><button class="btn primary" data-act="relaybk">Download backup</button><span class="muted small" id="bkinfo"></span></div>'+
+  return '<h4 class="sub">Back up the relay</h4><p class="muted small">Saves everything the relay keeps (tokens, cards, player and team cards, trades, achievements, play chat, announcements) as one file on this device. GitHub has no copy of these, so keep the file somewhere safe.</p>'+autoBkHtml()+'<div class="bar"><button class="btn primary" data-act="relaybk">Download one now</button><span class="muted small" id="bkinfo"></span></div>'+
     '<h4 class="sub">Before next season</h4><p class="muted small">Before Week 1, download this checklist. It has a message ready to send to Claude so everything gets checked and fixed: the robots, scores, rosters, cards, the relay and a full test. Send it with your newest backup and relay file.</p><div class="bar"><button class="btn" data-act="preseason">Download checklist</button></div>';
 }
 function adminRest(){
@@ -8585,9 +8625,31 @@ function pkCell(p){
   if(on&&pw)return '<span class="pkshow sm">'+esc(pw)+'</span><button class="btn" data-act="pkhide" data-k="'+esc(p.key)+'">Hide</button><button class="btn" data-act="pkcopy" data-k="'+esc(p.key)+'">Copy</button>';
   return '<span class="muted">••••••••</span><button class="btn" data-act="pkreveal" data-k="'+esc(p.key)+'">Reveal</button>';
 }
+// Who still needs what: what each player is missing at every lock still to come (counts only, never which way anyone picked),
+// with a reminder to their phone, late picks and unlock on the same row.
+function needData(n){
+  const week=S.weeks[n],now=Date.now(),G=sortedGames(week).filter(([,g])=>g.sp!=null||g.tot!=null),T={};
+  G.forEach(([gid,g])=>{const t=S.dl.get(g);if(t!=null)(T[t]=T[t]||[]).push([gid,g]);});
+  const Ts=Object.keys(T).map(Number).sort((x,y)=>x-y),main=Ts.length?Ts.reduce((x,y)=>T[y].length>T[x].length||(T[y].length===T[x].length&&y>x)?y:x):0;
+  const rows=players().map(p=>{const w=subWeek(p.key,n),pk=(w&&w.p)||{};let have=0,all=0;const at=[],lost=[];
+    G.forEach(([gid,g])=>{const x=pk[gid]||{};if(g.sp!=null){all++;if(x.s)have++;}if(g.tot!=null){all++;if(x.o)have++;}});
+    Ts.forEach(t=>{const m=T[t].map(([gid,g])=>[g,(g.sp!=null&&!(pk[gid]||{}).s?1:0)+(g.tot!=null&&!(pk[gid]||{}).o?1:0)]).filter(z=>z[1]);if(!m.length)return;
+      const open=m.filter(z=>!kicked(z[0])&&(t>now||lateAllowed(n,p.key))),c=open.reduce((q,z)=>q+z[1],0);if(c)at.push({t,c});m.filter(z=>!open.includes(z)).forEach(z=>lost.push(z[0]));});
+    let legs=0,mvp=0;if(main>now||lateAllowed(n,p.key)){if(hasParlay(week)&&scoreWeek(week,w,false).parlayState!=='miss')legs=Math.max(0,5-((w&&w.parlay)||[]).length);if(t3On(n)&&main>now)mvp=Math.max(0,3-((w&&w.t3&&w.t3.ids)||[]).length);}
+    return {p,w,have,all,at,lost,legs,mvp,todo:at.reduce((q,z)=>q+z.c,0)+legs+mvp};});
+  return {rows,next:Ts.find(t=>t>now)||0,main};
+}
+function untilTxt(ms){const m=Math.max(1,Math.round(ms/60000)),h=Math.floor(m/60),d=Math.floor(h/24);return d>1?d+' days':h>=1?h+'h'+(h<12&&m%60?' '+m%60+'m':''):m+' min';}
 function adminPicks(n){
-  const week=S.weeks[n];if(!week)return '';
-  return '<section class="card"><h3>Who has picked · '+esc(wname(n))+'</h3><div class="tw"><table><thead><tr><th>Player</th><th class="l">Picks</th><th class="l">Late picks</th></tr></thead><tbody>'+players().map(p=>{const w=subWeek(p.key,n),lt=lateAllowed(n,p.key);return '<tr><td>'+esc(p.name)+'</td><td class="l">'+(w?'Submitted <button class="btn" data-act="unlock" data-k="'+esc(p.key)+'">Unlock</button>':'<span class="muted">Not submitted</span>')+'</td><td class="l">'+(lt?'<span class="pkbtns"><strong>Allowed</strong><button class="btn" data-act="togglelate" data-k="'+esc(p.key)+'">Turn off</button></span>':'<button class="btn" data-act="togglelate" data-k="'+esc(p.key)+'">Allow</button>')+'</td></tr>';}).join('')+'</tbody></table></div><p class="pad muted small">To enter picks for someone by hand, open Picks and choose their name. Unlock lets you change their picks and submit again.</p><p class="pad muted small"><strong>Late picks</strong> let one player keep picking after the lock (30 minutes before each day\'s first game). Games still close at kickoff. Others\' picks for locked games are already visible, so only allow it when you trust it\'s fair. It lasts for this week until you turn it off.</p></section>';
+  const week=S.weeks[n];if(!week)return '';const D=needData(n),cur=n===S.cfg.currentWeek,day=t=>chi(t,{weekday:'short',hour:'numeric',minute:'2-digit'}),left=D.rows.filter(r=>r.todo).length;
+  const plr=(c,w)=>c+' '+w+(c===1?'':'s');
+  return '<section class="card need"><h3>Who still needs picks · '+esc(wname(n))+'</h3><div class="ndtop"><b>'+(D.next?(left?plr(left,'player')+' not done':'Everyone is all in ✓'):'Every game is locked')+'</b>'+(D.next?'<span>Next lock '+esc(day(D.next))+' · in '+untilTxt(D.next-Date.now())+'</span>':'')+'</div><ul class="ndl">'+
+    D.rows.slice().sort((x,y)=>(y.todo>0)-(x.todo>0)||y.todo-x.todo).map(r=>{const k=esc(r.p.key),lt=lateAllowed(n,r.p.key),soon=r.at.length&&r.at[0].t-Date.now()<864e5;
+      return '<li class="'+(r.todo?(soon?'hot':'warm'):'ok')+'"><div class="ndh">'+stAv(r.p.key,r.p.name)+'<b>'+esc(r.p.name)+'</b><span class="ndc">'+(r.todo||!r.have?r.have+' of '+r.all:D.next?'All in ✓':'Done')+'</span></div>'+
+        (r.todo?'<div class="ndn">'+r.at.map(z=>'<span'+(z.t-Date.now()<864e5?' class="hot"':'')+'><b>'+plr(z.c,'pick')+'</b> by '+esc(day(z.t))+'</span>').join('')+(r.mvp?'<span><b>'+plr(r.mvp,'MVP pick')+'</b> by '+esc(day(D.main))+'</span>':'')+(r.legs?'<span><b>'+plr(r.legs,'parlay leg')+'</b> by '+esc(day(D.main))+'</span>':'')+'</div>':'')+
+        (r.lost.length?'<div class="ndx">Missed: '+esc(r.lost.map(g=>g.away+' vs '+g.home).join(', '))+'</div>':'')+
+        '<div class="ndb">'+(r.todo&&cur?'<button class="btn primary" data-act="nudge" data-k="'+k+'">🔔 Remind</button>':'')+'<button class="btn'+(lt?' on':'')+'" data-act="togglelate" data-k="'+k+'">Late picks: '+(lt?'on':'off')+'</button>'+(r.w?'<button class="btn" data-act="unlock" data-k="'+k+'">Unlock</button>':'')+'</div></li>';}).join('')+'</ul>'+
+    '<details class="ndhelp"><summary class="muted small">What the buttons do</summary><p class="muted small"><strong>Remind</strong> sends a notification to their phone with what they still need and when it locks, at most once an hour. If they don\'t have notifications on, it copies a message for you to text instead.</p><p class="muted small"><strong>Late picks</strong> let one player keep picking after the lock (30 minutes before each day\'s first game). Games still close at kickoff. Others\' picks for locked games are already visible, so only allow it when you trust it\'s fair. It lasts for this week until you turn it off.</p><p class="muted small"><strong>Unlock</strong> lets you change their picks and submit again. To enter picks for someone by hand, open Picks and choose their name.</p></details></section>';
 }
 // Commissioner: set or remove anyone's picture (uses this device's GitHub sign-in).
 function adminPics(){
@@ -8622,6 +8684,22 @@ async function oddsData(urlFn){
   try{const r=await fetch(urlFn(key));const t=await r.text();if(!r.ok){toast('The odds service answered with an error ('+r.status+'). Check the key.');return null;}return t;}
   catch(e){toast('This page could not reach the odds service. Use the links below and paste the result instead.');return null;}
 }
+// Picks someone made but hadn't confirmed when the game locked. They can't be sent, so say so, loudly, before and after confirming.
+function lateLost(n,k){
+  const week=S.weeks[n];if(!week)return [];const d=getDraft(n,k),sub=subWeek(k,n),pend=pendingFor(n,k),out=[];
+  const legs=(d.parlay||[]).filter(Boolean).map(c=>c.split('|')),have=((sub&&sub.parlay)||[]).concat(pend.legs||[]);
+  sortedGames(week).forEach(([gid,g])=>{if(!started(g))return;
+    const l=Object.assign({},(sub&&sub.p&&sub.p[gid])||{},pend.p[gid]||{}),x=d.p[gid]||{},m=[];
+    if(g.sp!=null&&x.s&&!l.s)m.push('spread');if(g.tot!=null&&x.o&&!l.o)m.push('over/under');
+    if(legs.some(z=>z[0]===gid&&!have.some(h=>h.g===gid&&h.m===z[1])))m.push('parlay leg');
+    if(m.length)out.push({gid,g,m,x});});
+  return out;
+}
+function lateBox(L,after){
+  if(!L.length)return '';const one=L.length===1,wait=L.some(z=>!kicked(z.g));
+  return '<div class="latebox" role="alert"><b>'+(after?'NOT saved: ':'')+(one?'1 game ':L.length+' games ')+(after?(one?'was':'were')+' already locked':(one?'is':'are')+' already locked')+'</b><ul>'+L.map(z=>'<li><span>'+esc(z.g.away)+' vs '+esc(z.g.home)+'</span><small>'+esc(z.m.join(', '))+(S.dl&&S.dl.get(z.g)?' · locked '+esc(chi(S.dl.get(z.g),{weekday:'short',hour:'numeric',minute:'2-digit'})):'')+'</small></li>').join('')+'</ul><p>'+
+    (after?(one?'That pick is':'Those picks are')+' not in. ':'Your picks for '+(one?'it':'them')+' won\'t be saved. ')+(wait?'If kickoff hasn\'t happened yet, ask the commissioner to allow late picks, then confirm again.':'Text the commissioner if you think that\'s a mistake.')+'</p></div>';
+}
 function collectDraft(n,k){
   const week=S.weeks[n],d=getDraft(n,k),sub=subWeek(k,n),pend=pendingFor(n,k),p={};let made=0,avail=0;
   sortedGames(week).forEach(([gid,g])=>{
@@ -8633,11 +8711,11 @@ function collectDraft(n,k){
   });
   const nl=((sub&&sub.parlay&&sub.parlay.length)||0)+pend.legs.length,par=hasParlay(week)&&nl<5&&scoreWeek(week,sub,false).parlayState!=='miss';
   const legs=par?openLegs(week,sub,d,pend.legs).map(c=>{const [g,m,v]=c.split('|');return {g,m,v};}):[];
-  return {p,legs,made,avail,par,nl,t3:t3Final(n,k)};
+  return {p,legs,made,avail,par,nl,t3:t3Final(n,k),lost:lateLost(n,k)};
 }
 function draftSummary(c){
   const tot=c.nl+c.legs.length;
-  return '<div class="dsum">'+(c.avail||!c.t3?'<div class="dtile"><b>'+c.made+'</b><span>of '+c.avail+' picks</span></div>':'')+
+  return lateBox(c.lost||[])+'<div class="dsum">'+(c.avail||!c.t3?'<div class="dtile"><b>'+c.made+'</b><span>of '+c.avail+' picks</span></div>':'')+
     (c.par?'<div class="dtile'+(c.legs.length?' gold':'')+'"><b>'+(c.legs.length?'+'+c.legs.length:'0')+'</b><span>Parlay'+(tot?' · '+tot+'/5':'')+'</span></div>':'')+(c.t3?'<div class="dtile gold"><b>'+c.t3.ids.length+'/3</b><span>MVP picks'+(c.t3.swap?' · swap':'')+'</span></div>':'')+'</div>'+(c.t3?'<p class="dnote">MVP picks: '+esc(c.t3.nm.join(', '))+(c.t3.swap?' ('+esc(c.t3.inn)+' replaces '+esc(c.t3.out)+')':'')+'</p>':'')+
     (c.made<c.avail?'<p class="dnote">The rest stay open until 30 minutes before the first game on their day. Monday games lock with Sunday.</p>':'')+
     (c.par&&tot&&tot<5?'<p class="dnote">Add the other parlay legs later.</p>':'');
@@ -8736,6 +8814,7 @@ const acts={
   submit(){
     if(!mayEdit(S.selPlayer))return;
     const n=S.selWeek,k=S.selPlayer,c=collectDraft(n,k),legs=c.legs;
+    if(!c.made&&!legs.length&&!c.t3&&c.lost.length){doneBox('Picks not saved',wname(n)+' · '+pname(k),lateBox(c.lost,true),true);return;}
     if(!c.made&&!legs.length&&!c.t3){toast('Make at least one new pick before you submit.');return;}
     confirmBox('Submit '+wname(n)+' picks for '+pname(k)+'?',draftSummary(c)+'<p class="dnote">These picks lock when you submit. You can unlock them from the Commissioner tab.</p>','Submit and lock',async()=>{
       const ok=await saveEntry(k,e=>{mergeWeek(e,n,c.p,legs);if(c.t3)applyT3(e,n,c.t3);});
@@ -8745,6 +8824,7 @@ const acts={
   getcode(){
     if(!mayEdit(S.selPlayer))return;
     const n=S.selWeek,k=S.selPlayer,c=collectDraft(n,k),legs=c.legs;
+    if(!c.made&&!legs.length&&!c.t3&&c.lost.length){doneBox('Picks not saved',wname(n)+' · '+pname(k),lateBox(c.lost,true),true);return;}
     if(!c.made&&!legs.length&&!c.t3){toast('Make at least one new pick first.');return;}
     if(relayOn(k)){relaySend(n,k,c);return;}
     const code=encodePicks(S.cfg,S.weeks[n],n,k,c.p,legs,c.t3);
@@ -8971,11 +9051,12 @@ const acts={
     try{const j=await cdPost({cards:'pcsell',p});$('#modal').innerHTML='';const v=j.sold!=null?j.sold:pr;toast(v<0?'Sold '+c.n+'. It cost you '+tokFmt(-v)+' Mole Lake Tokens.':'Sold '+c.n+' for '+tokFmt(v)+' Mole Lake Tokens.');requestRender(true);}catch(e){el.disabled=false;toast(e.message,'warn');}},
   async pcbuy(el){const x=((S.plC&&S.plC.players)||[]).find(y=>y.id===el.dataset.p);if(!x)return;if(!confirm('Get '+x.n+'\'s player card'+(S.cd.st.pcFree?' free? Your first player card costs nothing.':' for '+PC.cost+' Mole Lake Tokens?')))return;el.disabled=true;try{await cdPost({cards:'pcbuy',p:x.id,n:x.n,t:x.t,pos:x.pos});toast('You got '+x.n+'\'s player card.');requestRender(true);}catch(e){el.disabled=false;toast(e.message,'warn');}},
   wrapk(el){S.wrapK=el.dataset.k;requestRender();},
+  async autobk(el){const id=Number(($('#bkpick')||{}).value)||0;if(!id)return;el.dataset.id=id;return acts.relaybk(el);},
   async relaybk(el){const k=chatCan(),x=k&&relayX(k);if(!k||!x){toast('Sign in with your passkey on this device first.');return;}
     el.disabled=true;const inf=$('#bkinfo');if(inf)inf.textContent='Getting everything from the relay…';
-    try{const r=await fetch(RELAY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:k,x,chat:'backup'})});const j=await r.json().catch(()=>null);
+    try{const r=await fetch(RELAY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:k,x,chat:'backup',id:Number(el.dataset.id)||undefined})});const j=await r.json().catch(()=>null);
       if(!j||!j.ok)throw new Error((j&&j.error)||'The relay did not send a backup. Is the newest relay pasted in?');
-      const T=j.tables||{},n=Object.values(T).reduce((a,L)=>a+L.length,0),day=new Date().toISOString().slice(0,10);
+      const T=j.tables||{},n=Object.values(T).reduce((a,L)=>a+L.length,0),day=new Date(j.at).toISOString().slice(0,10);
       const blob=new Blob([JSON.stringify({site:'MLFL Pick\'em',made:new Date(j.at).toISOString(),tables:T})],{type:'application/json'});
       const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='MLFL relay backup '+day+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
       if(inf)inf.textContent='Saved '+n.toLocaleString()+' rows from '+Object.keys(T).length+' tables.';toast('Backup downloaded.');}
@@ -9050,6 +9131,20 @@ const acts={
   },
   ctab(el){S.cTab=el.dataset.t;ls.set('mlfl.ctab',S.cTab);requestRender(true);window.scrollTo({top:0});},
   jump(el){const t=document.getElementById(el.dataset.to);if(!t)return;if(el.dataset.to==='grp-settings'){S.folds=S.folds||{};}t.scrollIntoView({behavior:'smooth',block:'start'});},
+  async nudge(el){
+    const k=el.dataset.k,nm=pname(k),n=S.cfg.currentWeek,r=needData(n).rows.find(x=>x.p.key===k);if(!r||!r.todo)return;
+    const c=(q,w)=>q?q+' '+w+(q===1?'':'s'):'',L=[c(r.at.reduce((q,z)=>q+z.c,0),'pick'),c(r.mvp,'MVP pick'),c(r.legs,'parlay leg')].filter(Boolean),list=L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0],
+      t=r.at.length?r.at[0].t:needData(n).main,msg='You still need '+list+' for '+wname(n)+'. '+(t>Date.now()?'Next lock: '+chi(t,{weekday:'long',hour:'numeric',minute:'2-digit'})+' Central. ':'')+SITE_URL+'#picks';
+    el.disabled=true;let j=null,er='';
+    // Copy first: phones only allow it right on the tap, not after waiting for the relay.
+    let copied=false;try{await navigator.clipboard.writeText(msg);copied=true;}catch(e){}
+    try{j=await cdPost({chat:'remind',to:k});}catch(e){er=e.message;}
+    el.disabled=false;const tx=copied?' A message is copied, so you can paste it in a text.':'';
+    if(er)toast(er,'warn');else if(j.sent)toast('Reminder sent to '+nm+'\'s phone.');
+    else if(j.why==='recent')toast(nm+' already got a reminder this hour.','warn');
+    else if(j.why==='done')toast(nm+' is all in.');
+    else toast((j.why==='off'?nm+' has pick reminders turned off.':j.why==='none'?nm+' doesn\'t have notifications on.':'The reminder didn\'t go through.')+tx,'warn');
+  },
   async togglelate(el){
     const n=S.adminWeek,k=el.dataset.k,w=clone(S.weeks[n]);w.late=Object.assign({},w.late);
     if(w.late[k])delete w.late[k];else w.late[k]=true;
