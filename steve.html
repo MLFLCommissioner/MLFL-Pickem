@@ -366,17 +366,19 @@ const ATK=[
 ];
 function pop(s,x,y,c){pops.push({s,x:cl(x-tw(s)/2,XL+2,XR-tw(s)-2),y,c,l:.9});}
 // ---- sound ----
-let AC=null,MG=null,NB=null,snd=true;try{snd=localStorage.getItem('rsr.snd')!=='0';}catch(e){}
+let AC=null,MG=null,MU=null,NB=null,snd=true;try{snd=localStorage.getItem('rsr.snd')!=='0';}catch(e){}
 // iPhones mute web sounds in silent mode. Telling iOS this is playback (like a video), with a silent clip looping under it for older
 // versions, keeps the game's sound on. With the game muted it lets go, so your own music can keep playing.
 let hush=null;function loud(on){for(const w of[window,window.parent])try{if(w.navigator.audioSession)w.navigator.audioSession.type=on?'playback':'auto';}catch(e){}
   try{if(!/iP(hone|ad|od)/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return;
-    if(on){if(!hush){const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i);};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+    if(on){if(!hush){const n=160000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i);};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
         let t='';b.forEach(q=>t+=String.fromCharCode(q));hush=document.createElement('audio');hush.loop=true;hush.setAttribute('playsinline','');hush.src='data:audio/wav;base64,'+btoa(t);}
       if(hush.paused){const q=hush.play();if(q&&q.catch)q.catch(()=>{});}}else if(hush)hush.pause();}catch(e){}}
-function audio(){loud(snd);try{if(!AC){AC=new (window.AudioContext||webkitAudioContext)();const c=AC.createDynamicsCompressor();MG=AC.createGain();MG.gain.value=.9;MG.connect(c).connect(AC.destination);NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}AC.resume&&AC.resume();}catch(e){}}
-const beep=(f,d,ty,v,f2,dl,at)=>{if(!snd||!AC)return;try{const o=AC.createOscillator(),a=AC.createGain(),n=at||AC.currentTime+(dl||0);o.type=ty||'square';o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);a.gain.setValueAtTime(.0001,n);a.gain.exponentialRampToValueAtTime(v||.04,n+.006);a.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(a).connect(MG);o.start(n);o.stop(n+d+.02);}catch(e){}};
-const hiss=(d,v,f,f2,dl,at,ty)=>{if(!snd||!AC)return;try{const b=AC.createBufferSource(),q=AC.createBiquadFilter(),a=AC.createGain(),n=at||AC.currentTime+(dl||0);b.buffer=NB;b.loop=true;q.type=ty||'bandpass';q.Q.value=.8;q.frequency.setValueAtTime(f,n);if(f2)q.frequency.exponentialRampToValueAtTime(f2,n+d);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0001,n+d);b.connect(q).connect(a).connect(MG);b.start(n,Math.random()*.5);b.stop(n+d+.02);}catch(e){}};
+function audio(){loud(snd);try{if(!AC){AC=new (window.AudioContext||webkitAudioContext)();const c=AC.createDynamicsCompressor();MG=AC.createGain();MG.gain.value=.9;MG.connect(c).connect(AC.destination);MU=AC.createGain();MU.connect(MG);NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}AC.resume&&AC.resume();}catch(e){}}
+// Every sound starts silent and fades in over a few thousandths of a second, a hair in the future: one that starts late or at full volume snaps.
+const when=(dl,at)=>Math.max(AC.currentTime+.012,at||AC.currentTime+.012+(dl||0));
+const beep=(f,d,ty,v,f2,dl,at)=>{if(!snd||!AC||AC.state!=='running')return;try{const o=AC.createOscillator(),a=AC.createGain(),n=when(dl,at);a.gain.value=0;o.type=ty||'square';o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);a.gain.setValueAtTime(0,n);a.gain.linearRampToValueAtTime(v||.04,n+.006);a.gain.exponentialRampToValueAtTime(.0001,n+d);a.gain.linearRampToValueAtTime(0,n+d+.01);o.connect(a).connect(at?MU:MG);o.start(n);o.stop(n+d+.02);}catch(e){}};
+const hiss=(d,v,f,f2,dl,at,ty)=>{if(!snd||!AC||AC.state!=='running')return;try{const b=AC.createBufferSource(),q=AC.createBiquadFilter(),a=AC.createGain(),n=when(dl,at);a.gain.value=0;b.buffer=NB;b.loop=true;q.type=ty||'bandpass';q.Q.value=.8;q.frequency.setValueAtTime(f,n);if(f2)q.frequency.exponentialRampToValueAtTime(f2,n+d);a.gain.setValueAtTime(0,n);a.gain.linearRampToValueAtTime(v,n+.005);a.gain.exponentialRampToValueAtTime(.0001,n+d);a.gain.linearRampToValueAtTime(0,n+d+.01);b.connect(q).connect(a).connect(at?MU:MG);b.start(n,Math.random()*.5);b.stop(n+d+.02);}catch(e){}};
 const tune=(a,ty,v,sp)=>a.forEach((f,i)=>{beep(f,.16,ty||'square',v||.045,0,i*(sp||.095));beep(f/2,.2,'triangle',.05,0,i*(sp||.095));});
 const PENT=[0,2,4,7,9,12,14,16,19,21,24],FX={
  dodge(){beep(392*Math.pow(2,PENT[Math.min(10,chain%11)]/12),.07,'triangle',.045);},
@@ -396,8 +398,10 @@ const PENT=[0,2,4,7,9,12,14,16,19,21,24],FX={
 // a small tune per room: bass, a plucked line and a hat; faster and meaner for the boss
 const ROOT=[45,43,48,41,46,50,45,40],BASS=[[0,0,7,0,5,5,3,7],[0,7,0,7,3,3,5,5],[0,0,0,3,5,5,7,10]],LEAD=[[12,-1,15,19,-1,17,15,-1,12,-1,10,12,-1,15,17,-1],[19,17,15,-1,12,-1,15,17,19,-1,22,19,17,-1,15,-1],[12,15,17,19,-1,19,17,15,12,10,-1,12,15,-1,12,-1]];
 let mt=0,ms=0;const mf=n=>440*Math.pow(2,(n-69)/12);
-setInterval(()=>{if(!AC||!snd||document.hidden||st!=='run'||paused||cd>0){mt=0;return;}const n=AC.currentTime,boss=phase==='boss'||phase==='warn',sp=60/(112+lv*4+loop0*8+(boss?26:0))/4;if(mt<n-.2)mt=n+.05;
-  while(mt<n+.14){const q=ms++,bar=q>>4,r=ROOT[lv],B0=BASS[(lv+(boss?2:0))%3],L0=LEAD[(lv+(bar>>2&1))%3];
+setInterval(()=>{if(!AC||!snd||document.hidden||st!=='run'||paused||cd>0){if(mt&&MU)try{MU.gain.cancelScheduledValues(0);MU.gain.setTargetAtTime(0,AC.currentTime,.015);}catch(e){}mt=0;return;}if(AC.state!=='running')return;const n=AC.currentTime,boss=phase==='boss'||phase==='warn',sp=60/(112+lv*4+loop0*8+(boss?26:0))/4;
+  if(!mt){mt=n+.06;MU.gain.cancelScheduledValues(0);MU.gain.setTargetAtTime(1,n,.01);}
+  while(mt<n+.02){mt+=sp;ms++;} // the phone was busy: skip the missed notes and stay on the beat, instead of playing them all at once
+  while(mt<n+.35){const q=ms++,bar=q>>4,r=ROOT[lv],B0=BASS[(lv+(boss?2:0))%3],L0=LEAD[(lv+(bar>>2&1))%3];
     if(q%2===0)beep(mf(r+(B0[(q>>1)%8])-(0)),sp*1.7,'triangle',.085,0,0,mt);
     const l=boss?[12,12,-1,12,13,-1,12,-1,10,10,-1,10,13,-1,15,-1][q%16]:L0[q%16];if(l>=0&&(boss||bar%4!==3||q%16<10))beep(mf(r+12+l),sp*1.5,'square',boss?.022:.017,0,0,mt);
     if(q%4===2)hiss(.04,.028,7000,0,0,mt,'highpass');if(q%8===4)hiss(.1,.07,1800,900,0,mt);if(q%8===0||boss&&q%8===6)beep(120,.12,'sine',.16,45,0,mt);mt+=sp;}},30);
@@ -530,12 +534,17 @@ function draw(){g.setTransform(1,0,0,1,0,0);if(shake>0)g.translate(rnd(-3,3)|0,r
   let q=phase==='clear'?cl((lt-4.45)/.5,0,1):phase==='intro'&&st==='run'||phase==='council'?1-cl(lt/.45,0,1):0;if(q>0)for(let y=0,j=0;y<H;y+=18,j++)for(let x=0,i=0;x<W;x+=18,i++){const w=Math.round(18*cl(q*2-(i+j)%7/7,0,1));if(w>0)R('#170a12',x+(18-w)/2,y+(18-w)/2,w,w);}
   if(phase==='intro'&&st==='run'&&q>0)banner('LEVEL '+(lv+1+loop0*LV.length),LV[lv].n,YL);}
 let last=0,acc=0,wasRun=false;
-function loop(n){const dt=Math.min(.1,(n-last)/1000||0);last=n;{const r=st==='run'&&!paused;if(r!==wasRun){wasRun=r;document.body.classList.toggle('run',r);}}if(st==='run'&&(paused||cd>0)){acc=0;cd=Math.max(0,cd-dt);draw();if(cd>0)banner('GET READY',String(Math.ceil(cd/.6)),YL);requestAnimationFrame(loop);return;}clock+=dt;acc+=dt;slow=Math.max(0,slow-dt);flash=Math.max(0,flash-dt);while(acc>=1/120){step(1/120*(slow>0&&!RM?.32:1));acc-=1/120;}for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=(q.gr||0)*dt;q.l-=dt;}parts=parts.filter(q=>q.l>0);draw();requestAnimationFrame(loop);}
+// Phones report frame times rounded and a little uneven. Snap them to the screen's real pace so things glide, and after a hiccup carry on from the same spot.
+const even=d=>{for(const q of[1/120,1/60,1/30])if(Math.abs(d-q)<.0028)return q;return cl(d,0,.05);};
+function loop(n){const dt=even((n-last)/1000||0);last=n;{const r=st==='run'&&!paused;if(r!==wasRun){wasRun=r;document.body.classList.toggle('run',r);}}if(st==='run'&&(paused||cd>0)){acc=0;cd=Math.max(0,cd-dt);draw();if(cd>0)banner('GET READY',String(Math.ceil(cd/.6)),YL);requestAnimationFrame(loop);return;}clock+=dt;acc+=dt;slow=Math.max(0,slow-dt);flash=Math.max(0,flash-dt);while(acc>=1/120-1e-6){step(1/120*(slow>0&&!RM?.32:1));acc-=1/120;}for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=(q.gr||0)*dt;q.l-=dt;}parts=parts.filter(q=>q.l>0);draw();requestAnimationFrame(loop);}
 document.addEventListener('visibilitychange',()=>{last=performance.now();try{if(document.hidden){pause();if(hush)hush.pause();}else if(snd&&AC){loud(true);AC.resume().catch(()=>{});}}catch(e){}});
 // iOS can stop the sound after a call, an alarm or leaving the app: the next touch brings it back (lifting a finger is what iOS accepts).
 for(const n of['pointerdown','touchend','click'])addEventListener(n,()=>{if(snd&&AC&&(AC.state!=='running'||hush&&hush.paused)){loud(true);try{AC.resume().catch(()=>{});}catch(e){}}},true);
 if(location.protocol==='file:')window.__g={get s(){return{bt:B&&B.t,cen:B&&B.cen,lives,bi,st,t,score,px,obs,dodged,lv,phase,lt,lanes,loop0,shield,H,v:speed()};},set px(v){tgt=v;},begin,step,draw,god(){inv=9e9;},toCouncil(){lv=LV.length-1;phase='council';lt=0;B={k:-1};obs=[];},setLives(n){lives=n;},setLoop(n){loop0=n;},next(){goNext();},skip(p){phase=p;lt=0;obs=[];if(p==='run')lt=LV[lv].len*.6;}};
 requestAnimationFrame(loop);
+// Draw every item once ahead of time, a few at a time, so the first one of its kind doesn't cause a hitch mid-run.
+{const L=[];for(const k in T)if(!T[k].gate)for(let i=0;i<(T[k].f||1);i++)L.push(()=>spr(k,i));LV.forEach(l=>l.lt.concat(l.bc).forEach(c=>L.push(()=>gl(c))));['#fff1cf','#5fe08a','#ffd98a'].forEach(c=>L.push(()=>gl(c)));
+  const go=()=>{for(let i=0;i<3&&L.length;i++)try{L.shift()();}catch(e){}if(L.length)setTimeout(go,16);};setTimeout(go,120);}
 }
 </script>
 </body>
