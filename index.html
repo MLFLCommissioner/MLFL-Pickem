@@ -4748,6 +4748,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[871,'2026-12-25','Play-by-play: when the kicking team recovers a fumble or muff, the play leads with who recovered it, then who forced it and who fumbled. Recovered fumbles show what the play is worth to the player who got the ball.'],
 [870,'2026-12-25','Play-by-play: fumbles now say who recovered them and for which team. A punt or kickoff fumble the kicking team recovers also shows in Main.'],
 [869,'2026-12-25','Small fixes behind the scenes'],
 [868,'2026-12-25','Small fixes behind the scenes'],
@@ -5788,7 +5789,7 @@ function pbpBuild(j,rosters){
     const k=(String(at.firstName||at.displayName||'').charAt(0)+'.'+strip(at.lastName||String(at.displayName||'').split(' ').slice(1).join(' '))).toLowerCase().replace(/\s+/g,'');
     (RL[tid]=RL[tid]||[]).push({f:String(at.firstName||at.displayName||'').toLowerCase(),l:strip(at.lastName||String(at.displayName||'').split(' ').slice(1).join(' ')).toLowerCase().replace(/\s+/g,''),id:String(at.id),name:at.displayName||'',short:String(at.firstName||'').charAt(0)+'. '+strip(at.lastName||''),head:'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+at.id+'.png&w=200&h=146'});if(!roster[tid][k])roster[tid][k]={id:String(at.id),name:at.displayName||'',short:String(at.firstName||'').charAt(0)+'. '+strip(at.lastName||''),head:'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+at.id+'.png&w=200&h=146'};});});
   const keyOf=n=>String(n||'').replace(/\s+(Jr\.?|Sr\.?|II|III|IV|V)$/i,'').toLowerCase().replace(/\s+/g,'');
-  const who=(n,tid)=>{if(!n)return null;const k=keyOf(n);let r=null;
+  const who=(n,tid)=>{if(!n)return null;n=String(n).replace(/ (?:FUMBLES|MUFFS)$/,'');const k=keyOf(n);let r=null;
     // Two players with the same initial and last name are written with more letters ("Bi.Robinson", "Br.Robinson"): match those first.
     const pm=String(n).match(/^([A-Z][a-z]+)\.\s?(.+)$/);if(pm){const pre=pm[1].toLowerCase(),ln=keyOf(pm[2]);const f=L=>(L||[]).find(x=>x.l===ln&&x.f.startsWith(pre));r=f(RL[tid])||Object.values(RL).map(f).find(Boolean)||null;}
     r=r||(roster[tid]&&roster[tid][k])||Object.values(roster).map(x=>x[k]).find(Boolean);
@@ -5964,7 +5965,23 @@ function pbpBuild(j,rosters){
         P.title=(td?tot+'-yd TD ':tot+'-yd ')+(P.kind==='rush'||/rush|run/i.test(P.title)?'run':'catch')+' and lateral';P.yd=tot;
         lats.forEach(l=>{const x=who(l[1],off);P.tags.push(['lat','Lateral to '+(x?x.name:l[1])+', '+l[2]+' yd'+(Math.abs(Number(l[2]))===1?'':'s')]);});}
       // Fumbles.
-      if(/FUMBLES/i.test(t)){const lost=!!p.isTurnover&&P.kind!=='to';
+      // From Week 15 on, a recovered fumble shows what it's worth to the player who recovered it (he leads the play), like the ratings.
+      const frVal=(rx,fx,yd)=>Date.parse(comp.date||'')>=Date.parse('2026-12-16T12:00:00Z')?1.95+(rx&&fx&&rx.id===fx.id?1.4:0)+(yd!=null?1.8+0.015*yd:0):null;
+      // The kicking team gets its own punt or kickoff back, on a fumble or a muff ("G.Dortch … FUMBLES (J.Skinner), RECOVERED by DEN-M.Fraboni"):
+      // like Real, whoever recovered it leads, then whoever forced it, then the returner. ESPN doesn't mark these as turnovers.
+      const kfr=(P.kind==='punt'||P.kind==='ko')&&!/onside/i.test(t)&&!td&&(()=>{const i=Math.max(t.lastIndexOf('FUMBLES'),t.lastIndexOf('MUFFS'));if(i<0)return false;
+        const m=t.slice(i).match(new RegExp('RECOVERED by ([A-Z]{2,3})-'+N)),AL={CLV:'CLE',ARZ:'ARI',BLT:'BAL',HST:'HOU',JAC:'JAX',LA:'LAR',SL:'LAR',WAS:'WSH'},ab=x=>AL[x]||x;
+        if(!m||ab(m[1])!==ab(String((teams[off]||{}).abbr||'').toUpperCase()))return false;
+        const rx=who(m[2],off);if(!rx)return false;const muff=t.startsWith('MUFFS',i),nn=noPlay?0:1;
+        const fm=muff?null:t.slice(i).match(/^FUMBLES \(([A-Z][\w'-]*\.\s?[A-Z][^);,]*)\)/),fx=fm&&who(fm[1].trim(),off);
+        const mm=muff&&t.slice(0,i).match(new RegExp(N+'\\s*$')),lx=muff?mm&&who(mm[1],def):P.people.find(q=>String(q.tid)===String(def)&&q.role==='ret')||(P.kind==='ko'?P.people[0]:null);
+        T(rx).fr=(T(rx).fr||0)+nn;rx.role='def';rx.line=(T(rx).fr||1)+' fr';
+        if(fx&&fx.id!==rx.id){T(fx).ff=(T(fx).ff||0)+nn;fx.role='def';fx.line=(T(fx).ff||1)+' ff';}
+        if(lx){T(lx).fum=(T(lx).fum||0)+nn;lx.role='ret';lx.line=(T(lx).fum||1)+(muff?' muff':' fum');}
+        P.pk=P.kind;P.pt0=P.title;P.kind='to';P.yd=0;P.people=[rx,fx&&fx.id!==rx.id?fx:null,lx].filter((x,k,L)=>x&&L.findIndex(z=>z&&z.id===x.id)===k);
+        P.title=muff?'Muffed '+(P.pk==='ko'?'kickoff':'punt')+' recovered':'Fumble recovered on '+P.title.charAt(0).toLowerCase()+P.title.slice(1);
+        val=frVal(rx,fx)??1.2;return true;})();
+      if(!kfr&&/FUMBLES/i.test(t)){const lost=!!p.isTurnover&&P.kind!=='to';
         // Who came up with it, from the last fumble on the play: "RECOVERED by DEN-M.Fraboni", "and recovers" (his own) or out of bounds.
         const fumTag=()=>{const i=t.toUpperCase().lastIndexOf('FUMBLES'),aft=t.slice(i),AL={CLV:'CLE',ARZ:'ARI',BLT:'BAL',HST:'HOU',JAC:'JAX',LA:'LAR',SL:'LAR',WAS:'WSH'},ab=x=>AL[x]||x;
           const nice=n=>n.replace(/\.(?=[A-Z])/,'. ');
@@ -5986,7 +6003,7 @@ function pbpBuild(j,rosters){
             // Then whoever forced it ("FUMBLES (Q.Williams)"), then the player who lost it.
             const fm=t.match(/FUMBLES \(([A-Z][\w'-]*\.\s?[A-Z][^)]*)\)/),fx=fm&&who(fm[1].trim(),def),runner=P.people.find(q=>q.role!=='def');
             if(fx&&fx.id!==rx.id){T(fx).ff=(T(fx).ff||0)+(noPlay?0:1);fx.role='def';fx.line=T(fx).ff+' ff';}
-            P.people=[rx].concat(fx&&fx.id!==rx.id?[fx]:[],runner?[runner]:[]);
+            P.people=[rx].concat(fx&&fx.id!==rx.id?[fx]:[],runner?[runner]:[]);val=frVal(rx,fx,fumTD?Number(rr)||0:null)??val;
             if(fumTD){P.title=(rr&&Number(rr)>0?rr+'-yd ':'')+'TD fumble return';P.kind='td';P.ret=1;T(rx).td=(T(rx).td||0)+(noPlay?0:1);rx.line=T(rx).td+' td';P.people=[rx];}}
           else{const f=fumTag();P.tags.push(['to',/recovered by/.test(f[1])?f[1]:'Fumble lost']);}}
         else P.tags.push(fumTag());}
@@ -6703,7 +6720,7 @@ function chatPlay(pid){const R=S.pbpData;let P=null;R&&R.drives.forEach(d=>d.pla
 function playField(R,p){
   let b=p&&p.beg||{};const e=p&&p.end||{};if(b.ytez==null||!b.tid)return '';
   // Punts: ESPN sometimes gives the start from the other team's side. Go by the punter's team and the spot as written ("CLE 24").
-  if(p.kind==='punt'){const pu=(p.people||[]).find(x=>x&&x.role!=='ret'&&x.tid),ot=pu&&pu.tid?String(pu.tid):String(p.tid||b.tid),O=R.teams[ot]||{},D=Object.values(R.teams).find(t=>t.id!==ot)||{};
+  if((p.pk||p.kind)==='punt'){const pu=(p.people||[]).find(x=>x&&x.role!=='ret'&&x.tid),ot=pu&&pu.tid?String(pu.tid):String(p.tid||b.tid),O=R.teams[ot]||{},D=Object.values(R.teams).find(t=>t.id!==ot)||{};
     const m=String(b.pt||'').match(/([A-Z]{2,3})\s+(\d+)/),n50=/\b50\b/.test(String(b.pt||''));
     if(m||n50){const ab=m&&m[1],n=m?Number(m[2]):50,own=!m||ab===O.abbr||(ab!==D.abbr&&O.abbr&&ab[0]===O.abbr[0]);b={...b,tid:ot,ytez:own?100-n:n};}}
   const T=R.teams,off=T[b.tid]||{},def=Object.values(T).find(t=>t.id!==b.tid)||{};
@@ -6718,15 +6735,15 @@ function playField(R,p){
   const flip=off.side==='home',fd=flip?-1:1,W=300,X=v=>((flip?100-v:v)/100*W).toFixed(1);
   const ticks=Array.from({length:11},(_,i)=>'<line x1="'+X(i*10)+'" x2="'+X(i*10)+'" y1="9" y2="23"/>').join('');
   let arr='';
-  const lost=p.kind==='to'||(p.tags||[]).some(t=>t[0]==='to');
+  const lost=(p.kind==='to'&&!p.pk)||(p.tags||[]).some(t=>t[0]==='to');
   if(x1!=null&&Math.abs(x1-x0)>=0.5){const up=x1>x0,c=up&&!lost?'#4cc27a':'#ef6b5f',dir=(up?1:-1)*fd,tip=Math.max(0,Math.min(W,Number(X(x1)))),
       base=tip-dir*7,st=Number(X(x0));
     arr='<line x1="'+st+'" x2="'+(Math.abs(base-st)>1?base:st)+'" y1="16" y2="16" stroke="'+c+'" stroke-width="6"/>'+
       '<path d="M'+base+' 8L'+tip+' 16L'+base+' 24Z" fill="'+c+'"/>';}
   else arr='<circle cx="'+X(x0)+'" cy="16" r="5" fill="'+(lost?'#ef6b5f':'#f2c94c')+'"/>';
   // A returned punt: the kick out to where it was caught (green), then the return back (red), instead of one net arrow.
-  {const py=p.kind==='punt'&&Number((String(p.title||'').match(/^(\d+)-yd punt/)||[])[1]);
-    if(py&&/return/.test(String(p.title||''))&&x1!=null){const land=Math.min(100,x0+py);if(Math.abs(land-x1)>=1){const a0=Number(X(x0)),a1=Number(X(land)),r1=Number(X(x1));let rb;
+  {const pt=String(p.pt0||p.title||''),py=(p.pk||p.kind)==='punt'&&Number((pt.match(/^(\d+)-yd punt/)||[])[1]);
+    if(py&&/return/.test(pt)&&x1!=null){const land=Math.min(100,x0+py);if(Math.abs(land-x1)>=1){const a0=Number(X(x0)),a1=Number(X(land)),r1=Number(X(x1));let rb;
       const kb=a1-5*fd;rb=r1+7*fd;arr='<line x1="'+a0+'" x2="'+kb+'" y1="10" y2="10" stroke="#4cc27a" stroke-width="4"/><path d="M'+kb+' 5L'+a1+' 10L'+kb+' 15Z" fill="#4cc27a"/>'+
         '<line x1="'+a1+'" x2="'+a1+'" y1="10" y2="22" stroke="#9a948b" stroke-width="1.5" stroke-dasharray="2 2"/>'+
         '<line x1="'+a1+'" x2="'+rb+'" y1="22" y2="22" stroke="#ef6b5f" stroke-width="4"/><path d="M'+rb+' 17L'+r1+' 22L'+rb+' 27Z" fill="#ef6b5f"/>';}}}
@@ -8344,7 +8361,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=870,SITE_UPDATED='2026-12-25',SITE_NOTE='Play-by-play: fumbles now say who recovered them and for which team. A punt or kickoff fumble the kicking team recovers also shows in Main.';
+const SITE_VERSION=871,SITE_UPDATED='2026-12-25',SITE_NOTE='Play-by-play: when the kicking team recovers a fumble or muff, the play leads with who recovered it, then who forced it and who fumbled. Recovered fumbles show what the play is worth to the player who got the ball.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
