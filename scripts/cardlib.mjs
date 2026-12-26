@@ -60,7 +60,10 @@ export function gameCards(j, week, round, site) {
     const clockSec = (() => { const m = String(p.clock || '').match(/(\d+):(\d+)/); return m ? Number(m[1]) * 60 + Number(m[2]) : 900; })();
     const late = p.q >= 4, walkOff = late && clockSec === 0 && goAhead && heldOn;
     const turnover = kind === 'to' || (p.tags || []).some((t) => t[0] === 'to');
-    const isTD = kind === 'td' || /TOUCHDOWN/i.test(txt), fgDist = kind === 'fg' ? (yd || (Number((txt.match(/(\d+) yard field goal/i) || [])[1]) || 0)) : 0;
+    // What counted: the play as it stood after a replay reversal, without the two-point try that follows a touchdown. A touchdown
+    // that was reversed or called back isn't one (from Week 16; cards already made keep their ratings).
+    const cut = txt.split(/\bREVERSED\.\s*/i), endT = cut[cut.length - 1], eff = (cut.length > 1 && endT.length > 12 && /[A-Z]\.\s?[A-Z]/.test(endT) ? endT : txt).split(/TWO-POINT CONVERSION ATTEMPT/i)[0];
+    const tdIn = /TOUCHDOWN(?!\s+NULLIFIED)/i.test(eff), isTD = kind === 'td' || (week >= 16 ? tdIn : /TOUCHDOWN/i.test(txt)), fgDist = kind === 'fg' ? (yd || (Number((txt.match(/(\d+) yard field goal/i) || [])[1]) || 0)) : 0;
     const fgGood = kind === 'fg' && /is GOOD/i.test(txt);
     if (kind === 'fg' && !fgGood) return;
     // Punts: the distance, where it was downed (pinned deep is the point), and what it did to the game.
@@ -78,7 +81,7 @@ export function gameCards(j, week, round, site) {
     if (r < 2 && !isTD && !turnover) return; // the most ordinary plays (a 1-yd run) don't become cards
     const tags = [];
     if (walkOff) tags.push('Walk-off'); else if (heldOn && late) tags.push('Game-winner'); else if (goAhead) tags.push('Go-ahead');
-    if (isTD && /intercept/i.test(txt)) tags.push('Pick-six'); else if (isTD && /fumble/i.test(txt) && turnover) tags.push('Scoop & score');
+    if (isTD && tdIn && /intercept/i.test(eff)) tags.push('Pick-six'); else if (isTD && tdIn && /fumble/i.test(eff) && turnover) tags.push('Scoop & score');
     if (turnover && !tags.includes('Pick-six')) tags.push(/intercept/i.test(txt) ? 'Interception' : 'Takeaway');
     if (fgGood && fgDist >= 50) tags.push(Math.floor(fgDist / 5) * 5 + '+ yds');
     if (isPunt) { if (pinned) tags.push(spot <= 5 ? 'Pinned at the ' + spot : 'Inside the ' + (spot <= 10 ? 10 : 20)); if (pY >= 60) tags.push(Math.floor(pY / 5) * 5 + '+ yds'); }
