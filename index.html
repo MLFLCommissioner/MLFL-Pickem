@@ -4765,6 +4765,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[875,'2026-12-26','Player ratings: a sack for no loss now always gets full credit, even when the player also has another tackle for loss.'],
 [874,'2026-12-25','The Title race is back to showing only in the postseason, starting with Wild Card week.'],
 [873,'2026-12-25','All tabs fit across the phone screen. A clear warning names any game whose picks were too late to save. The Title race shows on Standings from Week 15, with what each player has to gain and which futures would help.'],
 [872,'2026-12-25','Small fixes behind the scenes'],
@@ -5028,9 +5029,11 @@ function fgPlays(j,tid){try{
   // Sacks on 4th down pay about 0.22 more (C. Jones, Week 15: 1.19 on 2nd, 1.23 on 3rd, 1.43 on 4th); a split sack splits it.
   // A catch and lateral: Real gives the catcher all the yards (Hollins' 11-yarder, Week 15) and the man he pitched it to none.
   // A missed field goal from way out costs less: 0.72 from 68 yards (Tucker, Week 15) against 1.0 from normal range (slides from 55 on).
-  out.sk4={};out.lat={};out.fgx={};try{const tid4=String((me.team&&me.team.id)||'');((j.drives&&j.drives.previous)||[]).concat((j.drives&&j.drives.current)?[j.drives.current]:[]).forEach(d=>{const ours=String((d&&d.team&&d.team.id)||'')===tid4;((d&&d.plays)||[]).forEach(p=>{
+  out.sk4={};out.sk0={};out.lat={};out.fgx={};try{const tid4=String((me.team&&me.team.id)||'');((j.drives&&j.drives.previous)||[]).concat((j.drives&&j.drives.current)?[j.drives.current]:[]).forEach(d=>{const ours=String((d&&d.team&&d.team.id)||'')===tid4;((d&&d.plays)||[]).forEach(p=>{
     const t=ptx(p);if(/NO PLAY|NULLIFIED/i.test(t))return;
     if(ours){const m=t.match(/([A-Z][A-Za-z]{0,2}\.\s?[A-Z][A-Za-z'-]+) (\d+) yard field goal is No Good/i);if(m){const k=nmKey(m[1]);out.fgx[k]=(out.fgx[k]||0)+Math.min(0.3,Math.max(0,Number(m[2])-55)*0.0215);}}
+    // A sack for no loss (not split): ESPN leaves it out of his tackles for loss.
+    if(!ours){const m=t.match(/sacked [^(]*?for (?:0 yards|no gain) \(([^);,]+)\)/);if(m&&!/split| and /.test(m[1])){const k=nmKey(m[1].trim());out.sk0[k]=(out.sk0[k]||0)+1;}}
     if(!ours&&Number((p.start&&p.start.down)||0)===4){const m=t.match(/sacked [^(]*\((?:sack split by )?([^)]+)\)/);if(m){const ns=m[1].split(/\s+and\s+|[;,]\s*/).map(x=>nmKey(x.trim())).filter(Boolean);ns.forEach(k=>{out.sk4[k]=(out.sk4[k]||0)+1/ns.length;});}}
     if(ours){const N="[A-Z][A-Za-z]{0,2}\\.\\s?[A-Z][A-Za-z'-]+",m=t.match(new RegExp(' pass [^.]*? to ('+N+') [^.]*?\\. ?Lateral to ('+N+') [^.]*?for (-?\\d+) yards?'));
       if(m&&(t.match(/Lateral to/g)||[]).length===1){const a=nmKey(m[1]),b=nmKey(m[2]),y=Number(m[3]);out.lat[a]=(out.lat[a]||0)+y;out.lat[b]=(out.lat[b]||0)-y;}}});});}catch(e){}
@@ -5066,7 +5069,7 @@ function fgPlays(j,tid){try{
   if(w15)try{const tb=((j.boxscore&&j.boxscore.players)||[]).find(b=>String((b.team&&b.team.id)||'')===String(tid)),keys={};
     ((tb&&tb.statistics)||[]).forEach(c=>(c.athletes||[]).forEach(a=>{const n=String((a.athlete&&a.athlete.displayName)||'');keys[nmKey(n)]=n;}));
     Object.keys(keys).forEach(k=>{const n=keys[k];if(!/^[A-Z]\.\s?[A-Z]\./.test(n))return;const sh=nmKey(n.replace(/^([A-Z]\.)\s?[A-Z]\.(?:[A-Z]\.)?/,'$1'));if(!sh||sh===k||keys[sh])return;
-      ['ownfr','kn','inc34','pdd','p6','sf','sfd','sk4','lat','fgx'].forEach(m=>{const o=out[m];if(o&&o[sh]!=null&&o[k]==null)o[k]=o[sh];});
+      ['ownfr','kn','inc34','pdd','p6','sf','sfd','sk4','sk0','lat','fgx'].forEach(m=>{const o=out[m];if(o&&o[sh]!=null&&o[k]==null)o[k]=o[sh];});
       ['ff','fft'].forEach(m=>{if(out[m])out[m]=out[m].map(x=>nmKey(x)===sh?n:x);});});}catch(e){}
   return out;}catch(e){return [];}}
 // A score late enough to be a game-winner: 5:00 or less left in the 3rd quarter, the 4th quarter, or overtime.
@@ -5199,8 +5202,8 @@ function boxStats(bx,pos,fgs){
       // yard of the return (McCollum's 67-yarder ≈ 2.8).
       // Week 15 check (Real's Week 12 and 13 per-play numbers): an interception is a flat 2.53 whatever the return, a pass breakup 0.38,
       // and forcing a fumble the defense recovers adds 1.4 (N. Smith's strip sack: 1.2 sack + 1.95 recovery + 1.4).
-      const sk=d.sk||0,full=Math.floor(sk),half=sk-full>0?1:0,itd=Math.min(tds,d.itd||0),ffn=ffCount(x.p),tfl=Math.max(W15?full:0,(d.tfl||0)-(W15?ffCount(x.p,'fft'):0));
-      // (Week 15+: a full sack always has its TFL. ESPN leaves it off a sack for no loss; Real still paid Ponder the full 1.2.)
+      const sk=d.sk||0,full=Math.floor(sk),half=sk-full>0?1:0,itd=Math.min(tds,d.itd||0),ffn=ffCount(x.p),sk0=W15&&fgs&&fgs.sk0?Math.min(full,fgs.sk0[nmKey(x.p.name)]||fgs.sk0[nmKey(x.p.full)]||0):0,tfl=Math.max(W15?full:0,(d.tfl||0)-(W15?ffCount(x.p,'fft'):0)+sk0);
+      // (Week 15+: a full sack always has its TFL. ESPN leaves it off a sack for no loss; Real still paid Ponder the full 1.2. On top of any other TFL he has: Parsons, Week 16.)
       const pts=add(x,solo+' solo tackles',solo*0.2)+add(x,tfl+' TFL',tfl*0.4)+add(x,sk+' sacks',full*0.61+half*1.2)
         +add(x,Math.max(0,(d.pd||0)-it)+' passes defended',Math.max(0,(d.pd||0)-it)*0.38)+(()=>{const Q=W15&&fgs&&fgs.pdd,z=Q&&(Q[nmKey(x.p.name)]||Q[nmKey(x.p.full)]);if(!z)return 0;const n=Math.max(0,(d.pd||0)-it),d4=Math.min(n,z.d4),d3=Math.min(n-d4,z.d3);return add(x,'Pass breakups on 3rd or 4th down',d3*0.15+d4*0.31);})()+(()=>{const K=W15&&fgs&&fgs.sk4,n=K&&(K[nmKey(x.p.name)]||K[nmKey(x.p.full)]);return n&&sk?add(x,'Sack on 4th down',n*0.22):0;})()+add(x,it+' INT',it*2.53)+add(x,ffn+' forced fumble'+(ffn===1?'':'s'),ffn*1.4)
         +(()=>{const own=W15&&fgs&&fgs.ownfr?Math.min(d.fr||0,fgs.ownfr[nmKey(x.p.name)]||fgs.ownfr[nmKey(x.p.full)]||0):0;return add(x,'Fumble recovered',Math.max((d.fr||0)-own,ftd-(g.b||0)-(W15?ownTdYds(x.p,/blocked/).c:0),0)*1.95)+add(x,'Own fumble recovered',own*1.18);})()+add(x,'Defensive TD',itd*(W15?1.36:1.8)+(()=>{const n=Math.max(0,tds-itd);if(!n)return 0;const r=ownTdYds(x.p,/fumble|return/),ez=r.ez||0;return Math.max(0,n-ez)*1.8+(r.c?r.tot:n*30)*0.015;})())
@@ -5331,7 +5334,7 @@ function boxView(bkey,team){
 function hs(id,team,sz){const src=/^\d+$/.test(String(id||''))?'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+id+'.png&w=200&h=146':'';
   return '<span class="hs'+(src?'':' noimg')+'" style="--hs:'+(sz||40)+'px">'+(src?'<img src="'+esc(src)+'" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'noimg\');this.remove()">':'')+(team?'<span class="hsb">'+logo(team)+'</span>':'')+'</span>';}
 // ---- Top 10 players of the week ----
-const RATE_V=61; // bump whenever the rating formula changes, so saved ratings are worked out again
+const RATE_V=62; // bump whenever the rating formula changes, so saved ratings are worked out again
 try{Object.keys(localStorage).forEach(k=>{if(/^mlfl\.top\./.test(k)&&!k.startsWith('mlfl.top.'+RATE_V+'.'))localStorage.removeItem(k);});}catch(e){}
 // Ratings from every game's box score (the same ones as the scoring panel). Finished games are saved on the device
 // so they're downloaded once; games in progress are refreshed every 3 minutes while the page is open.
@@ -8392,7 +8395,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=874,SITE_UPDATED='2026-12-25',SITE_NOTE='The Title race is back to showing only in the postseason, starting with Wild Card week.';
+const SITE_VERSION=875,SITE_UPDATED='2026-12-26',SITE_NOTE='Player ratings: a sack for no loss now always gets full credit, even when the player also has another tackle for loss.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
