@@ -1,0 +1,128 @@
+[0;93m2026-12-27 21:29:23.848830548 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+voxcpm_model_path: /tmp/vox, zipenhancer_model_path: None, enable_denoiser: False
+The tokenizer class you load from this checkpoint is not the same type as the class this function is called from. It may result in unexpected tokenization. 
+The tokenizer class you load from this checkpoint is 'VoxCPM2Tokenizer'. 
+The class this function is called from is 'LlamaTokenizerFast'.
+/opt/hostedtoolcache/Python/3.11.18/arm64/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:144: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Loading AudioVAE from pytorch: /tmp/vox/audiovae.pth
+Running on device: cpu, dtype: bfloat16
+Loading model from safetensors: /tmp/vox/model.safetensors
+Loaded VoxCPM2Model
+212 phrases, ready in 43 s
+  0%|          | 0/52 [00:00<?, ?it/s]  2%|▏         | 1/52 [00:01<01:04,  1.26s/it]  4%|▍         | 2/52 [00:02<01:02,  1.25s/it]  6%|▌         | 3/52 [00:03<01:01,  1.25s/it]  8%|▊         | 4/52 [00:04<00:58,  1.22s/it] 10%|▉         | 5/52 [00:06<00:57,  1.23s/it] 12%|█▏        | 6/52 [00:07<00:56,  1.23s/it] 13%|█▎        | 7/52 [00:08<00:55,  1.23s/it] 15%|█▌        | 8/52 [00:09<00:53,  1.22s/it] 17%|█▋        | 9/52 [00:11<00:52,  1.22s/it] 17%|█▋        | 9/52 [00:11<00:55,  1.29s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/52 [00:00<?, ?it/s]  2%|▏         | 1/52 [00:01<01:02,  1.23s/it]  4%|▍         | 2/52 [00:02<01:01,  1.24s/it]  6%|▌         | 3/52 [00:03<00:59,  1.22s/it]  8%|▊         | 4/52 [00:04<00:58,  1.22s/it] 10%|▉         | 5/52 [00:06<00:57,  1.22s/it] 12%|█▏        | 6/52 [00:07<00:56,  1.23s/it] 13%|█▎        | 7/52 [00:08<00:55,  1.24s/it] 15%|█▌        | 8/52 [00:09<00:53,  1.23s/it] 17%|█▋        | 9/52 [00:11<00:52,  1.22s/it] 19%|█▉        | 10/52 [00:12<00:50,  1.21s/it] 21%|██        | 11/52 [00:13<00:49,  1.21s/it] 23%|██▎       | 12/52 [00:14<00:48,  1.21s/it] 23%|██▎       | 12/52 [00:15<00:50,  1.27s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/52 [00:00<?, ?it/s]  2%|▏         | 1/52 [00:01<01:01,  1.22s/it]  4%|▍         | 2/52 [00:02<01:00,  1.21s/it]  6%|▌         | 3/52 [00:03<00:59,  1.21s/it]  8%|▊         | 4/52 [00:04<00:59,  1.23s/it] 10%|▉         | 5/52 [00:06<00:57,  1.23s/it] 12%|█▏        | 6/52 [00:07<00:56,  1.22s/it] 13%|█▎        | 7/52 [00:08<00:55,  1.22s/it] 15%|█▌        | 8/52 [00:09<00:53,  1.23s/it] 17%|█▋        | 9/52 [00:10<00:52,  1.22s/it] 19%|█▉        | 10/52 [00:12<00:50,  1.21s/it] 21%|██        | 11/52 [00:13<00:49,  1.20s/it] 23%|██▎       | 12/52 [00:14<00:48,  1.20s/it] 25%|██▌       | 13/52 [00:15<00:46,  1.20s/it] 25%|██▌       | 13/52 [00:16<00:49,  1.26s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/40 [00:00<?, ?it/s]  2%|▎         | 1/40 [00:01<00:47,  1.21s/it]  5%|▌         | 2/40 [00:02<00:45,  1.20s/it]  8%|▊         | 3/40 [00:03<00:43,  1.19s/it] 10%|█         | 4/40 [00:04<00:42,  1.19s/it] 12%|█▎        | 5/40 [00:05<00:41,  1.19s/it] 15%|█▌        | 6/40 [00:07<00:41,  1.21s/it] 18%|█▊        | 7/40 [00:08<00:39,  1.20s/it] 20%|██        | 8/40 [00:09<00:38,  1.20s/it] 22%|██▎       | 9/40 [00:10<00:37,  1.19s/it] 25%|██▌       | 10/40 [00:11<00:35,  1.20s/it] 25%|██▌       | 10/40 [00:12<00:37,  1.26s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/40 [00:00<?, ?it/s]  2%|▎         | 1/40 [00:01<00:46,  1.20s/it]  5%|▌         | 2/40 [00:02<00:46,  1.22s/it]  8%|▊         | 3/40 [00:03<00:45,  1.23s/it] 10%|█         | 4/40 [00:04<00:43,  1.21s/it] 12%|█▎        | 5/40 [00:06<00:42,  1.21s/it] 15%|█▌        | 6/40 [00:07<00:41,  1.22s/it] 18%|█▊        | 7/40 [00:08<00:40,  1.23s/it] 20%|██        | 8/40 [00:09<00:39,  1.22s/it] 22%|██▎       | 9/40 [00:10<00:37,  1.21s/it] 25%|██▌       | 10/40 [00:12<00:36,  1.22s/it] 28%|██▊       | 11/40 [00:13<00:35,  1.22s/it] 28%|██▊       | 11/40 [00:14<00:36,  1.27s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/40 [00:00<?, ?it/s]  2%|▎         | 1/40 [00:01<00:47,  1.22s/it]  5%|▌         | 2/40 [00:02<00:45,  1.21s/it]  8%|▊         | 3/40 [00:03<00:44,  1.20s/it] 10%|█         | 4/40 [00:04<00:43,  1.20s/it] 12%|█▎        | 5/40 [00:05<00:41,  1.20s/it] 15%|█▌        | 6/40 [00:07<00:40,  1.20s/it] 18%|█▊        | 7/40 [00:08<00:39,  1.20s/it] 20%|██        | 8/40 [00:09<00:38,  1.19s/it] 20%|██        | 8/40 [00:10<00:40,  1.27s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/40 [00:00<?, ?it/s]  2%|▎         | 1/40 [00:01<00:47,  1.21s/it]  5%|▌         | 2/40 [00:02<00:45,  1.20s/it]  8%|▊         | 3/40 [00:03<00:44,  1.20s/it] 10%|█         | 4/40 [00:04<00:43,  1.21s/it] 12%|█▎        | 5/40 [00:06<00:42,  1.22s/it] 15%|█▌        | 6/40 [00:07<00:41,  1.21s/it] 18%|█▊        | 7/40 [00:08<00:40,  1.21s/it] 18%|█▊        | 7/40 [00:09<00:42,  1.30s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/40 [00:00<?, ?it/s]  2%|▎         | 1/40 [00:01<00:46,  1.20s/it]  5%|▌         | 2/40 [00:02<00:45,  1.19s/it]  8%|▊         | 3/40 [00:03<00:44,  1.19s/it] 10%|█         | 4/40 [00:04<00:43,  1.20s/it] 12%|█▎        | 5/40 [00:05<00:42,  1.20s/it] 15%|█▌        | 6/40 [00:07<00:40,  1.20s/it] 18%|█▊        | 7/40 [00:08<00:39,  1.20s/it] 20%|██        | 8/40 [00:09<00:38,  1.20s/it] 20%|██        | 8/40 [00:10<00:40,  1.27s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/46 [00:00<?, ?it/s]  2%|▏         | 1/46 [00:01<00:57,  1.27s/it]  4%|▍         | 2/46 [00:02<00:54,  1.23s/it]  7%|▋         | 3/46 [00:03<00:52,  1.22s/it]  9%|▊         | 4/46 [00:04<00:50,  1.21s/it] 11%|█         | 5/46 [00:06<00:49,  1.20s/it] 11%|█         | 5/46 [00:06<00:54,  1.34s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/46 [00:00<?, ?it/s]  2%|▏         | 1/46 [00:01<00:58,  1.30s/it]  4%|▍         | 2/46 [00:02<00:55,  1.26s/it]  7%|▋         | 3/46 [00:03<00:53,  1.24s/it]  9%|▊         | 4/46 [00:04<00:51,  1.22s/it] 11%|█         | 5/46 [00:06<00:49,  1.22s/it] 13%|█▎        | 6/46 [00:07<00:48,  1.22s/it] 15%|█▌        | 7/46 [00:08<00:47,  1.23s/it] 17%|█▋        | 8/46 [00:09<00:46,  1.21s/it] 20%|█▉        | 9/46 [00:10<00:44,  1.20s/it] 20%|█▉        | 9/46 [00:11<00:47,  1.29s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/46 [00:00<?, ?it/s]  2%|▏         | 1/46 [00:01<00:57,  1.28s/it]  4%|▍         | 2/46 [00:02<00:56,  1.29s/it]  7%|▋         | 3/46 [00:03<00:54,  1.27s/it]  9%|▊         | 4/46 [00:05<00:53,  1.28s/it] 11%|█         | 5/46 [00:06<00:51,  1.26s/it] 11%|█         | 5/46 [00:06<00:56,  1.39s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/46 [00:00<?, ?it/s]  2%|▏         | 1/46 [00:01<00:54,  1.20s/it]  4%|▍         | 2/46 [00:02<00:52,  1.18s/it]  7%|▋         | 3/46 [00:03<00:51,  1.20s/it]  9%|▊         | 4/46 [00:04<00:50,  1.20s/it] 11%|█         | 5/46 [00:05<00:49,  1.20s/it] 13%|█▎        | 6/46 [00:07<00:47,  1.19s/it] 15%|█▌        | 7/46 [00:08<00:46,  1.20s/it] 15%|█▌        | 7/46 [00:09<00:50,  1.29s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/34 [00:00<?, ?it/s]  3%|▎         | 1/34 [00:01<00:39,  1.19s/it]  6%|▌         | 2/34 [00:02<00:37,  1.19s/it]  9%|▉         | 3/34 [00:03<00:37,  1.21s/it] 12%|█▏        | 4/34 [00:04<00:36,  1.22s/it] 15%|█▍        | 5/34 [00:06<00:35,  1.22s/it] 18%|█▊        | 6/34 [00:07<00:34,  1.22s/it] 21%|██        | 7/34 [00:08<00:32,  1.22s/it] 24%|██▎       | 8/34 [00:09<00:31,  1.23s/it] 26%|██▋       | 9/34 [00:10<00:30,  1.22s/it] 29%|██▉       | 10/34 [00:12<00:29,  1.22s/it] 29%|██▉       | 10/34 [00:12<00:30,  1.28s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/34 [00:00<?, ?it/s]  3%|▎         | 1/34 [00:01<00:39,  1.19s/it]  6%|▌         | 2/34 [00:02<00:37,  1.18s/it]  9%|▉         | 3/34 [00:03<00:36,  1.17s/it] 12%|█▏        | 4/34 [00:04<00:35,  1.18s/it] 15%|█▍        | 5/34 [00:05<00:34,  1.18s/it] 18%|█▊        | 6/34 [00:07<00:33,  1.19s/it] 21%|██        | 7/34 [00:08<00:32,  1.19s/it] 24%|██▎       | 8/34 [00:09<00:31,  1.19s/it] 26%|██▋       | 9/34 [00:10<00:29,  1.19s/it] 29%|██▉       | 10/34 [00:11<00:28,  1.19s/it] 32%|███▏      | 11/34 [00:13<00:27,  1.19s/it] 35%|███▌      | 12/34 [00:14<00:26,  1.20s/it] 38%|███▊      | 13/34 [00:15<00:25,  1.20s/it] 41%|████      | 14/34 [00:16<00:23,  1.19s/it] 44%|████▍     | 15/34 [00:17<00:22,  1.19s/it] 44%|████▍     | 15/34 [00:18<00:23,  1.23s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/46 [00:00<?, ?it/s]  2%|▏         | 1/46 [00:01<00:54,  1.20s/it]  4%|▍         | 2/46 [00:02<00:52,  1.20s/it]  7%|▋         | 3/46 [00:03<00:51,  1.20s/it]  9%|▊         | 4/46 [00:04<00:50,  1.20s/it] 11%|█         | 5/46 [00:05<00:49,  1.20s/it] 13%|█▎        | 6/46 [00:07<00:47,  1.19s/it] 15%|█▌        | 7/46 [00:08<00:46,  1.20s/it] 17%|█▋        | 8/46 [00:09<00:45,  1.21s/it] 20%|█▉        | 9/46 [00:10<00:44,  1.20s/it] 22%|██▏       | 10/46 [00:12<00:43,  1.21s/it] 22%|██▏       | 10/46 [00:12<00:45,  1.26s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/46 [00:00<?, ?it/s]  2%|▏         | 1/46 [00:01<00:54,  1.22s/it]  4%|▍         | 2/46 [00:02<00:53,  1.22s/it]  7%|▋         | 3/46 [00:03<00:51,  1.20s/it]  9%|▊         | 4/46 [00:04<00:50,  1.19s/it] 11%|█         | 5/46 [00:05<00:48,  1.19s/it] 13%|█▎        | 6/46 [00:07<00:47,  1.19s/it] 15%|█▌        | 7/46 [00:08<00:46,  1.19s/it] 17%|█▋        | 8/46 [00:09<00:45,  1.20s/it] 20%|█▉        | 9/46 [00:10<00:44,  1.20s/it] 20%|█▉        | 9/46 [00:11<00:46,  1.27s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/46 [00:00<?, ?it/s]  2%|▏         | 1/46 [00:01<00:54,  1.21s/it]  4%|▍         | 2/46 [00:02<00:54,  1.24s/it]  7%|▋         | 3/46 [00:03<00:53,  1.24s/it]  9%|▊         | 4/46 [00:04<00:51,  1.23s/it] 11%|█         | 5/46 [00:06<00:50,  1.23s/it] 13%|█▎        | 6/46 [00:07<00:49,  1.23s/it] 15%|█▌        | 7/46 [00:08<00:47,  1.22s/it] 17%|█▋        | 8/46 [00:09<00:46,  1.21s/it] 20%|█▉        | 9/46 [00:10<00:44,  1.21s/it] 22%|██▏       | 10/46 [00:12<00:43,  1.21s/it] 24%|██▍       | 11/46 [00:13<00:42,  1.21s/it] 26%|██▌       | 12/46 [00:14<00:41,  1.21s/it] 28%|██▊       | 13/46 [00:15<00:39,  1.21s/it] 30%|███       | 14/46 [00:17<00:38,  1.21s/it] 30%|███       | 14/46 [00:17<00:40,  1.26s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/46 [00:00<?, ?it/s]  2%|▏         | 1/46 [00:01<00:53,  1.18s/it]  4%|▍         | 2/46 [00:02<00:53,  1.21s/it]  7%|▋         | 3/46 [00:03<00:52,  1.22s/it]  9%|▊         | 4/46 [00:04<00:50,  1.21s/it] 11%|█         | 5/46 [00:06<00:49,  1.20s/it] 13%|█▎        | 6/46 [00:07<00:48,  1.21s/it] 15%|█▌        | 7/46 [00:08<00:46,  1.20s/it] 17%|█▋        | 8/46 [00:09<00:45,  1.20s/it] 20%|█▉        | 9/46 [00:10<00:44,  1.20s/it] 22%|██▏       | 10/46 [00:12<00:43,  1.20s/it] 22%|██▏       | 10/46 [00:12<00:45,  1.26s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/46 [00:00<?, ?it/s]  2%|▏         | 1/46 [00:01<00:54,  1.22s/it]  4%|▍         | 2/46 [00:02<00:53,  1.21s/it]  7%|▋         | 3/46 [00:03<00:51,  1.20s/it]  9%|▊         | 4/46 [00:04<00:50,  1.20s/it] 11%|█         | 5/46 [00:06<00:49,  1.20s/it] 13%|█▎        | 6/46 [00:07<00:48,  1.20s/it] 15%|█▌        | 7/46 [00:08<00:47,  1.21s/it] 17%|█▋        | 8/46 [00:09<00:46,  1.21s/it] 20%|█▉        | 9/46 [00:10<00:44,  1.21s/it] 22%|██▏       | 10/46 [00:12<00:43,  1.21s/it] 24%|██▍       | 11/46 [00:13<00:41,  1.20s/it] 26%|██▌       | 12/46 [00:14<00:40,  1.20s/it] 26%|██▌       | 12/46 [00:15<00:42,  1.25s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/40 [00:00<?, ?it/s]  2%|▎         | 1/40 [00:01<00:47,  1.22s/it]  5%|▌         | 2/40 [00:02<00:46,  1.22s/it]  8%|▊         | 3/40 [00:03<00:46,  1.25s/it] 10%|█         | 4/40 [00:04<00:45,  1.25s/it] 12%|█▎        | 5/40 [00:06<00:43,  1.24s/it] 15%|█▌        | 6/40 [00:07<00:41,  1.23s/it] 18%|█▊        | 7/40 [00:08<00:40,  1.23s/it] 20%|██        | 8/40 [00:09<00:39,  1.23s/it] 22%|██▎       | 9/40 [00:11<00:38,  1.24s/it] 22%|██▎       | 9/40 [00:11<00:40,  1.30s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/40 [00:00<?, ?it/s]  2%|▎         | 1/40 [00:01<00:48,  1.24s/it]  5%|▌         | 2/40 [00:02<00:49,  1.29s/it]  8%|▊         | 3/40 [00:03<00:47,  1.27s/it] 10%|█         | 4/40 [00:05<00:45,  1.28s/it] 12%|█▎        | 5/40 [00:06<00:44,  1.27s/it] 15%|█▌        | 6/40 [00:07<00:42,  1.26s/it] 18%|█▊        | 7/40 [00:08<00:41,  1.27s/it] 20%|██        | 8/40 [00:10<00:40,  1.27s/it] 22%|██▎       | 9/40 [00:11<00:39,  1.27s/it] 25%|██▌       | 10/40 [00:12<00:37,  1.27s/it] 25%|██▌       | 10/40 [00:13<00:39,  1.33s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/40 [00:00<?, ?it/s]  2%|▎         | 1/40 [00:01<00:48,  1.24s/it]  5%|▌         | 2/40 [00:02<00:46,  1.22s/it]  8%|▊         | 3/40 [00:03<00:44,  1.21s/it] 10%|█         | 4/40 [00:04<00:43,  1.21s/it] 12%|█▎        | 5/40 [00:06<00:42,  1.22s/it] 15%|█▌        | 6/40 [00:07<00:41,  1.23s/it] 18%|█▊        | 7/40 [00:08<00:40,  1.23s/it] 20%|██        | 8/40 [00:09<00:39,  1.23s/it] 22%|██▎       | 9/40 [00:11<00:38,  1.25s/it] 22%|██▎       | 9/40 [00:11<00:40,  1.30s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/40 [00:00<?, ?it/s]  2%|▎         | 1/40 [00:01<00:46,  1.19s/it]  5%|▌         | 2/40 [00:02<00:45,  1.19s/it]  8%|▊         | 3/40 [00:03<00:43,  1.19s/it] 10%|█         | 4/40 [00:04<00:42,  1.19s/it] 12%|█▎        | 5/40 [00:05<00:41,  1.19s/it] 15%|█▌        | 6/40 [00:07<00:40,  1.19s/it] 18%|█▊        | 7/40 [00:08<00:39,  1.20s/it] 20%|██        | 8/40 [00:09<00:38,  1.19s/it] 22%|██▎       | 9/40 [00:10<00:37,  1.20s/it] 25%|██▌       | 10/40 [00:11<00:35,  1.20s/it] 28%|██▊       | 11/40 [00:13<00:35,  1.22s/it] 30%|███       | 12/40 [00:14<00:33,  1.21s/it] 32%|███▎      | 13/40 [00:15<00:32,  1.21s/it] 35%|███▌      | 14/40 [00:16<00:31,  1.20s/it] 35%|███▌      | 14/40 [00:17<00:32,  1.24s/it]
+/project/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+  0%|          | 0/40 [00:00<?, ?it/s]  2%|▎         | 1/40 [00:01<00:46,  1.20s/it]  5%|▌         | 2/40 [00:02<00:46,  1.21s/it]  8%|▊         | 3/40 [00:03<00:44,  1.20s/it] 10%|█         | 4/40 [00:04<00:43,  1.21s/it]
