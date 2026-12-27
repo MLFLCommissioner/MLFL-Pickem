@@ -66,7 +66,7 @@ def h32(s):
 def go(run,v):
     import torch; from cal import load
     torch.set_num_threads(os.cpu_count()); torch.set_grad_enabled(False); C=json.load(open('lab/say_cfg.json')); B=json.load(open('lab/bank.json')); ls,sh=v.rsplit('_',1); i,n=map(int,sh.split('of')); J=json.load(open('lab/say_%s.json'%ls)); mine=J['ids'][i-1::n]; two=set(J['ids'][:J.get('twice',0)]); t0=time.time(); m=load('bfloat16' if os.uname().machine=='aarch64' else 'float32'); sr=m.tts_model.sample_rate; PC=[m.tts_model.build_prompt_cache(prompt_text=p['text'],prompt_wav_path=p['wav'],reference_wav_path=p['ref']) for p in C['prompts']]; print('%d phrases, ready in %.0f s'%(len(mine),time.time()-t0),flush=True)
-    R=[];tk=0;au=0;LIM=min(C.get('minutes',335)*60,max(600,C.get('until',9e12)-t0)) if J.get('until',1) else C.get('minutes',335)*60; os.makedirs('out',exist_ok=True)
+    R=[];tk=0;au=0;U=J.get('until',1); LIM=min(C.get('minutes',335)*60,max(600,(U if U>1 else C.get('until',9e12))-t0)) if U else C.get('minutes',335)*60; os.makedirs('out',exist_ok=True)
     for q,k in enumerate(mine):
         key,text,mood,slot,name,y=B[k][:6]; y=y or text; ys=y.split('||'); best=None; need=2 if k in two else J.get('good',1); ok=0; mx=J.get('takes',4) if time.time()-t0<LIM*.88 else 1; lead=(J.get('pre') or {}).get(str(k),'')
         for take in range(mx):
