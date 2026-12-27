@@ -2,6 +2,7 @@ import sys,os,time,json,subprocess
 run=sys.argv[1]; eng,v=run.split('-',1); sys.path.insert(0,'lab')
 if eng=='ph': import ph; ph.go(run,v); sys.exit()
 if eng=='nm2': import nm2; nm2.go(run,v); sys.exit()
+if eng=='nm3': import nm3; nm3.go(run,v); sys.exit()
 import numpy as np, soundfile as sf, torch
 torch.set_num_threads(os.cpu_count()); torch.set_grad_enabled(False)
 if eng=='vw': import vw; vw.go(run,v.split('@')[0]); sys.exit()

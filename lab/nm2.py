@@ -67,20 +67,24 @@ def ways(n,p):
     for ah in ('uh','a'):
         P=[spell(s,ah) for s in S]; W+= [''.join(P).capitalize(),'-'.join(P).capitalize()]
     return [w for i,w in enumerate(W) if w not in W[:i] and w.lower()!=n.lower()]
-def go(run,v):
-    k,n=map(int,v.split('of')); L=[x for i,x in enumerate(json.load(open('lab/lastnames.json'))) if i%n==k-1]; T0=time.time()
+def ready():
+    global heard; T0=time.time()
     os.makedirs('pt/voices',exist_ok=True); import shutil
     for f in ('config.json','tokenizer.json','model.q8.gguf'): shutil.copy(hf_hub_download('gradium/phonon-31m-en',f),'pt/'+f)
     ptts.set_num_threads(os.cpu_count()); T=ptts.TTS('pt',lang='en',quant='q8'); T.add_voice('r',hf_hub_download('gradium/phonon-voices','voices/_6Aslh2DxfmnRLmP.safetensors')); T.set_conditions({'duration_delta':.4})
     from transformers import Wav2Vec2ForCTC,Wav2Vec2FeatureExtractor; import scipy.signal as ss
     torch.set_num_threads(os.cpu_count()); torch.set_grad_enabled(False); W='facebook/wav2vec2-lv-60-espeak-cv-ft'; F=Wav2Vec2FeatureExtractor.from_pretrained(W); N=Wav2Vec2ForCTC.from_pretrained(W).eval(); vo=json.load(open(hf_hub_download(W,'vocab.json'))); inv={b:a for a,b in vo.items()}
-    import cmudict; CD=cmudict.dict(); print('ready',round(time.time()-T0),flush=True); R={}
+    print('ready',round(time.time()-T0),flush=True); 
     def heard(t,seed):
         a=np.asarray(T.synth('Handoff to %s, up the middle.'%t,voice='r',temperature=.4,seed=seed),np.float32); x=ss.resample_poly(a,2,3).astype(np.float32); g=N(F(x,sampling_rate=16000,return_tensors='pt').input_values).logits[0].argmax(-1).tolist(); o=[];p=None
         for c in g:
             if c!=p and inv[c] not in ('<pad>','<s>','</s>','<unk>','|'): o.append(inv[c])
             p=c
         return arp(o),len(a)/24000
+    return heard
+def go(run,v):
+    k,n=map(int,v.split('of')); L=[x for i,x in enumerate(json.load(open('lab/lastnames.json'))) if i%n==k-1]; T0=time.time()
+    heard=ready(); import cmudict; CD=cmudict.dict(); R={}
     for i,nm in enumerate(L):
         base=nm.replace('St. ','Saint '); w=SAY.get(nm); src='guide' if w else ''
         if not w:
@@ -100,3 +104,14 @@ def go(run,v):
         if i%20==0: print(i,len(L),nm,b,tr[b],round(time.time()-T0),flush=True)
         json.dump(R,open('out/nm2-%s.json'%v,'w'),ensure_ascii=False)
     json.dump(R,open('out/nm2-%s.json'%v,'w'),ensure_ascii=False); print('done',len(R),round(time.time()-T0))
+
+def settle(J,v):
+    heard=ready(); R={}
+    for nm,(w,C) in J.items():
+        want=[re.sub(r'\d','',x) for x in w.split()]; tr={}
+        for t in C:
+            Z=[]
+            for s in (1,2,3):
+                h,l=heard(t,s*11); c,g=score(want,h); Z.append((round(c,3),' '.join(g),l))
+            tr[t]=[round(sum(z[0] for z in Z)/3,3),[z[1] for z in Z],round(sum(z[2] for z in Z)/3,2)]
+        R[nm]={'want':w,'tr':tr}; print(nm,w,{t:tr[t][:2] for t in tr},flush=True); json.dump(R,open('out/nm3-%s.json'%v,'w'),ensure_ascii=False)

@@ -3,7 +3,7 @@
 set -eo pipefail
 R=$1; E=${R%%-*}; mkdir -p out; export PYTHONUNBUFFERED=1 HF_HUB_DISABLE_PROGRESS_BARS=1
 case $E in
-  nm2) uv pip install --system -q torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu; uv pip install --system -q ptts huggingface-hub soundfile 'numpy<2.3' scipy 'transformers<5' cmudict;;
+  nm2|nm3) uv pip install --system -q torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu; uv pip install --system -q ptts huggingface-hub soundfile 'numpy<2.3' scipy 'transformers<5' cmudict;;
   ph) uv pip install --system -q ptts huggingface-hub soundfile numpy;;
   cast|big|nm|cal|rec|vw) if [ $(uname -m) = aarch64 ]; then export DNNL_DEFAULT_FPMATH_MODE=BF16 THP_MEM_ALLOC_ENABLE=1 LRU_CACHE_CAPACITY=1024; uv pip install --system -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu; uv pip install --system -q --no-deps voxcpm; uv pip install --system -q 'transformers<5' einops inflect addict huggingface-hub pydantic tqdm simplejson sortedcontainers soundfile librosa safetensors 'modelscope>=1.22' wetext argbind 'numpy<2.3'; else uv pip install --system -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu; uv pip install --system -q voxcpm torch==2.8.0+cpu torchaudio==2.8.0+cpu 'torchcodec<0.8' --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match; fi;;
   vox|vctx) uv pip install --system -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu; uv pip install --system -q voxcpm torch==2.8.0+cpu torchaudio==2.8.0+cpu 'torchcodec<0.8' --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match;;
