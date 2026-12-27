@@ -1,7 +1,7 @@
 # Records the announcer, one short phrase at a time. Every take is listened to on the spot: were the words right, was he rushing, and does a finished sentence come down at the end?
 # If not, he says it again; the best take is kept.   say-<list>_<i>of<n>   (lists are in lab/say_<list>.json, the phrases in lab/bank.json)
 import os,re,sys,time,json,difflib,numpy as np,soundfile as sf,scipy.signal as ss
-sys.path.insert(0,'lab'); import vc,swf
+sys.path.insert(0,'lab'); import vc,swf,tee
 SR=24000
 def level(a,sr=SR,w=.015): n=int(w*sr); h=int(.005*sr); c=np.cumsum(np.concatenate([[0],np.asarray(a,float)**2])); i=np.arange(0,len(a)-n,h); return i/sr+w/2,10*np.log10((c[i+n]-c[i])/n+1e-12)
 def span(a):   # where he starts and stops
@@ -39,11 +39,13 @@ def judge(a,text,name,mood,T):
     z=swf.land(c)
     if z:
         x=z['end']-z['mid']; d.update(mid=round(z['mid'],1),end=round(x,1),fall=round(z['fall'],1)); p2=.35*max(0,abs(z['mid']-T['mid'][mood])-T['room'][mood]); fin=text.rstrip()[-1] in '.!' and not text.endswith('...')
-        if fin: p3=.45*max(0,x+T['fall'][mood])
+        if fin: p3=.45*max(0,x+(T['fall'][mood] if not re.search(r'(six|eight|it|up|out|back|short|left|right|snap|flag|kick)[.!]$',text.strip(),re.I) else -1.5))   # a word that ends without his voice ("six") can't show the fall
         elif text.endswith(','): p3=.25*max(0,x-2.5)+.25*max(0,-x-4.5)
         else: p3=.2*max(0,abs(x)-4)
     else: d['mid']=None; p2=.6
-    pk=float(np.abs(a).max()); p4=3*(pk<.03); d['p']=[round(float(x),2) for x in (p0,p1,p2,p3,p4,p5)]; return float(p0+p1+p2+p3+p4+p5),d,(s,e)
+    p6=0.
+    if re.search(r'(twenty|thirty|forty|seventy|eighty|ninety)',text,re.I): d['tee']=tee.tee(c,[(w,x-.35) for w,x in W]); p6=.7*max(0,d['tee']-.7)   # "thirdy", not "thir-tee"
+    pk=float(np.abs(a).max()); p4=3*(pk<.03); d['p']=[round(float(x),2) for x in (p0,p1,p2,p3,p4,p5,p6)]; return float(p0+p1+p2+p3+p4+p5+p6),d,(s,e)
 def after(a,pre):   # said with something in front of it: where the phrase itself starts, or None when there's no gap to cut at
     _,W=vc.hear(a); w=words(pre); got=[x for x,_ in W]; n=len(vc.norm(pre)); best=None
     for k in range(max(1,n-2),min(len(W),n+3)):
@@ -66,10 +68,10 @@ def go(run,v):
     torch.set_num_threads(os.cpu_count()); torch.set_grad_enabled(False); C=json.load(open('lab/say_cfg.json')); B=json.load(open('lab/bank.json')); ls,sh=v.rsplit('_',1); i,n=map(int,sh.split('of')); J=json.load(open('lab/say_%s.json'%ls)); mine=J['ids'][i-1::n]; two=set(J['ids'][:J.get('twice',0)]); t0=time.time(); m=load('bfloat16' if os.uname().machine=='aarch64' else 'float32'); sr=m.tts_model.sample_rate; PC=[m.tts_model.build_prompt_cache(prompt_text=p['text'],prompt_wav_path=p['wav'],reference_wav_path=p['ref']) for p in C['prompts']]; print('%d phrases, ready in %.0f s'%(len(mine),time.time()-t0),flush=True)
     R=[];tk=0;au=0;LIM=min(C.get('minutes',335)*60,max(600,C.get('until',9e12)-t0)) if J.get('until',1) else C.get('minutes',335)*60; os.makedirs('out',exist_ok=True)
     for q,k in enumerate(mine):
-        key,text,mood,slot,name,y=B[k][:6]; y=y or text; best=None; need=2 if k in two else J.get('good',1); ok=0; mx=J.get('takes',4) if time.time()-t0<LIM*.88 else 1; lead=(J.get('pre') or {}).get(str(k),'')
+        key,text,mood,slot,name,y=B[k][:6]; y=y or text; ys=y.split('||'); best=None; need=2 if k in two else J.get('good',1); ok=0; mx=J.get('takes',4) if time.time()-t0<LIM*.88 else 1; lead=(J.get('pre') or {}).get(str(k),'')
         for take in range(mx):
             pr=C['use'][mood][take%len(C['use'][mood])]; torch.manual_seed((h32(key)+(take+J.get('seed',0))*7919)%2**31); t1=time.time()
-            try: w=next(m.tts_model._generate_with_prompt_cache(target_text=(lead+' '+y).strip(),prompt_cache=PC[pr],inference_timesteps=C.get('steps',10),cfg_value=C.get('cfg',2.0),retry_badcase=True))[0].float().numpy().reshape(-1)
+            try: w=next(m.tts_model._generate_with_prompt_cache(target_text=(lead+' '+ys[take%len(ys)]).strip(),prompt_cache=PC[pr],inference_timesteps=C.get('steps',10),cfg_value=C.get('cfg',2.0),retry_badcase=True))[0].float().numpy().reshape(-1)
             except Exception as x: print('!!',key,repr(x)[:120],flush=True); continue
             a=ss.resample_poly(w,SR,sr).astype(np.float32) if sr!=SR else w.astype(np.float32)
             if lead:
