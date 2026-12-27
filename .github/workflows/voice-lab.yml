@@ -17,7 +17,7 @@ jobs:
         run: echo "runs=$(python3 -c 'import json;print(json.dumps(json.load(open("lab/run.json"))["runs"]))')" >> "$GITHUB_OUTPUT"
   try:
     needs: plan
-    runs-on: ubuntu-latest
+    runs-on: ${{ contains(matrix.run, '@arm') && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 90
     permissions:
       contents: read
