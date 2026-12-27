@@ -5,6 +5,7 @@ run=sys.argv[1]; eng,v=run.split('-',1)
 if eng in ('qclone','qdesign'): import two; two.go(run,eng,v); sys.exit()
 if eng=='qctx': import ctx; ctx.go(run,v); sys.exit()
 if eng=='vctx': import vctx; vctx.go(run,v); sys.exit()
+if eng=='big': import big; big.go(run,v.split('@')[0]); sys.exit()
 if eng=='cast': import cast; cast.go(run,v.split('@')[0]); sys.exit()
 # Made-up announcers, described in words. None of them is a real person.
 D={'a':'A veteran American football play-by-play announcer calling a game live on the radio. A man in his late forties with a big, warm baritone with a little gravel in it. He talks fast and naturally, like a real person reacting to what he sees, and his voice climbs into a thrilled shout when a big play happens.',

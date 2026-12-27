@@ -1,1 +1,1 @@
-{"name": "r6", "runs": ["cast-1_1+2", "cast-2_1+2", "cast-3_1+2", "cast-4_1+2", "cast-5_1+2", "cast-6_1+2", "cast-7_1+2", "cast-1_3+4", "cast-2_3+4", "cast-3_3+4", "cast-4_3+4", "cast-5_3+4", "cast-6_3+4", "cast-7_3+4", "cast-2_1+1x6@arm"]}
+{"name": "r7", "runs": ["big-13@arm", "big-63@arm", "big-11@arm", "big-42@arm"]}
