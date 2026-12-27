@@ -1,0 +1,53 @@
+Apple M1 (Virtual)
+3
+watchOS 11.5 (11.5 - 22T572) - com.apple.CoreSimulator.SimRuntime.watchOS-11-5
+watchOS 26.1 (26.1 - 23S36) - com.apple.CoreSimulator.SimRuntime.watchOS-26-1
+watchOS 26.2 (26.2 - 23S303) - com.apple.CoreSimulator.SimRuntime.watchOS-26-2
+visionOS 2.3 (2.3 - 22N895) - com.apple.CoreSimulator.SimRuntime.xrOS-2-3
+visionOS 2.4 (2.4 - 22O237) - com.apple.CoreSimulator.SimRuntime.xrOS-2-4
+visionOS 2.5 (2.5 - 22O473) - com.apple.CoreSimulator.SimRuntime.xrOS-2-5
+visionOS 26.1 (26.1 - 23N47) - com.apple.CoreSimulator.SimRuntime.xrOS-26-1
+visionOS 26.2 (26.2 - 23N301) - com.apple.CoreSimulator.SimRuntime.xrOS-26-2
+phone: 8840226A-4221-483F-B96E-15FE0783427E iPhone_17_Pro_Max iOS-26-2
+10:20:28 pass 1 cpu Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 cores 4 gpu true
+10:20:33 loaded in 3993 ms, on cpu (requested), {"avx":false,"neon":false,"simd128":true,"f16c":false} threads 1
+10:20:35 6.1 s of audio, 163 ms to start, 2437 ms in all, 2.5x : Allen takes the snap, throws it to the l
+10:20:37 4.6 s of audio, 72 ms to start, 1732 ms in all, 2.6x : That's enough for the first down. First 
+10:20:43 11.0 s of audio, 142 ms to start, 5133 ms in all, 2.2x : Allen drops back. He's got time. He goes
+10:20:45 4.2 s of audio, 145 ms to start, 1807 ms in all, 2.3x : Cook gets the handoff, right up the midd
+10:20:46 2.9 s of audio, 54 ms to start, 1246 ms in all, 2.3x : Second and six, from the thirty-one.
+10:20:48 6.0 s of audio, 115 ms to start, 2341 ms in all, 2.6x : Allen takes the snap, throws it to the l
+10:20:50 4.3 s of audio, 102 ms to start, 1746 ms in all, 2.5x : That's enough for the first down. First 
+10:20:55 11.0 s of audio, 147 ms to start, 4420 ms in all, 2.5x : Allen drops back. He's got time. He goes
+10:20:57 4.3 s of audio, 95 ms to start, 2320 ms in all, 1.9x : Cook gets the handoff, right up the midd
+10:20:58 2.9 s of audio, 69 ms to start, 1037 ms in all, 2.8x : Second and six, from the thirty-one.
+10:21:00 kept 4 files
+10:21:00 done 1cpu
+10:21:32 pass 2 cpu Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 cores 4 gpu true
+10:21:33 loaded in 1697 ms, on cpu (requested), {"avx":false,"neon":false,"simd128":true,"f16c":false} threads 1
+10:21:36 6.1 s of audio, 153 ms to start, 2090 ms in all, 2.9x : Allen takes the snap, throws it to the l
+10:21:37 4.6 s of audio, 66 ms to start, 1499 ms in all, 3.0x : That's enough for the first down. First 
+10:21:41 11.0 s of audio, 139 ms to start, 3837 ms in all, 2.9x : Allen drops back. He's got time. He goes
+10:21:43 4.2 s of audio, 73 ms to start, 1988 ms in all, 2.1x : Cook gets the handoff, right up the midd
+10:21:45 2.9 s of audio, 85 ms to start, 1512 ms in all, 1.9x : Second and six, from the thirty-one.
+10:21:47 6.0 s of audio, 153 ms to start, 2513 ms in all, 2.4x : Allen takes the snap, throws it to the l
+10:21:50 4.3 s of audio, 141 ms to start, 2627 ms in all, 1.6x : That's enough for the first down. First 
+10:21:56 11.0 s of audio, 211 ms to start, 5734 ms in all, 1.9x : Allen drops back. He's got time. He goes
+10:21:59 4.3 s of audio, 139 ms to start, 1951 ms in all, 2.2x : Cook gets the handoff, right up the midd
+10:22:00 2.9 s of audio, 71 ms to start, 1533 ms in all, 1.9x : Second and six, from the thirty-one.
+10:22:03 kept 4 files
+10:22:03 done 2cpu
+10:22:09 pass 3 auto Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 cores 4 gpu true
+10:22:10 loaded in 1311 ms, on cpu (this browser offers no WebGPU adapter), {"avx":false,"neon":false,"simd128":true,"f16c":false} threads 1
+10:22:13 6.1 s of audio, 137 ms to start, 2681 ms in all, 2.3x : Allen takes the snap, throws it to the l
+10:22:14 4.6 s of audio, 72 ms to start, 1610 ms in all, 2.8x : That's enough for the first down. First 
+10:22:18 11.0 s of audio, 130 ms to start, 3581 ms in all, 3.1x : Allen drops back. He's got time. He goes
+10:22:20 4.2 s of audio, 110 ms to start, 1882 ms in all, 2.3x : Cook gets the handoff, right up the midd
+10:22:21 2.9 s of audio, 73 ms to start, 837 ms in all, 3.4x : Second and six, from the thirty-one.
+10:22:23 6.0 s of audio, 80 ms to start, 1799 ms in all, 3.3x : Allen takes the snap, throws it to the l
+10:22:25 4.3 s of audio, 65 ms to start, 1732 ms in all, 2.5x : That's enough for the first down. First 
+10:22:28 11.0 s of audio, 130 ms to start, 3150 ms in all, 3.5x : Allen drops back. He's got time. He goes
+10:22:30 4.3 s of audio, 101 ms to start, 2160 ms in all, 2.0x : Cook gets the handoff, right up the midd
+10:22:31 2.9 s of audio, 99 ms to start, 1004 ms in all, 2.9x : Second and six, from the thirty-one.
+10:22:33 kept 4 files
+10:22:33 done 3auto
