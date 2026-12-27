@@ -5344,6 +5344,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[904,'2026-12-26','When ESPN changes what a play was, the field now acts it out again instead of jumping, and flags on both teams are spelled out.'],
 [903,'2026-12-26','With TV ads turned off, a TV timeout in the play-by-play now has a countdown to when the game is back.'],
 [902,'2026-12-26','Player photos that came out stretched, like Daniel Ekuale\'s, now show the right shape.'],
 [901,'2026-12-26','Kickoffs that land short or go out of bounds now say so, with the flag and where the ball was placed.'],
@@ -6500,6 +6501,7 @@ function pbpBuild(j,rosters){
       let pen=null;const pm=t.match(/PENALTY on ([A-Z]{2,3})-?([^,]*), ([^,]+?), (\d+) yards?,? enforced[^.]*?(- No Play)?\./i);
       if(pm){pen={team:pm[1],who:pm[2].trim(),what:pm[3].trim(),yd:Number(pm[4]),noPlay:!!pm[5]};t=t.slice(0,pm.index).trim();}
       else{const pp=t.match(/PENALTY on ([A-Z]{2,3})-?([^,]*), ([^,]+?), placed at ((?:[A-Z]{2,3} )?\d+)\./i);if(pp){pen={team:pp[1],who:pp[2].trim(),what:pp[3].trim(),yd:0,at:pp[4],noPlay:false};t=t.slice(0,pp.index).trim();}}
+      let offs=null;if(!pen){const po=[...t.matchAll(/PENALTY on ([A-Z]{2,3})-?([^,]*), ([^,]+?), offsetting\b/gi)];if(po.length){offs=po.map(m=>m[3].trim()+' on '+m[1]);t=t.slice(0,po[0].index).trim();}}
       const noPlay=pen&&pen.noPlay||/No Play/i.test(raw)&&/PENALTY/i.test(raw);
       let td=/TOUCHDOWN/i.test(t)&&!/NULLIFIED/i.test(raw);
       // A blocked kick the defense ran back for 2 points ("DEFENSIVE TWO-POINT ATTEMPT. … ATTEMPT SUCCEEDS").
@@ -6678,6 +6680,10 @@ function pbpBuild(j,rosters){
       // First down: still their ball, 1st & 10 after, and it moved the chains.
       if(!noPlay&&!td&&st.down>0&&en.down===1&&en.team&&String(en.team.id)===off&&/pass|rush/.test(P.kind))P.tags.push(['fd','1st down']);
       if(pen){const pw=who(pen.who,teams[off]&&teams[off].abbr===pen.team?off:def);P.tags.push(['pen',pen.at?'Flag'+(/^kickoff /i.test(pen.what)?'':': '+pen.what)+(pw?' on '+pw.name:'')+' · ball placed at '+pen.at:'Flag: '+pen.what+(pw?' on '+pw.name:'')+' · '+pen.yd+' yd'+(pen.noPlay?' · no play':'')]);if(!t)P.title='Penalty · '+pen.what;if(P.kind==='pen'&&pw&&!P.people.length){pw.line='';P.people.push(pw);}if(noPlay&&P.kind!=='pen'){P.title+=' (no play)';val=null;}}
+      if(offs){P.tags.push(['pen','Flags on both teams: '+offs.join(', ')+(noPlay?' · no play':'')]);if(!t){P.title='Penalties on both teams';P.kind='pen';}else if(noPlay&&!/no play/.test(P.title)){P.title+=' (no play)';val=null;}}
+      // For a minute ESPN can say the team that got a punt has it right where it was punted from. Go by the words until it catches up.
+      if(P.kind==='punt'&&!noPlay&&P.end.tid&&P.end.tid!==off&&st.possessionText&&en.possessionText===st.possessionText){const da=String((teams[def]||{}).abbr||'').toUpperCase(),oa=String((teams[off]||{}).abbr||'').toUpperCase(),AL={CLV:'CLE',ARZ:'ARI',BLT:'BAL',HST:'HOU',JAC:'JAX',SL:'LAR',LA:'LAR',WAS:'WSH'},yz=(a,n)=>{a=AL[a]||a;return a===da?100-Number(n):a===oa?Number(n):null;},W=[...t.matchAll(/\b(?:to|at) ([A-Z]{2,3}) (\d{1,2})\b/g)].pop(),ef=raw.match(/PENALTY on [^.]*?-?[^,]*, [^,]+?, (\d+) yards?,? enforced at ([A-Z]{2,3}) (\d{1,2})/);
+        let z=/touchback/i.test(t)?80:W?yz(W[1],W[2]):null;if(pen&&pen.yd>0&&ef){const b=yz(ef[2],ef[3]);if(b!=null)z=b+(((AL[pen.team]||pen.team)===da)?1:-1)*pen.yd;}if(z!=null&&z>0&&z<100){P.end.ytez=z;P.end.dd='1st & 10 at '+(z===50?'50':z>50?da+' '+(100-z):oa+' '+z);}}
       // Win chance change for the team with the ball.
       const w=wp[pid];if(w!=null&&lastWp!=null){const dh=w-lastWp,dOff=off===homeId?dh:-dh;if(Math.abs(dOff)>=0.01){P.wp=Math.round(dOff*1000)/10;P.wpNow=Math.round((off===homeId?w:1-w)*100);P.hw=w;}}if(w!=null){lastWp=w;P.hw=w;}
       P.val=Math.round((val||0)*100)/100;if(Object.is(P.val,-0))P.val=0;
@@ -7058,10 +7064,10 @@ function fmPlan(R,lp){
   const clL=v=>Math.max(-.86,Math.min(.86,v)),num=s=>{const m=String(s).match(/^(-?\d+)-yd/i);return m?Number(m[1]):null;};
   // the end of a run: tackled, out of bounds, or a score
   const stop=(x,l,how)=>{if(td&&how!=='no')ev('td',{x,l});else ev(how==='sack'?'sack':how==='ob'?'ob':'hit',{x,l});};
-  const walk=(a,b)=>{if(a!=null&&b!=null&&Math.abs(a-b)>=1&&/PENALTY/i.test(rx)&&!/declined/i.test(rx.slice(rx.search(/PENALTY/i)))){t+=.5;ev('flag',{x:a,l:0});add('walk',.35+Math.min(.5,Math.abs(a-b)*.03),{a,b});}};
+  const walk=(a,b)=>{if(a!=null&&b!=null&&Math.abs(a-b)>=1&&/PENALTY/i.test(rx)&&(/(?:enforced|placed) at/i.test(rx)||!/declined/i.test(rx.slice(rx.search(/PENALTY/i))))){t+=.5;ev('flag',{x:a,l:0});add('walk',.35+Math.min(.5,Math.abs(a-b)*.03),{a,b});}};
   const sidel=t2=>ob(t2)?1:0,back=(x,l,to,txt)=>{const o=sidel(txt),e=o?(l<0?-1.01:1.01):clL(l*.4+(rnd()-.5)*.9),m=clL(fmLerp(l,e,.45)+(rnd()-.5)*.5),pts=[[x,l]];if(Math.abs(to-x)>9)pts.push([fmLerp(x,to,.3),clL(l+(rnd()-.5)*.35)],[fmLerp(x,to,.68),m]);pts.push([to,e]);return {pts,e,o};};
   // A flag that wiped the play out: nothing that didn't count is shown.
-  if(lp.kind==='pen'||/no play/i.test(ti)||/-\s*No Play/i.test(rx)){const tg=(lp.tags||[]).find(q=>q[0]==='pen'),what=tg?String(tg[1]).replace(/^Flag:\s*/,'').replace(/\s+on\s+[^·]+/,' ').replace(/\s*·\s*no play$/i,''):'Penalty',fd=lp.end&&lp.end.down===1&&/1st & 10/.test(String(lp.end.dd||''));
+  if(lp.kind==='pen'||/no play/i.test(ti)||/-\s*No Play/i.test(rx)){const tg=(lp.tags||[]).find(q=>q[0]==='pen'),what=tg?/^Flags on both teams/.test(tg[1])?'Flags on both teams':String(tg[1]).replace(/^Flag:\s*/,'').replace(/\s+on\s+[^·]+/,' ').replace(/\s*·\s*no play$/i,''):'Penalty',fd=lp.end&&lp.end.down===1&&/1st & 10/.test(String(lp.end.dd||''));
     P.k='pen';P.lab='🚩 '+what+(fd?' · 1st down':'');P.labOn='end';add('flag',.62,{x:x0+d*(4+rnd()*3),l:(rnd()<.5?-1:1)*(.25+rnd()*.3)});ev('flagdown',{x:P.ph[0].x,l:P.ph[0].l});if(x1!=null&&Math.abs(x1-x0)>=.5){t+=.18;add('walk',.4+Math.min(.6,Math.abs(x1-x0)*.03),{a:x0,b:x1});}ev('label');P.end=t;return P;}
   // A safety: back into his own end zone (or a flag in it).
   if(lp.kind==='sf'){const e=own-d*3.6,l=(rnd()-.5)*.5,sk=/\bsacked\b/i.test(rx),fl=/PENALTY/i.test(rx)&&!sk&&!/\b(left|right|middle|tackle|guard|end)\b/i.test(pre);P.k='sf';P.big=1;P.lab='Safety';P.labOn='end';if(fl){add('flag',.62,{x:e,l:.3});ev('flagdown',{x:e,l:.3});}else run([[x0-(sk?1.2:4.8)*d,0],[fmLerp(x0,e,.5),l*.5],[e,l]],{qb:1});ev('sack',{x:e,l,w:'Safety'});ev('label');P.end=t;return P;}
@@ -7236,13 +7242,18 @@ function fmBefore(q,box,mini){const {g,R,lp,P}=q,T=R.teams,ab=s=>{const t=Object
   if(ko&&b){b.textContent='Kickoff';if(s)s.textContent=nm+' kicking';}
   else if(s){const o=box.querySelector('.efdr small'),l0=box.querySelector('.efdr .logo'),l1=t.querySelector('.efdr .logo');s.textContent=o&&l0&&l1&&l0.src===l1.src&&!/kicking/.test(o.textContent)?o.textContent:nm;}
   return t;}
+// When only the spot is corrected, the ball and the lines slide over to it.
+function fmSlide(box,fn){const K=['.efpin','.eflos','.effd'],at=()=>K.map(k=>{const e=box.querySelector('.efld.fm '+k);return e&&!e.classList.contains('off')?parseFloat(e.style.left):NaN;}),a=at();fn();if(document.hidden)return;at().forEach((v,i)=>{if(isFinite(a[i])&&isFinite(v)&&Math.abs(v-a[i])>.3)box.querySelector('.efld.fm '+K[i]).animate([{left:a[i]+'%'},{left:v+'%'}],{duration:620,easing:'cubic-bezier(.4,0,.2,1)'});});}
 // Puts a new picture of the field on the page. A new play is acted out first; anything that comes in meanwhile waits for it.
 function fmMorph(box,t){const f=t.querySelector('.efld.fm'),pid=f?f.dataset.pid:'',C=box._fm,cur=box.querySelector('.efld.fm'),was=box._efPid||(cur?cur.dataset.pid:''),mini=!!f&&f.classList.contains('mini');
   // under a commercial: whatever comes in is acted out when the field is back
   if(f&&pid&&!mini&&box.style.display==='none'&&was!==pid&&S.ad&&!rmOn())return;
   if(!f||rmOn()){if(C)C.stop();if(f&&pid)box._efPid=pid;morphKids(box,t);if(!fmOn())efAnimNew(box);return;}
-  if(C){if(C.pid===pid){C.last=t;return;}if(!pid&&!C.settled()){C.last=t;return;}if(C.next?C.next._pid===pid:C.P.td&&pid.startsWith(C.pid.split('-try')[0]+'-try')){t._pid=pid;C.next=t;return;}if(pid&&pid!=='start'&&!C.next)box._fmCam=C.cam();C.stop();}
-  if(!pid||pid==='pre'||pid==='start'||was===pid){if(pid&&pid!=='pre')box._efPid=pid;morphKids(box,t);return;}
+  const q0=pid?FMP.get(pid):null,k0=q0&&q0.P?q0.P.k:'';
+  if(C){if(C.pid===pid){if(k0&&k0!==C.P.k){t._pid=pid;C.next=t;}else C.last=t;return;}if(!pid&&!C.settled()){C.last=t;return;}if(C.next?C.next._pid===pid:C.P.td&&pid.startsWith(C.pid.split('-try')[0]+'-try')){t._pid=pid;C.next=t;return;}if(pid&&pid!=='start'&&!C.next)box._fmCam=C.cam();C.stop();}
+  // ESPN can change its mind about what a play was (a flag that wiped it out, then didn't): it's acted out again as what it really was.
+  const re=!!(was===pid&&k0&&box._efK&&box._efK!==k0);if(pid&&pid!=='pre')box._efK=k0;if(q0)q0.re=re;
+  if(!pid||pid==='pre'||pid==='start'||was===pid&&!re){if(pid&&pid!=='pre')box._efPid=pid;if(was===pid)fmSlide(box,()=>morphKids(box,t));else morphKids(box,t);return;}
   // a pick card only acts out what comes in while you're looking at it
   if(mini){const r=box.getBoundingClientRect();if(!cur||!was||r.bottom<40||r.top>innerHeight-40||!r.width||FMSEEN.has(pid)){box._efPid=pid;morphKids(box,t);return;}}
   const q=FMP.get(pid);if(q)q.was=was;
@@ -7283,7 +7294,7 @@ function fmShow(box,t,q,pid,mini){
   // the score and the list below wait for the play
   const gk=q.g.away+'|'+q.g.home+'|'+q.g.kick,side0=q.tdSide||(q.L.td&&q.L.td.side)||'',plus=(b,n)=>[b[0]+(side0==='away'?n:0),b[1]+(side0==='home'?n:0)],w0=side0&&q.lp&&q.R.drives.length?fmPrev(q.R,q.lp):null,tp=q.L.td&&q.L.td.pat&&q.L.td.pat.ok?(q.L.td.pat.two?2:1):0,real=box.id==='pbpfield'||mini&&!box.closest('#fmdemo');let held=false;
   if(real&&w0&&side0&&(q.tryK?tp:P.td||P.k==='sf'||P.k==='fg'&&P.ok)){const v=q.tryK?plus(w0,6):w0;if(fmShown(gk)<=v[0]+v[1]){held=true;(S.fmRun=S.fmRun||{})[gk]=C;fmHoldSet(gk,v);}}
-  const unhold=()=>{if(!held)return;held=false;if(P.td&&!q.tryK&&C.next)return fmHoldSet(gk,plus(w0,6));if(S.fmRun[gk]===C)delete S.fmRun[gk];fmHoldSet(gk,[Number(q.lp.sa)||0,Number(q.lp.sh)||0]);const L1=q.g.live;if(L1&&L1.sa!=null)fmSync(q.g,L1,q.R);else fmHoldOff(gk);},row=!mini&&!q.tryK&&q.was&&box.id==='pbpfield'?fmRowHold(String(q.lp.id)):null;
+  const unhold=()=>{if(!held)return;held=false;if(P.td&&!q.tryK&&C.next)return fmHoldSet(gk,plus(w0,6));if(S.fmRun[gk]===C)delete S.fmRun[gk];fmHoldSet(gk,[Number(q.lp.sa)||0,Number(q.lp.sh)||0]);const L1=q.g.live;if(L1&&L1.sa!=null)fmSync(q.g,L1,q.R);else fmHoldOff(gk);},row=!mini&&!q.tryK&&q.was&&!q.re&&box.id==='pbpfield'?fmRowHold(String(q.lp.id)):null;
   let x00=P.x0;if(q.tryK){x00=(parseFloat(pin.style.left)-100/12)/(10/12);turf.querySelectorAll('.efsvg,.eflab').forEach(e=>{const a=e.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'});a.onfinish=()=>e.remove();});}
   // anything that isn't where this play starts from slides there first
   else if(was0){[[los,was0.los],[fdl,was0.fd]].forEach(([e,v])=>{if(e&&isFinite(v)&&!e.classList.contains('off')&&Math.abs(parseFloat(e.style.left)-v)>.3)e.animate([{left:v+'%'},{left:e.style.left}],{duration:330,easing:'cubic-bezier(.4,0,.2,1)'});});const lg=pin.querySelector('.logo');if(isFinite(was0.pin)&&lg&&lg.src===was0.src)x00=(was0.pin-100/12)/(10/12);}
@@ -9507,7 +9518,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=903,SITE_UPDATED='2026-12-26',SITE_NOTE='With TV ads turned off, a TV timeout in the play-by-play now has a countdown to when the game is back.';
+const SITE_VERSION=904,SITE_UPDATED='2026-12-26',SITE_NOTE='When ESPN changes what a play was, the field now acts it out again instead of jumping, and flags on both teams are spelled out.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
