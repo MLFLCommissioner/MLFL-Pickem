@@ -1758,26 +1758,26 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 #rply .rpbtn .anb{height:auto;padding:10px 18px 10px 13px;border:1px solid #3a2f26;background:#1c1815;color:#f5efe6;font-size:.92rem;gap:6px}#rply .rpbtn .anb svg{width:20px;height:20px}#rply .rpbtn .anb.on{background:#f4c430;border-color:#f4c430;color:#1a1408}
 @media (prefers-reduced-motion:reduce){.anb.ld svg{animation:none;opacity:.5}}
 /* The play bar */
-#lbar{position:fixed;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom,0px) - 6px) + var(--lbb,0px));z-index:12;width:min(460px,calc(100% - 24px));transform:translateX(-50%);transition:transform .38s cubic-bezier(.2,.9,.3,1),opacity .24s ease,visibility 0s}
+#lbar{position:fixed;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom,0px) - 6px) + var(--lbb,0px));z-index:12;width:min(400px,calc(100% - 44px));transform:translateX(-50%);transition:transform .38s cubic-bezier(.2,.9,.3,1),opacity .24s ease,visibility 0s}
 #lbar.off{transform:translate(-50%,calc(100% + 40px));opacity:0;visibility:hidden;transition:transform .3s ease-in,opacity .24s ease,visibility 0s .3s;pointer-events:none}
-.lbb{display:block;position:relative;width:100%;height:60px;margin:0;padding:0;border-radius:30px;border:1px solid color-mix(in srgb,var(--ink) 15%,transparent);background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 10px 30px rgba(0,0,0,.34);color:var(--ink);font:inherit;text-align:left;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .4s ease}
+.lbb{display:block;position:relative;width:100%;height:50px;margin:0;padding:0;border-radius:25px;border:1px solid color-mix(in srgb,var(--ink) 15%,transparent);background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 10px 30px rgba(0,0,0,.34);color:var(--ink);font:inherit;text-align:left;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .4s ease}
 .lbb:active{filter:brightness(1.12)}
 .lbb.sc{border-color:color-mix(in srgb,#f2c94c 75%,transparent)}
 .lbb.to{border-color:color-mix(in srgb,#e0483c 75%,transparent)}
-.lbi{position:absolute;inset:0;display:flex;align-items:center;gap:11px;padding:0 40px 0 9px;background:linear-gradient(90deg,color-mix(in srgb,var(--tc,transparent) 38%,transparent),transparent 58%)}
+.lbi{position:absolute;inset:0;display:flex;align-items:center;gap:9px;padding:0 34px 0 8px;background:linear-gradient(90deg,color-mix(in srgb,var(--tc,transparent) 38%,transparent),transparent 58%)}
 .lbi .hs{flex:none}
-.lbt{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
-.lbm{font-weight:700;font-size:16.5px;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbt{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+.lbm{font-weight:700;font-size:15px;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lbm b{font-weight:700}
-.lbs{font-weight:500;font-size:12.5px;line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lbx{position:absolute;right:15px;top:50%;width:17px;height:17px;margin-top:-8.5px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.42;pointer-events:none}
+.lbs{font-weight:500;font-size:11.5px;line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbx{position:absolute;right:12px;top:50%;width:15px;height:15px;margin-top:-7.5px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.42;pointer-events:none}
 .lbi.in{animation:lbin .4s cubic-bezier(.2,.8,.25,1) both}
 .lbi.out{animation:lbout .3s ease-in both}
 @keyframes lbin{from{opacity:0;transform:translateY(22px)}}
 @keyframes lbout{to{opacity:0;transform:translateY(-22px)}}
 [data-rm="1"] .lbi.in,[data-rm="1"] .lbi.out{animation:none}
-body.lbon #view{padding-bottom:84px}
-body.lbon .tokpop{bottom:calc(max(12px,env(safe-area-inset-bottom,0px) - 6px) + 74px)}
+body.lbon #view{padding-bottom:74px}
+body.lbon .tokpop{bottom:calc(max(12px,env(safe-area-inset-bottom,0px) - 6px) + 64px)}
 /* Opening */
 .mlopen{position:fixed;top:0;left:0;width:100vw;height:100dvh;z-index:9000;background:radial-gradient(circle at 50% 40%,rgba(40,34,24,.97),rgba(0,0,0,.98));display:grid;place-items:center;overflow:hidden;overscroll-behavior:none;touch-action:none;padding:20px;box-sizing:border-box;opacity:0;transition:opacity .25s}.mlopen.sum{overflow-x:hidden;overflow-y:auto;touch-action:pan-y;place-items:start center}.mlo-stage{max-width:100%}
 .mlopen.in{opacity:1}.mlopen .btn.primary{background:#f2c94c!important;color:#1d1600!important;border-color:#f2c94c!important}.mlopen .linkbtn{color:#cfc9bf}
@@ -5384,6 +5384,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[913,'2026-12-27','The play bar on the Picks page is a little smaller.'],
 [912,'2026-12-27','New play bar at the bottom of the Picks page: the biggest plays, player stats and what\'s going on in every live game, a new one every 5 seconds. Tap one to go to that play. The red zone on the field is also easier to see.'],
 [911,'2026-12-27','On the field: the red zone tag waits for the play that gets a team there, a scorer\'s photo always shows, and the yellow penalty line has no arrow tip'],
 [910,'2026-12-27','Tokens for watching a game now make their sound even with your phone on silent'],
@@ -7797,15 +7798,15 @@ function lbNext(){const I=lbItems(),now=Date.now(),H=LB.H,C=LB.cur;if(!I.length)
   if(low.length&&LB.n%3)return best(low);if(side.length){return other();}if(low.length)return best(low);if(big.length)return best(big);
   // nothing new at all: the best of what there is, whatever has waited longest
   const old=R.filter(r=>r.x.t!=='play'||r.x.imp>=4.5||r.age<4);return old.length?old.sort((a,b)=>a.h[1]-b.h[1]||b.x.imp-a.x.imp)[0].x:null;}
-function lbHtml(x){return hs(x.who,x.tm,40)+'<span class="lbt"><span class="lbm">'+x.m+'</span><span class="lbs">'+(x.t==='play'?esc(x.s):x.s)+'</span></span>';}
+function lbHtml(x){return hs(x.who,x.tm,34)+'<span class="lbt"><span class="lbm">'+x.m+'</span><span class="lbs">'+(x.t==='play'?esc(x.s):x.s)+'</span></span>';}
 function lbShow(x){const el=document.getElementById('lbar');if(!el)return;const b=el.firstElementChild,old=b.querySelector('.lbi:not(.out)'),d=document.createElement('span');d.className='lbi'+(old?' in':'');d.innerHTML=lbHtml(x);const c=(TCOL[x.tm]||[])[0];d.style.setProperty('--tc',c||'transparent');
   b.className='lbb'+(x.c?' '+x.c:'');b.insertBefore(d,b.querySelector('.lbx'));b.setAttribute('aria-label',(d.textContent||'').trim()+'. Open this play');
   // a long one is set a little smaller so it still fits on the line
-  const m=d.querySelector('.lbm');let z=16.5;while(z>13&&m.scrollWidth>m.clientWidth+1){z-=.5;m.style.fontSize=z+'px';}
+  const m=d.querySelector('.lbm');let z=15;while(z>12&&m.scrollWidth>m.clientWidth+1){z-=.5;m.style.fontSize=z+'px';}
   if(old){old.classList.remove('in');old.classList.add('out');setTimeout(()=>old.remove(),rmOn()?20:420);}
   const h=LB.H.get(x.id)||[0,0];LB.H.set(x.id,[h[0]+1,Date.now()]);LB.cur=x;LB.at=Date.now();LB.n++;if(x.t!=='play')LB.sd=LB.n;LB.pre=0;}
 // His photo is fetched first, so it never pops in after the words.
-function lbPic(x){const m=x.who&&hs(x.who,x.tm,40).match(/<img src="([^"]+)"/);if(!m)return Promise.resolve();return Promise.race([new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=m[1].replace(/&amp;/g,'&');}),new Promise(r=>setTimeout(r,1500))]);}
+function lbPic(x){const m=x.who&&hs(x.who,x.tm,34).match(/<img src="([^"]+)"/);if(!m)return Promise.resolve();return Promise.race([new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=m[1].replace(/&amp;/g,'&');}),new Promise(r=>setTimeout(r,1500))]);}
 const lbSee=()=>lbOk()&&S.view==='picks'&&S.season==='cur'&&!document.hidden&&S.weeks&&S.cfg&&(S.selWeek==null||S.selWeek===S.cfg.currentWeek)&&!($('#modal')||{}).firstElementChild&&!document.querySelector('#mlopen,#mlbig,#welpop,#stevef,#fmdemo,#rply,#achpop')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
 function lbTick(){try{let el=document.getElementById('lbar');if(!lbSee()){if(el)el.classList.add('off');document.body.classList.remove('lbon');return;}
   if(LB.busy)return;if(el&&!el.classList.contains('off')&&Date.now()-LB.at<LB_MS-60){// the next one's photo comes in ahead of time
@@ -9820,7 +9821,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=912,SITE_UPDATED='2026-12-27',SITE_NOTE='New play bar at the bottom of the Picks page: the biggest plays, player stats and what\'s going on in every live game, a new one every 5 seconds. Tap one to go to that play. The red zone on the field is also easier to see.';
+const SITE_VERSION=913,SITE_UPDATED='2026-12-27',SITE_NOTE='The play bar on the Picks page is a little smaller.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
