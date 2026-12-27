@@ -4,7 +4,7 @@ set -eo pipefail
 R=$1; E=${R%%-*}; mkdir -p out; export PYTHONUNBUFFERED=1 HF_HUB_DISABLE_PROGRESS_BARS=1
 case $E in
   vox) uv pip install --system -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu; uv pip install --system -q voxcpm torch==2.8.0+cpu torchaudio==2.8.0+cpu 'torchcodec<0.8' --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match;;
-  qwen) uv pip install --system -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu; uv pip install --system -q qwen-tts;;
+  qwen|qclone|qdesign) uv pip install --system -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu; uv pip install --system -q qwen-tts;;
   ming) uv pip install --system -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu; git clone -q --depth 1 https://github.com/inclusionAI/Ming-3.0-tts ming
     sed -i "s/device_type='cuda'/device_type='cpu'/" ming/modeling_bailingmm.py
     P="transformers==4.46.3 accelerate==1.3.0 huggingface_hub<1 numpy<2 soundfile==0.12.1 tqdm loguru x_transformers==2.9.2 diffusers==0.33.0 onnxruntime inflect einops packaging"; uv pip install --system -q $P; uv pip install --system -q pynini==2.1.6.post1 || true;;
