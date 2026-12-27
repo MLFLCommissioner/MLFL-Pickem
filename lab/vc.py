@@ -13,17 +13,22 @@ def hear(a,sr=SR,d=os.environ.get('EARS','/home/claude/voice/m/sherpa-onnx-nemo-
     if _r is None: _r=so.OfflineRecognizer.from_transducer(encoder=d+'/encoder.int8.onnx',decoder=d+'/decoder.int8.onnx',joiner=d+'/joiner.int8.onnx',tokens=d+'/tokens.txt',num_threads=max(1,os.cpu_count()),model_type='nemo_transducer')
     s=_r.create_stream(); s.accept_waveform(sr,np.asarray(a,np.float32)); _r.decode_stream(s); r=s.result; W=[]
     for t,x in zip(r.tokens,r.timestamps):
-        if t[:1] in ' ▁' or not W: W.append([t.strip(' ▁'),float(x),float(x)])
+        if t[:1] in ' ▁' or not W: W.append([t.strip(' ▁'),float(x),float(x),[(t.strip(' ▁'),float(x))]])
         else:
-            W[-1][0]+=t
+            W[-1][0]+=t; W[-1][3].append((t,float(x)))
             if re.search(r'\w',t): W[-1][2]=float(x)
+    V=[]
+    for w,x,z,K in W:   # a score comes back as one word, "14-0": "fourteen", "to" and "nothing" each have their own moment
+        i=next((q for q,(t,_) in enumerate(K) if t=='-'),None)
+        if i and i<len(K)-1 and re.match(r'\d+-\d+\W*$',w): V+=[[w[:w.index('-')],x,K[i-1][1]],['to',K[i][1],K[i][1]],['nothing' if re.match(r'0\W*$',w[w.index('-')+1:]) else w[w.index('-')+1:],K[i+1][1],K[-1][1] if re.search(r'\d',K[-1][0]) else K[-2][1]]]
+        else: V.append([w,x,z])
     o=Words()
-    for w,x,z in W:
+    for w,x,z in V:
         n=norm(w)
         for i,y in enumerate(n): o.append((y,x+(z-x)*i/max(1,len(n)) if len(n)>1 else x)); o.end.append(z if i==len(n)-1 else o[-1][1])
     return r.text,o
 def norm(t):
-    t=t.lower().replace('49ers','forty niners'); t=re.sub(r"\b([1-4])(?:st|nd|rd|th)\b",lambda m:{'1':'first','2':'second','3':'third','4':'fourth'}[m[1]],t); t=re.sub(r"(\d+)\s*-\s*(\d+)",r"\1 to \2",t); t=re.sub(r"\d+(?:st|nd|rd|th)?",lambda m:' '+(num(int(re.match(r'\d+',m[0])[0])) if int(re.match(r'\d+',m[0])[0])<100 else m[0])+' ',t.lower()); return re.sub(r"[^a-z' ]",' ',t.replace('-',' ').replace('’',"'")).split()
+    t=t.lower().replace('49ers','forty niners'); t=re.sub(r"\b([1-4])(?:st|nd|rd|th)\b",lambda m:{'1':'first','2':'second','3':'third','4':'fourth'}[m[1]],t); t=re.sub(r"(\d+)\s*-\s*0\b",r"\1 to nothing",t); t=re.sub(r"(\d+)\s*-\s*(\d+)",r"\1 to \2",t); t=re.sub(r"\d+(?:st|nd|rd|th)?",lambda m:' '+(num(int(re.match(r'\d+',m[0])[0])) if int(re.match(r'\d+',m[0])[0])<100 else m[0])+' ',t.lower()); return re.sub(r"[^a-z' ]",' ',t.replace('-',' ').replace('’',"'")).split()
 def env(a,w=.012): n=int(w*SR); return np.sqrt(np.convolve(a*a,np.ones(n)/n,'same')+1e-12)
 def f0(a,lo=70,hi=450):   # pitch every 10 ms, in semitones above 100 Hz (nan where there is none)
     b=ss.resample_poly(np.asarray(a,float),1,3); sr=SR//3; b=ss.sosfilt(ss.butter(4,900,'low',fs=sr,output='sos'),b); n=int(.045*sr); h=int(.01*sr); L0,L1=int(sr/hi),int(sr/lo)+1; b=np.pad(b,(n//2,n+L1)); T=(len(a)//3)//h; I=np.arange(T)*h; F=np.stack([b[i:i+n+L1] for i in I]) if T else np.zeros((0,n+L1)); F=F-F[:,:n].mean(1,keepdims=True)
@@ -65,6 +70,18 @@ def cuts(a,parts,W):
         i=np.where(e[int(o[0]*SR):int(o[1]*SR)]>pk*.045)[0]
         if len(i): o[1]=min(o[1],o[0]+i[-1]/SR+.12)
     return (o[0],o[1]),Q
+_lo=ss.butter(3,[90,700],'band',fs=SR,output='sos'); _hi=ss.butter(3,2500,'high',fs=SR,output='sos')
+def clean(a,s,word):
+    """A piece that starts with a voiced sound starts when his voice does: the "t" of "left" isn't part of "incomplete". -> the new start"""
+    if word[:1] not in 'aeioumnlrwy' or word[:3] in ('one','uni'): return s
+    i=int(s*SR); c=np.asarray(a[max(0,i-240):i+int(.32*SR)],float)
+    if len(c)<2400: return s
+    n=120; f=lambda k:np.sqrt((ss.sosfiltfilt(k,c)[:len(c)//n*n].reshape(-1,n)**2).mean(1)); lo,hi=f(_lo),f(_hi); j=np.where(lo>=.22*np.percentile(lo,92))[0]
+    j=[q for q in j if lo[q:q+4].min()>=.16*np.percentile(lo,92)]   # and it stays on
+    if not j or j[0]<1: return s
+    v=j[0]; b=hi[:v].max() if v else 0
+    if b<.12*hi.max() or v*n/SR>.13: return s                       # nothing in front of it, or something else is going on
+    return max(s,(max(0,i-240)+v*n)/SR-.004)
 def tune(a,s,t,x=None,st=None):   # (start, middle, end, highest) of his pitch in this stretch, and how loud
     if x is None: x,st=f0(a)
     v=st[(x>=s)&(x<=t)]; v=v[~np.isnan(v)]
