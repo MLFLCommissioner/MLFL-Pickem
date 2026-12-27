@@ -4735,7 +4735,7 @@ function cxSeal(c,t,s){const lim=CT_LIMIT[t],j=Number((S.cd.nums||{})[c.a[0]]);i
 function cardNew(c,o){const t=o.t||c.t,T=CT[t]||CT.c,sz=o.sz||'',big=sz==='xl',xs=sz==='xs',lim=CT_LIMIT[t],[A,B]=cxTeam(c),cap=big?25:xs?19.5:21.5;
   const nm=String(c.a[1]),sp=nm.indexOf(' '),fn=sp>0?nm.slice(0,sp):'',ln=(sp>0?nm.slice(sp+1):nm).toUpperCase(),ti=cdTi(c.ti),esp='https://a.espncdn.com/combiner/i?img=/i/',ab=teamAbbr(c.tm).toLowerCase(),L=x=>{const m=logo(x||'').match(/src="([^"]+)"/);return m?m[1]:'';};
   // Only the small cards load their pictures as they scroll into view. A big one (face down in a pack until it flips) loads right away: an iPhone never counts a hidden face as on screen.
-  const lz=big?'':' loading="lazy" decoding="async"',head=esp+'headshots/nfl/players/full/'+c.a[0]+'.png&'+(big?'w=600&h=436':'w=350&h=254'),q=big?200:120,lg=esp+'teamlogos/nfl/500-dark/'+(ab==='was'?'wsh':ab)+'.png&w='+q+'&h='+q;
+  const lz=big?'':' loading="lazy" decoding="async"',head=hdU(c.a[0],big?'w=600':'w=350'),q=big?200:120,lg=esp+'teamlogos/nfl/500-dark/'+(ab==='was'?'wsh':ab)+'.png&w='+q+'&h='+q;
   const ser=o.s&&lim?'<b class="cx-ser mlc-ser"><i>'+o.s+'</i>/'+lim+'</b>':'<span></span>',seal=cxSeal(c,t,o.s),ty={Touchdown:'TD',Performance:'Game','Field goal':'FG',Defense:'DEF'}[c.ty]||c.ty,sc=c.sc||[];
   return '<div class="cx cx-'+t+(sz?' '+sz:'')+'" style="--A:'+A+';--B:'+B+'"'+(o.u?' data-act="cdview" data-u="'+o.u+'" role="button" tabindex="0" aria-label="'+esc(nm+', '+(ti||'performance')+', '+T[0])+'"':'')+'>'+cxArt(c,t,!big)+(c.k==='g'?cxBig(c):'')+
     '<img class="cx-lg" src="'+esc(lg)+'" alt=""'+lz+' onerror="this.src=\''+L(c.tm)+'\';this.onerror=null"><img class="cx-hd" src="'+esc(head)+'" alt=""'+lz+' onerror="this.parentNode.classList.add(\'nohd\');this.remove()">'+
@@ -4763,7 +4763,7 @@ function cardBackNew(c,o){const t=o.t||c.t,[A,B]=cxTeam(c),L=x=>{const m=logo(x|
 function cardHtml(c,o){o=o||{};return c&&cardsNew()?cardNew(c,o):cardOld(c,o);}
 function cardOld(c,o){o=o||{};if(!c)return '<div class="mlc mlc-load'+(o.sz?' '+o.sz:'')+'"><span>Loading…</span></div>';
   const t=o.t||c.t,T=CT[t]||CT.c,L=x=>{const m=logo(x||'').match(/src="([^"]+)"/);return m?m[1]:'';};
-  const head='https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+c.a[0]+'.png&w=200&h=146';
+  const head=hdU(c.a[0],'w=200');
   const lim=CT_LIMIT[t],ser=o.s&&lim?'<b class="mlc-ser">'+o.s+'/'+lim+'</b>':'';
   const tags=(c.tags||[]).map(x=>'<b>'+esc(x)+'</b>').join('');
   // Only the small binder cards load their pictures as they scroll into view. A big card (in a pack, face down until it flips)
@@ -4801,7 +4801,7 @@ const PC_LV=[[0,1,'g','General'],[5,2,'c','Common'],[15,4,'r','Rare'],[35,8,'l',
 const PC_DAY={g:2,c:5,r:10,l:25,m:60,u:150};
 const pcSellPrice=earned=>earned<PC.cost?Math.floor(PC.cost/2):-Math.round(earned-PC.cost);
 const PC_DEF=new Set(['LB','CB','DT','S','DE','DB','FS','SS','NT','OLB','ILB','MLB','EDGE']);
-function pcHead(id){return 'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+id+'.png&w=200&h=146';}
+function pcHead(id){return hdU(id,'w=200');}
 function pcLevel(p,own){const I=S.cd.idx||{},m={};Object.values(I).forEach(x=>{if(x[5]===p)m[x[0]]=Math.abs(Number(x[6])||0);});
   let sum=0;(own||((S.cd.st&&S.cd.st.own)||[])).forEach(r=>{if(m[r.c]!=null)sum+=m[r.c];});sum=Math.round(sum*10)/10;
   let i=0;PC_LV.forEach((L,j)=>{if(sum>=L[0])i=j;});return {sum,i,L:PC_LV[i],nx:PC_LV[i+1]||null,cards:Object.keys(m).length};}
@@ -4835,7 +4835,7 @@ function cpInfo(kind,c,own){const P=kind==='p',tm=P?(c.t||''):c.tm,lv=P?pcLevel(
 function cardPc(kind,c,o){o=o||{};const I=cpInfo(kind,c,o.own),t=I.t,[A,B]=cxTeam({tm:I.tm}),sz=o.sz||'',big=sz==='xl',ab=teamAbbr(I.tm).toLowerCase(),q=big?500:320,lm=logo(I.tm).match(/src="([^"]+)"/),fb=lm?lm[1]:'',lz=big?'':' loading="lazy" decoding="async"',esp='https://a.espncdn.com/combiner/i?img=/i/',lg=n=>esp+'teamlogos/nfl/500-dark/'+(ab==='was'?'wsh':ab)+'.png&w='+n+'&h='+n;
   const act=o.act===false?'':' data-act="'+(I.P?'pcview':'tcview')+'" data-'+(I.P?'p="'+esc(c.p):'tm="'+esc(c.tm))+'" data-k="'+esc(I.k)+'" role="button" tabindex="0" aria-label="'+esc(I.nm+', '+(I.P?'player':'team')+' card, '+I.L[3])+'"',er=' onerror="this.onerror=null;this.src=\''+fb+'\'"';
   return '<div class="cx cp cp-'+kind+' cx-'+t+(sz?' '+sz:'')+'" style="--A:'+A+';--B:'+B+'"'+act+'>'+cpArt(I.tm,t,I.P?(I.num==null?'':I.num):null)+
-    (I.P?'<img class="cx-lg" src="'+esc(lg(big?200:120))+'" alt=""'+lz+er+'><img class="cx-hd" src="'+esc(esp+'headshots/nfl/players/full/'+c.p+'.png&'+(big?'w=600&h=436':'w=350&h=254'))+'" alt=""'+lz+' onerror="this.parentNode.classList.add(\'nohd\');this.remove()">':'<img class="cp-tl" src="'+esc(lg(q))+'" alt=""'+lz+er+'>')+
+    (I.P?'<img class="cx-lg" src="'+esc(lg(big?200:120))+'" alt=""'+lz+er+'><img class="cx-hd" src="'+esc(hdU(c.p,big?'w=600':'w=350'))+'" alt=""'+lz+' onerror="this.parentNode.classList.add(\'nohd\');this.remove()">':'<img class="cp-tl" src="'+esc(lg(q))+'" alt=""'+lz+er+'>')+
     '<div class="cx-top"><i class="cx-gl"></i><i class="cx-fr"></i><div class="cp-x"><b style="--f:'+(String(I.L[1]).length>2?.8:1)+'">'+I.L[1]+'x</b><i class="mlt"></i></div>'+(I.P&&c.pos?'<b class="cp-pos">'+esc(c.pos==='PK'?'K':c.pos)+'</b>':'')+
     '<div class="cp-nm"><small>'+esc(I.first)+'</small><b style="--f:'+cxFit(I.last,big?10.6:9.8)+'">'+esc(I.last)+'</b></div>'+
     '<div class="cp-mt"><div><i style="width:'+I.bar.toFixed(1)+'%"></i></div><span>'+(I.nx?'<b>'+I.lv.sum+'</b> of '+I.nx[0]+' to '+I.nx[3]:'<b>Top level</b>')+'</span></div>'+
@@ -5321,7 +5321,7 @@ function cdTradeGrids(){const g=document.querySelector('.mltd .mltdg'),P=S.cd.pi
   const sm=document.querySelector('.mltd .mltd-sum');if(sm)sm.textContent=(P.give.size||P.get.size)?' · give '+P.give.size+', get '+P.get.size:'';
   // The trade so far, always in view above the send button: both sides as small cards with their star totals. Tap one to take it out.
   const tr=document.querySelector('.mltd .mltd-tray');if(tr){const rows=(side,L0,lab)=>{const L=L0.filter(r=>P[side].has(r.u));let tot=0;
-      const minis=L.map(r=>{const c=cdCard(r.c),rt=c?Number(c.r)||0:0;tot+=rt;const hd=c&&c.a?'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+c.a[0]+'.png&w=96&h=70':'';
+      const minis=L.map(r=>{const c=cdCard(r.c),rt=c?Number(c.r)||0:0;tot+=rt;const hd=c&&c.a?hdU(c.a[0],'w=96'):'';
         return '<button class="mltd-mini t'+esc(r.t)+'" data-act="cdpick" data-s="'+side+'" data-u="'+r.u+'" aria-label="Remove '+esc(c?(c.a&&c.a[1])||'card':'card')+'">'+(hd?'<img src="'+hd+'" alt="" onerror="this.remove()">':'')+'<b>★'+rt.toFixed(1)+'</b><i>×</i></button>';}).join('');
       return '<div class="mltd-row"><div class="mltd-rl"><span>'+lab+'</span><b>★ '+tot.toFixed(1)+'</b></div><div class="mltd-minis">'+(minis||'<em>Nothing picked</em>')+'</div></div>';};
     tr.innerHTML=(P.give.size||P.get.size)?rows('get',theirs,'You get')+rows('give',mine,'You give'):'';}
@@ -5343,6 +5343,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[902,'2026-12-26','Player photos that came out stretched, like Daniel Ekuale\'s, now show the right shape.'],
 [901,'2026-12-26','Kickoffs that land short or go out of bounds now say so, with the flag and where the ball was placed.'],
 [900,'2026-12-26','Pick cards: the last play now shows the player\'s photo next to his name.'],
 [899,'2026-12-26','Outdoor games now show the weather at the stadium: snow, rain, sun, clouds, sunset or night. The play-by-play has the temperature next to the stadium\'s name.'],
@@ -5954,7 +5955,7 @@ function boxView(bkey,team){
     (!B.ok?'<p class="muted small">ESPN hasn\'t posted player stats for this game yet.</p>':rows?'<div class="injt"><ul>'+rows+'</ul></div>':'<p class="muted small">No '+(side==='off'?'offensive':side==='spc'?'special teams':'defensive')+' stats yet.</p>')+'</div>';
 }
 // Player headshot in a circle (ESPN, by athlete id) with a small team logo in the corner. No photo: just the team logo.
-function hs(id,team,sz){const src=/^\d+$/.test(String(id||''))?'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+id+'.png&w=200&h=146':'';
+function hs(id,team,sz){const src=/^\d+$/.test(String(id||''))?hdU(id,'w=200'):'';
   return '<span class="hs'+(src?'':' noimg')+'" style="--hs:'+(sz||40)+'px">'+(src?'<img src="'+esc(src)+'" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'noimg\');this.remove()">':'')+(team?'<span class="hsb">'+logo(team)+'</span>':'')+'</span>';}
 // ---- Top 10 players of the week ----
 const RATE_V=64; // bump whenever the rating formula changes, so saved ratings are worked out again
@@ -6430,10 +6431,10 @@ function pbpBuild(j,rosters){
     (tp.statistics||[]).forEach(cat=>(cat.athletes||[]).forEach(a=>{const at=a.athlete||{};if(!at.id)return;
       const cw=CW[cat.name];if(cw&&(catOf[at.id]==null||CR[cw]<CR[catOf[at.id]]))catOf[at.id]=cw;if(cat.name==='passing')qbs.add(String(at.id));
       const k=(String(at.firstName||at.displayName||'').charAt(0)+'.'+strip(at.lastName||String(at.displayName||'').split(' ').slice(1).join(' '))).toLowerCase().replace(/\s+/g,'');
-      (RL[tid]=RL[tid]||[]).push({f:String(at.firstName||at.displayName||'').toLowerCase(),l:strip(at.lastName||String(at.displayName||'').split(' ').slice(1).join(' ')).toLowerCase().replace(/\s+/g,''),id:String(at.id),name:at.displayName||'',short:String(at.firstName||'').charAt(0)+'. '+strip(at.lastName||''),head:'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+at.id+'.png&w=200&h=146'});roster[tid][k]={id:String(at.id),name:at.displayName||'',short:String(at.firstName||'').charAt(0)+'. '+strip(at.lastName||''),head:'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+at.id+'.png&w=200&h=146'};}));});
+      (RL[tid]=RL[tid]||[]).push({f:String(at.firstName||at.displayName||'').toLowerCase(),l:strip(at.lastName||String(at.displayName||'').split(' ').slice(1).join(' ')).toLowerCase().replace(/\s+/g,''),id:String(at.id),name:at.displayName||'',short:String(at.firstName||'').charAt(0)+'. '+strip(at.lastName||''),head:'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+at.id+'.png&w=200'});roster[tid][k]={id:String(at.id),name:at.displayName||'',short:String(at.firstName||'').charAt(0)+'. '+strip(at.lastName||''),head:'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+at.id+'.png&w=200'};}));});
   Object.entries(rosters||{}).forEach(([tid,list])=>{roster[tid]=roster[tid]||{};(list||[]).forEach(at=>{if(!at||!at.id)return;
     const k=(String(at.firstName||at.displayName||'').charAt(0)+'.'+strip(at.lastName||String(at.displayName||'').split(' ').slice(1).join(' '))).toLowerCase().replace(/\s+/g,'');
-    (RL[tid]=RL[tid]||[]).push({f:String(at.firstName||at.displayName||'').toLowerCase(),l:strip(at.lastName||String(at.displayName||'').split(' ').slice(1).join(' ')).toLowerCase().replace(/\s+/g,''),id:String(at.id),name:at.displayName||'',short:String(at.firstName||'').charAt(0)+'. '+strip(at.lastName||''),head:'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+at.id+'.png&w=200&h=146'});if(!roster[tid][k])roster[tid][k]={id:String(at.id),name:at.displayName||'',short:String(at.firstName||'').charAt(0)+'. '+strip(at.lastName||''),head:'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+at.id+'.png&w=200&h=146'};});});
+    (RL[tid]=RL[tid]||[]).push({f:String(at.firstName||at.displayName||'').toLowerCase(),l:strip(at.lastName||String(at.displayName||'').split(' ').slice(1).join(' ')).toLowerCase().replace(/\s+/g,''),id:String(at.id),name:at.displayName||'',short:String(at.firstName||'').charAt(0)+'. '+strip(at.lastName||''),head:'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+at.id+'.png&w=200'});if(!roster[tid][k])roster[tid][k]={id:String(at.id),name:at.displayName||'',short:String(at.firstName||'').charAt(0)+'. '+strip(at.lastName||''),head:'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+at.id+'.png&w=200'};});});
   const keyOf=n=>String(n||'').replace(/\s+(Jr\.?|Sr\.?|II|III|IV|V)$/i,'').toLowerCase().replace(/\s+/g,'');
   const who=(n,tid)=>{if(!n)return null;n=String(n).replace(/ (?:FUMBLES|MUFFS)$/,'');const k=keyOf(n);let r=null;
     // Two players with the same initial and last name are written with more letters ("Bi.Robinson", "Br.Robinson"): match those first.
@@ -6832,7 +6833,7 @@ function wpPlayHtml(D,i,latest){const q=D.pts[i];if(!q)return '';const p=q.p||{}
   const txt=String(p.title||'')||String(p.rx||'').replace(/^\(\d+:\d+ - \d\w*\)\s*/,'');
   const who=D.m==='o'?(dv>=0?'Over':'Under'):(dv>=0?D.ab[0]:D.ab[1]);
   const sw=dv!=null&&Math.abs(dv)>=0.005?'<span class="wpsw">'+esc(who)+' +'+(Math.abs(dv)*100).toFixed(Math.abs(dv)<0.1?1:0)+'%</span>':'';
-  return (latest?'<div class="wplt">Latest big swing</div>':'')+'<div class="wpph"><b>'+esc(when)+'</b>'+sw+'<span>'+esc(D.ab[0])+' '+(p.sa||0)+' – '+(p.sh||0)+' '+esc(D.ab[1])+'</span></div>'+(p.fin?'':'<div class="wppt">'+esc(txt)+'</div>'+((p.people||[]).length?'<div class="wppp">'+(p.people||[]).slice(0,3).map(x=>'<span>'+(x.head?'<img src="'+esc(x.head)+'" alt="" onerror="this.remove()">':'')+'<b>'+esc(x.name)+'</b>'+(x.line?'<small>'+esc(x.line)+'</small>':'')+'</span>').join('')+'</div>':''));}
+  return (latest?'<div class="wplt">Latest big swing</div>':'')+'<div class="wpph"><b>'+esc(when)+'</b>'+sw+'<span>'+esc(D.ab[0])+' '+(p.sa||0)+' – '+(p.sh||0)+' '+esc(D.ab[1])+'</span></div>'+(p.fin?'':'<div class="wppt">'+esc(txt)+'</div>'+((p.people||[]).length?'<div class="wppp">'+(p.people||[]).slice(0,3).map(x=>'<span>'+(x.head?'<img src="'+esc(hdS(x.head))+'" alt="" onerror="this.remove()">':'')+'<b>'+esc(x.name)+'</b>'+(x.line?'<small>'+esc(x.line)+'</small>':'')+'</span>').join('')+'</div>':''));}
 // The newest play that moved the odds by at least 3 points (else the biggest move of the last 10 plays, else the last play).
 function wpLatestIdx(D){const P=D.pts;for(let i=P.length-1;i>0;i--){if(P[i].p&&!P[i].p.fin&&Math.abs(P[i].v-P[i-1].v)>=0.03)return i;}
   let b=-1,bv=-1;for(let i=Math.max(1,P.length-10);i<P.length;i++){const d=Math.abs(P[i].v-P[i-1].v);if(P[i].p&&!P[i].p.fin&&d>bv){bv=d;b=i;}}return b>=0?b:P.length-1;}
@@ -7179,6 +7180,15 @@ setInterval(()=>{try{if(!fmOn()||document.hidden||S.view!=='picks'||!S.weeks||$(
 function fmNote(){if(S.fmPq)return;S.fmPq=1;requestAnimationFrame(()=>{S.fmPq=0;const P=S.fmPt=S.fmPt||{},sum=L=>[...L].slice(0,2).reduce((a,e)=>a+(Number(e.textContent)||0),0);document.querySelectorAll('.card.game .fmbox').forEach(b=>{const c=b.closest('.card.game');if(c&&c.dataset.key)P[c.dataset.key]=sum(c.querySelectorAll('.sbt .pts'));});const T=S.pbpKey&&document.querySelectorAll('#pbptop .pbp-tm>b');if(T&&T.length)P[S.pbpKey]=sum(T);});}
 const fmShown=k=>(S.fmPt&&S.fmPt[k])||0;
 const fmMiniHtml=(g,L,R,lp)=>{S.fmMini=1;try{return fieldESPN(g,L,R,lp);}finally{S.fmMini=0;}};
+// A few of ESPN's player photos aren't the usual wide shape: they're square, with empty space around him. Asked for by width and height they
+// come back squashed, so every photo is asked for by width alone, and an odd one is cut to the usual shape once and used everywhere from then on.
+const HDF={},HDW={};
+function hdU(id,q){return HDF[id]||'https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+id+'.png&'+q;}
+const hdS=u=>{const m=/players\/full\/(\d+)\.png/.exec(u||'');return m&&HDF[m[1]]||u;};
+function hdCut(id){if(HDW[id])return;HDW[id]=1;const im=new Image();im.crossOrigin='anonymous';im.onerror=()=>{delete HDW[id];};im.onload=()=>{try{const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});c.width=w;c.height=h;x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h).data;let l=w,r=0,t=h,b=0;for(let j=0;j<h;j+=2)for(let i=0;i<w;i+=2)if(d[(j*w+i)*4+3]>40){if(i<l)l=i;if(i>r)r=i;if(j<t)t=j;if(j>b)b=j;}
+  if(r<=l||b<=t)return;const W=600,H=436,k=Math.min(H*.95/(b-t),W/(r-l)),o=document.createElement('canvas');o.width=W;o.height=H;o.getContext('2d').drawImage(im,l,t,r-l,b-t,(W-(r-l)*k)/2,H-(b-t)*k,(r-l)*k,(b-t)*k);
+  o.toBlob(q=>{if(!q)return;HDF[id]=URL.createObjectURL(q);document.querySelectorAll('img[src*="players/full/'+id+'.png"]').forEach(e=>{e.src=HDF[id];});});}catch(e){console.warn('Photo:',e&&e.message);}};im.src=hdU(id,'w=600&cut=1');}
+document.addEventListener('load',e=>{const i=e.target;if(!i||i.tagName!=='IMG'||!i.naturalHeight||i.naturalWidth/i.naturalHeight>1.25)return;const m=/players\/full\/(\d+)\.png/.exec(i.src);if(m)hdCut(m[1]);},true);
 // The photo of the player a line is about, right before his name: from the players ESPN lists on the play, or from everyone named in this game so far.
 function fmFace(g,L,tx){const m=String(tx||'').match(/(?:^|[\s(])([A-Z][A-Za-z'’-]{0,4})\. ?((?:St\. ?|[Vv]an (?:[Dd]er )?|[Dd]e (?:[Ll]a )?|[Dd]a )?[A-Z][\w'’-]+)/);if(!m)return '';
   const nz=s=>String(s||'').toLowerCase().replace(/\s+(?:jr|sr|ii|iii|iv|v)\.?\s*$/,'').replace(/[^a-z]/g,''),f=m[1].toLowerCase(),l=nz(m[2]),is=p=>{const i=String(p.n).indexOf(' '),a=nz(String(p.n).slice(0,i)),b=nz(String(p.n).slice(i+1));return i>0&&b.startsWith(l)&&(a.startsWith(nz(f))||a.charAt(0)===f.charAt(0)&&f.length===1);};
@@ -7186,7 +7196,7 @@ function fmFace(g,L,tx){const m=String(tx||'').match(/(?:^|[\s(])([A-Z][A-Za-z'�
   const now=(q.ath||[]).map(put),px=q.px&&/^\d+$/.test(q.px.id)?put({i:String(q.px.id),n:q.px.full||q.px.name,s:sd(q.px.tid)}):null;let p=now.find(is)||(px&&is(px)?px:null);
   if(!p){let c=[...M.values()].filter(is);if(!c.length&&F&&M.n!==F){M.n=F;(F.drives||[]).forEach(d=>(d.plays||[]).forEach(x=>(x.people||[]).forEach(z=>put({i:String(z.id),n:z.full||z.name,s:sd(z.tid)}))));c=[...M.values()].filter(is);}if(c.length===1)p=c[0];}
   if(!p||!/^\d+$/.test(p.i)||(S.fmNo||{})[p.i])return '';const t=p.s==='away'?g.away:p.s==='home'?g.home:'';
-  return '<span class="fmhs" id="fmh-'+esc(teamKey(g.away))+'-'+p.i+'"'+(t?' style="--hc:rgb('+fmHue(t).c.join()+')"':'')+'><img src="https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/'+p.i+'.png&amp;w=200&amp;h=146" alt="" decoding="async" onerror="(S.fmNo=S.fmNo||{})['+p.i+']=1;this.parentNode.remove()"></span>';}
+  return '<span class="fmhs" id="fmh-'+esc(teamKey(g.away))+'-'+p.i+'"'+(t?' style="--hc:rgb('+fmHue(t).c.join()+')"':'')+'><img src="'+esc(hdU(p.i,'w=200'))+'" alt="" decoding="async" onerror="(S.fmNo=S.fmNo||{})['+p.i+']=1;this.parentNode.remove()"></span>';}
 const fmLine=(g,L,tx,h)=>'<div class="fmlast">'+(tx?fmFace(g,L,tx):'')+'<span class="fmlt">'+(h!=null?h:tx?esc(tx):'&nbsp;')+'</span></div>';
 // What's written under the field on a pick card: the down, the spot and the play (or the score, or what the break is).
 function fmRows(g,L,msg){if(L.td&&L.td.side){const t=L.td.side==='away'?g.away:g.home,w={td:'Touchdown',fg:'Field goal',sf:'Safety',fgx:'No good'}[L.td.kind]||'Touchdown';const pt=L.td.pat,at=L.td.kind==='fgx'&&String(L.dd||'').match(/\s+at\s+(.*)$/);if(L.td.kind==='fgx')return '<div class="fmrow fmban miss" role="status"><span class="fmbl">'+logo(t)+'<b>'+w+'</b></span>'+(at?'<span class="fmat"><small>Ball on</small> <b>'+esc(at[1])+'</b></span>':'')+'</div>'+fmLine(g,L,L.td.who);return '<div class="fmrow fmban" role="status">'+logo(t)+'<b>'+w+'</b>'+(pt?'<span class="fmpat'+(pt.ok?'':' bad')+'">'+(pt.two?'2-pt':'XP')+(pt.ok?' ✓':' ✕')+'</span>':'')+'</div>'+fmLine(g,L,L.td.who);}
@@ -7730,7 +7740,7 @@ function rpPlays(R,pid){
 // Drive replay caption for one play: the player's photo (with his team's logo), what happened and his game line so far,
 // the down and distance before and after, then chips for the other player in it, first downs, yards after catch, flags.
 function rpCapHtml(R,p,QN){const ps=(p.people||[]).filter(Boolean),w=ps[0],T=R.teams||{};
-  const face=x=>{const tm=x&&T[x.tid];return '<span class="rpface">'+(x&&x.head?'<img src="'+esc(x.head)+'" alt="" onerror="this.remove()">':'<i>'+esc(x?x.name.charAt(0):'')+'</i>')+(tm&&tm.name?'<span class="rpfl">'+logo(tm.name)+'</span>':'')+'</span>';};
+  const face=x=>{const tm=x&&T[x.tid];return '<span class="rpface">'+(x&&x.head?'<img src="'+esc(hdS(x.head))+'" alt="" onerror="this.remove()">':'<i>'+esc(x?x.name.charAt(0):'')+'</i>')+(tm&&tm.name?'<span class="rpfl">'+logo(tm.name)+'</span>':'')+'</span>';};
   const e=p.end||{},after=/^(td|two)$/.test(p.kind)?'Touchdown':p.kind==='fg'?'':e.dd&&e.tid===p.tid?e.dd:e.dd?'Turnover':'';
   const chips=[];
   ps.slice(1,3).forEach(x=>{chips.push('<span class="rpchip who">'+face(x)+'<span><b>'+esc(x.name)+'</b>'+(x.line?' · '+esc(x.line):'')+'</span></span>');});
@@ -7749,7 +7759,7 @@ function rpKicker(R,p){const raw=String(p.rx||''),m=raw.match(/([A-Z][\w'-]*\.\s
   all.slice(0,k+1).forEach(q=>{const t=String(q.rx||'');if(reG.test(t)){made++;att++;}else if(reB.test(t))att++;});
   let x=null;all.forEach(q=>(q.people||[]).forEach(z=>{if(!x&&z&&z.name===nm)x=z;}));
   const tm=x&&R.teams&&R.teams[x.tid];
-  const face='<span class="rpface">'+(x&&x.head?'<img src="'+esc(x.head)+'" alt="" onerror="this.remove()">':'<i>'+esc(nm.charAt(0))+'</i>')+(tm&&tm.name?'<span class="rpfl">'+logo(tm.name)+'</span>':'')+'</span>';
+  const face='<span class="rpface">'+(x&&x.head?'<img src="'+esc(hdS(x.head))+'" alt="" onerror="this.remove()">':'<i>'+esc(nm.charAt(0))+'</i>')+(tm&&tm.name?'<span class="rpfl">'+logo(tm.name)+'</span>':'')+'</span>';
   return att?{name:(x&&x.name)||nm,made,att,face}:null;}
 function rpShow(pid){
   try{achEvent('drive');}catch(e){}
@@ -8255,7 +8265,7 @@ function pbpView(R){
   // so timeouts from plays that aren't shown don't pile up on top of each other.
   const afterMain=new Set();{let prev=null;all.forEach(p=>{if(p.small){if(prev&&isMain(prev))afterMain.add(p.id);}else prev=p;});}
   const F=S.pbpQ||'main',keep=p=>F==='all'?true:qbrk(p)?true:F==='score'?!p.small&&isScore(p):(isMain(p)||(p.small&&curDrive.has(p.id)));
-  const head=x=>x.head?'<img class="pbh" src="'+esc(x.head)+'" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'pbh none\',textContent:\''+esc(x.name.charAt(0))+'\'}))">':'<span class="pbh none">'+esc(x.name.charAt(0))+'</span>';
+  const head=x=>x.head?'<img class="pbh" src="'+esc(hdS(x.head))+'" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'pbh none\',textContent:\''+esc(x.name.charAt(0))+'\'}))">':'<span class="pbh none">'+esc(x.name.charAt(0))+'</span>';
   const person=(x,i)=>'<div class="pbp-who'+(i?' sub':'')+'">'+head(x)+'<span><b>'+esc(x.name)+'</b>'+(x.line?'<small>'+esc(x.line)+'</small>':'')+'</span></div>';
   const tagC={td:'t-td',to:'t-to',fd:'t-fd',pen:'t-pen'};
   const play=p=>{
@@ -8265,7 +8275,7 @@ function pbpView(R){
     const tm=T[p.tid]||{},x=p.people[0],rest=p.people.slice(1,3).filter(y=>!(y.role==='def'&&/pass|rush|td/.test(p.kind)&&!/breakup/.test(y.line||'')));
     // A penalty on the team with no player named (too many men, delay of game): the penalized team's logo.
     const pTeam=!x&&p.penAb?Object.values(T).find(t=>t.abbr===(({CLV:'CLE',ARZ:'ARI',BLT:'BAL',HST:'HOU',JAC:'JAX',LA:'LAR',WAS:'WSH'})[p.penAb]||p.penAb)):null;
-    const big=pTeam?'<span class="pbh tlogo">'+logo(pTeam.name)+'</span>':x?(x.head?'<img class="pbh" src="'+esc(x.head)+'" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;pbh none&quot;>'+esc(x.name.charAt(0))+'</span>\'">':'<span class="pbh none">'+esc(x.name.charAt(0))+'</span>'):'<span class="pbh none"></span>';
+    const big=pTeam?'<span class="pbh tlogo">'+logo(pTeam.name)+'</span>':x?(x.head?'<img class="pbh" src="'+esc(hdS(x.head))+'" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;pbh none&quot;>'+esc(x.name.charAt(0))+'</span>\'">':'<span class="pbh none">'+esc(x.name.charAt(0))+'</span>'):'<span class="pbh none"></span>';
     // Tap the photo: that player's stats for this game, in his team's panel.
     const tn=x&&T[x.tid]&&T[x.tid].name,pside=tn&&teamKey(tn)===teamKey(g.away)?'away':'home',tapP=x&&/^\d+$/.test(x.id)?' data-act="pbpplayer" data-k="'+esc(g.away+'|'+g.home+'|'+g.kick)+'" data-side="'+pside+'" data-cat="'+esc(x.cat||'off')+'" data-id="'+esc(x.id)+'" role="button" aria-label="'+esc((x.full||x.name)+' stats this game')+'" style="cursor:pointer"':'';
     const bt=x&&x.tid?T[x.tid]:tm;
@@ -9491,7 +9501,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=901,SITE_UPDATED='2026-12-26',SITE_NOTE='Kickoffs that land short or go out of bounds now say so, with the flag and where the ball was placed.';
+const SITE_VERSION=902,SITE_UPDATED='2026-12-26',SITE_NOTE='Player photos that came out stretched, like Daniel Ekuale\'s, now show the right shape.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
