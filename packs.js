@@ -972,6 +972,33 @@ function medalGrid(o) {
   return { stop, kick, add, swap, nudge, items, get dead() { return dead; }, pause: (v) => { paused = v; if (!v) { last = 0; kick(); } }, spin: (cv) => { const m = cv && cv._m; if (m) { m.ry.v = -12; m.sw = 0; kick(); } } };
 }
 
+// On a computer there can be forty of them on the screen, and lifting every one off the shared sheet on every frame is what makes it drag.
+// So there each one is drawn once, facing you, a couple per frame and a little before you scroll to it. The turn as it comes into view is
+// the browser's own (style.css: .ez), which costs next to nothing, and after that only the one that's catching the light is drawn again.
+function medalEasy(o) {
+  const G = gridLayer().cut(), gl = G.gl, dpr = Math.min(devicePixelRatio || 1, 2), root = o.root || null, items = [], wait = [], now = () => performance.now() / 1000;
+  let raf = 0, last = 0, dead = false, paused = false, idle = 0, clock = 0, sweepT = now() + 2.2, fresh = 0, freshAt = 0, nL = 0, tL = 0, quiet = false;
+  const near = new IntersectionObserver((es) => { es.forEach((e) => { const m = e.target._m; if (m && e.isIntersecting && !m.got && !wait.includes(m)) wait.push(m); }); kick(); }, { root, rootMargin: '700px 0px' });
+  const seen = new IntersectionObserver((es) => es.forEach((e) => { const m = e.target._m; if (m) { m.vis = e.isIntersecting; enter(m); } }), { root, rootMargin: '4px 0px' });
+  function enter(m) { if (!m.vis || !m.got || m.at) return; const t = now(); if (t - freshAt > .2) fresh = 0; freshAt = t; m.at = t; m.q.cv.style.setProperty('--dl', (Math.min(fresh++, 14) * .032).toFixed(3) + 's'); m.q.cv.classList.add('in'); }
+  function add(q) { const m = { q, S: q.size, px: Math.round(q.size * dpr), t: q.t, e: q.e, on: q.on !== false, ry: new Spring(-3.3, .95, .60), sw: -1, at: 0, vis: false, got: false, live: false, face: -.16 + ((items.length * 7) % 5 - 2) * .02 }; m.ry.set(m.face); q.cv.width = q.cv.height = m.px; q.cv._m = m; m.g = q.cv.getContext('2d'); q.cv.classList.add('ez'); if (o.still) q.cv.classList.add('st'); items.push(m); near.observe(q.cv); seen.observe(q.cv); }
+  const big = () => { const z = items.reduce((a, m) => Math.max(a, m.px), 64); if (G.cv.width !== z || G.cv.height !== z) G.size(z, z, 1); }; o.items.forEach(add); big();
+  function draw(m) { const Z = G.cv.width, z = m.px; G.pic(m.e); gl.viewport(0, 0, Z, Z); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.viewport(0, Z - z, z, z); G.medal({ t: m.t, e: m.e, R: m.S * .405, rx: .07, ry: m.ry.x, lock: m.on ? 0 : 1, sw: m.sw < 0 ? 2.6 : lerp(-1.5, 1.7, E.io2(m.sw)) }, [m.S / 2, m.S / 2], 900, dpr, clock); m.g.clearRect(0, 0, z, z); m.g.drawImage(G.cv, 0, 0, z, z, 0, 0, z, z); m.got = true; }
+  function frame(t) {
+    raf = 0; if (dead || paused) return; if (!items.length || !items[0].q.cv.isConnected) return stop(true); if (G.lost) { stop(); if (o.onLost) o.onLost(); return; } t /= 1000; const dt = Math.min(.05, last ? t - last : 1 / 60); last = t; clock += dt; let busy = false;
+    if (wait.length) { const a = performance.now(); if (wait.some((m) => m.vis)) wait.sort((x, y) => y.vis - x.vis); do { const m = wait.shift(); if (m.q.cv.isConnected) { draw(m); enter(m); } } while (wait.length && performance.now() - a < 4.5); busy = true; }
+    else if (t > sweepT && !quiet && !document.hidden) { const c = items.filter((m) => m.vis && m.on && m.at && t - m.at > 1.6); if (c.length) { const m = c[(rnd() * c.length) | 0]; m.sw = 0; m.live = true; if (rnd() < .2) m.ry.v = -9; } sweepT = t + 1.3 + rnd() * 1.4; }
+    for (const m of items) if (m.live) { m.ry.to = m.face; m.ry.step(dt); if (m.sw >= 0) { m.sw += dt / .85; if (m.sw >= 1) m.sw = -1; } if (m.sw < 0 && Math.abs(m.ry.x - m.face) < 2e-3 && Math.abs(m.ry.v) < 2e-2) { m.ry.set(m.face); m.live = false; } if (m.vis) draw(m); busy = true; nL++; tL += dt; }
+    if (nL >= 30) { if (tL / nL > .03) quiet = true; nL = tL = 0; } // too much for this computer: they just sit there and look good
+    if (busy) kick(); else { last = 0; clearTimeout(idle); if (!quiet) idle = setTimeout(kick, Math.max(60, (sweepT - now()) * 1000)); }
+  }
+  const kick = () => { if (!raf && !dead) { clearTimeout(idle); raf = requestAnimationFrame(frame); } };
+  function stop(bye) { if (dead) return; dead = true; cancelAnimationFrame(raf); clearTimeout(idle); near.disconnect(); seen.disconnect(); if (bye) G.size(4, 4, 1); }
+  function swap(L) { for (let i = items.length - 1; i >= 0; i--) if (!items[i].q.cv.isConnected) { near.unobserve(items[i].q.cv); seen.unobserve(items[i].q.cv); items.splice(i, 1); } fresh = 0; freshAt = 0; L.forEach(add); big(); kick(); }
+  const live = (cv, v) => { const m = cv && cv._m; if (m) { m.ry.v = v; m.sw = 0; m.live = true; kick(); } };
+  kick(); return { stop, kick, add, swap, items, get dead() { return dead; }, nudge: (cv) => { if (cv && cv.animate) cv.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.09)' }, { transform: 'scale(.985)' }, { transform: 'scale(1)' }], { duration: 460, easing: 'ease-out' }); live(cv, 0); }, spin: (cv) => live(cv, -12), pause: (v) => { paused = v; if (!v) { last = 0; kick(); } } };
+}
+
 // Everything around a medal: the room, dust, and sound, shared by looking at one and by earning one.
 function medalStage(root, B, F, A) {
   const S = { W: 390, H: 844, sT: 0, sB: 0, T: 0, dust: [], P: [], cam: { x: 0, y: 0, z: 1, r: 0 }, sh: 0, dpr: Math.min(devicePixelRatio || 1, 2.5), slowN: 0, slowT: 0 }; for (let i = 0; i < 30; i++) S.dust.push([rnd() * 2 - 1, rnd() * 2 - 1, rnd(), rnd() * TAU]);
@@ -1174,7 +1201,7 @@ async function warmShow(o) { KIT.base = o.base || KIT.base; if (!supported()) re
 const sounds = (o) => { if (o.audio && o.audio.ctx && !(o.audio.off && o.audio.off())) { const c = o.audio.ctx(); if (c) SOUNDS_A.forEach((n) => loadSound(n, c, 'ach.bin')); } }, coinStrip = (o) => o.coins ? (KIT.strip = KIT.strip || new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { KIT.strip = null; ok(null); }; i.src = o.coins; })) : Promise.resolve(null);
 // wait for the graphics chip to finish compiling on its own, so asking for the result doesn't freeze the page
 async function compiled(l, keys) { const gl = l.gl, x = gl.getExtension('KHR_parallel_shader_compile'); if (l.done) return; if (x) { const t = performance.now(); while (performance.now() - t < 4000 && !keys.every((k) => gl.getProgramParameter(l.pr[k].p, x.COMPLETION_STATUS_KHR))) await new Promise((r) => setTimeout(r, 24)); } else await new Promise((r) => setTimeout(r, 500)); l.done = true; }
-function medals(o) { if (!supported()) throw new Error('no webgl2'); return medalGrid(o); }
+function medals(o) { if (!supported()) throw new Error('no webgl2'); return o.easy ? medalEasy(o) : medalGrid(o); }
 let gridP = null; function warmGrid() { if (!supported()) return Promise.resolve(false); if (gridP && KIT.grid && !KIT.grid.lost) return gridP; const G = gridLayer(); return gridP = compiled(G, ['med', 'mmap', 'mblur']).then(() => { G.cut(); return true; }); }
 async function medal(o) { KIT.base = o.base || KIT.base; if (!supported()) throw new Error('no webgl2'); style(); sounds(o); if (o.medal.back) try { await Promise.race([document.fonts.load('italic 900 40px MLFX'), new Promise((r) => setTimeout(r, 400))]); } catch (e) {} if (o.alive && !o.alive()) return null; return medalView(o); }
 async function warmMedals(o) { KIT.base = o.base || KIT.base; if (!supported()) return false; style(); try { const L = medLayers(); sounds(o); const [im] = await Promise.all([coinStrip(o), compiled(L.b, ['bg', 'spr']), compiled(L.f, ['med', 'mmap', 'mblur', 'spr', 'coin'])]); ['bg', 'spr'].forEach((k) => L.b.prog(k)); ['spr', 'coin', 'med'].forEach((k) => L.f.prog(k)); L.f.cut(); if (im && !L.f.tx.coin) L.f.strip(im); try { await document.fonts.load('italic 900 40px MLFX'); } catch (e) {} return true; } catch (e) { console.warn('FX ' + e.message); return false; } }
