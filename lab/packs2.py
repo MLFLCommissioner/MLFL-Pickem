@@ -3,10 +3,20 @@ import os,sys,json,struct,glob,re,numpy as np,soundfile as sf,scipy.signal as ss
 from concurrent.futures import ProcessPoolExecutor
 SR=24000; LEV={0:.135,1:.15,2:.17}
 def level(x,w=.015): n=int(w*SR); h=int(.005*SR); c=np.cumsum(np.concatenate([[0],x**2])); i=np.arange(0,len(x)-n,h); return i/SR+w/2,10*np.log10((c[i+n]-c[i])/n+1e-12)
+def pace(x,k):   # k<1 slower, k>1 faster, same pitch (small steps only): pieces of the voice are overlapped where they match best
+    n=int(.036*SR); h=n//2; w=np.hanning(n+1)[:n]; m=int(.009*SR); T=int((len(x)-n)/(h*k)); 
+    if T<3 or abs(k-1)<.02: return x
+    o=np.zeros(T*h+n); g=np.zeros(T*h+n)+1e-9; x=np.pad(x,(m,n+2*m)); p=0
+    for i in range(T):
+        t=int(i*h*k)
+        if i:
+            r=x[p+m+h:p+m+h+n]; a=max(0,t-m); S=x[a+m:a+m+n+2*m]; c=np.correlate(S[:n+2*m-1],r[:n],'valid') if len(r)>=n else np.zeros(1); e=np.convolve(S[:n+2*m-1]**2,np.ones(n),'valid'); j=int(np.argmax(c/np.sqrt(e+1e-9))); t=a+j
+        y=x[t+m:t+m+n]; o[i*h:i*h+n]+=y*w; g[i*h:i*h+n]+=w; p=t
+    return o/np.maximum(g,.3)
 def one(j):
-    p,mood,kb=j; a,sr=sf.read(p,dtype='float64'); x=ss.sosfilt(ss.butter(2,58,'high',fs=sr,output='sos'),a); x=ss.resample_poly(x,1,2) if sr==48000 else ss.resample_poly(x,SR,sr); t,L=level(x); top=np.percentile(L,96); k=np.where(L>top-36)[0]
+    p,mood,kb,rate=j; a,sr=sf.read(p,dtype='float64'); x=ss.sosfilt(ss.butter(2,58,'high',fs=sr,output='sos'),a); x=ss.resample_poly(x,1,2) if sr==48000 else ss.resample_poly(x,SR,sr); t,L=level(x); top=np.percentile(L,96); k=np.where(L>top-36)[0]
     if len(k)<4: return b'',0
-    s=max(0,int((t[k[0]]-.018)*SR)); e=min(len(x),int((t[k[-1]]+.07)*SR)); x=x[s:e].copy(); n=int(.03*SR); en=np.sqrt(np.convolve(x*x,np.ones(n)/n,'same')); r=np.sqrt((x*x)[en>np.percentile(en,95)*.3].mean()); x*=LEV[mood]/r
+    s=max(0,int((t[k[0]]-.018)*SR)); e=min(len(x),int((t[k[-1]]+.07)*SR)); x=x[s:e].copy(); lo=.057; x=pace(x,max(.86,rate/lo) if rate and rate<lo else 1.); n=int(.03*SR); en=np.sqrt(np.convolve(x*x,np.ones(n)/n,'same')); r=np.sqrt((x*x)[en>np.percentile(en,95)*.3].mean()); x*=LEV[mood]/r
     # the loud parts held in a little, the way a broadcast booth does
     g=np.sqrt(ss.lfilter(*ss.butter(1,14/(SR/2)),x*x).clip(1e-10)); x*=np.minimum(1,(LEV[mood]*1.1/g))**.3; f=int(.005*SR); q=min(len(x)//4,int(.045*SR)); x[:f]*=np.linspace(0,1,f); x[-q:]*=np.cos(np.linspace(0,np.pi/2,q))**2; x=np.tanh(x*1.15)/1.15
     e=lameenc.Encoder(); e.set_bit_rate(kb); e.set_in_sample_rate(SR); e.set_channels(1); e.set_quality(2); e.silence(); return bytes(e.encode((np.clip(x,-1,1)*32767).astype('<i2').tobytes()))+bytes(e.flush()),round(len(x)/SR*1000)
@@ -16,11 +26,11 @@ def build(out,*got):
     for g in got:
         for f in sorted(glob.glob(g+'/say-*.json')):
             for r in json.load(open(f)):
-                r['p']='%s/%05d.flac'%(g,r['i']); o=R.get(r['k']); b=B[r['i']]
+                r['path']='%s/%05d.flac'%(g,r['i']); o=R.get(r['k']); b=B[r['i']]
                 if b[0]!=r['k'] or r.get('y',b[1])!=(b[5] or b[1]): continue   # recorded before the words changed
-                if os.path.exists(r['p']) and (o is None or r['s']<=max(C['ok'],o['s'])): R[r['k']]=r
+                if os.path.exists(r['path']) and (o is None or r['s']<=max(C['ok'],o['s'])): R[r['k']]=r
     os.makedirs(out,exist_ok=True); hot={PK['c'][k] for k in core if k in PK['c']}; I=sorted(R.values(),key=lambda r:r['i'])
-    with ProcessPoolExecutor() as ex: Z=dict(zip([r['i'] for r in I],ex.map(one,[(r['p'],B[r['i']][2],56 if r['i'] in hot else 40) for r in I],chunksize=32)))
+    with ProcessPoolExecutor() as ex: Z=dict(zip([r['i'] for r in I],ex.map(one,[(r['path'],B[r['i']][2],56 if r['i'] in hot else 40,r.get('rate') or 0) for r in I],chunksize=32)))
     tot=0;miss=0
     for name,L in PK.items():
         for part in ((0,1) if name=='c' else (0,)):
@@ -30,6 +40,6 @@ def build(out,*got):
                 if i not in Z or not Z[i][0]: miss+=1; continue
                 b,ms=Z[i]; H.append([k,len(b),ms,end(B[i][1])]); D.append(b)
             h=json.dumps(H,separators=(',',':'),ensure_ascii=False).encode(); fn=('c2.bin' if part else 'c.bin') if name=='c' else 't_%s.bin'%re.sub('[^A-Za-z0-9]','',name); open('%s/%s'%(out,fn),'wb').write(struct.pack('<I',len(h))+h+b''.join(D)); n=len(h)+4+sum(map(len,D)); tot+=n; print(fn,len(H),'phrases %d KB'%(n/1024))
-    for r in R.values(): r.pop('p',None)
+    for r in R.values(): r.pop('path',None)
     json.dump(list(R.values()),open(out+'/report.json','w'),separators=(',',':'),ensure_ascii=False); s=np.array([r['s'] for r in R.values()]); print('all %.1f MB, %d recorded, %d missing | just right %.0f%%, weak (over 2) %.1f%%'%(tot/1048576,len(R),miss,100*np.mean(s<=C['ok']),100*np.mean(s>2)))
 if __name__=='__main__': build(*sys.argv[1:])

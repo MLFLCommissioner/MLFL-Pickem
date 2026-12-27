@@ -70,7 +70,7 @@ def go(run,v):
     for q,k in enumerate(mine):
         key,text,mood,slot,name,y=B[k][:6]; y=y or text; ys=y.split('||'); best=None; need=2 if k in two else J.get('good',1); ok=0; mx=J.get('takes',4) if time.time()-t0<LIM*.88 else 1; lead=(J.get('pre') or {}).get(str(k),'')
         for take in range(mx):
-            pr=C['use'][mood][take%len(C['use'][mood])]; torch.manual_seed((h32(key)+(take+J.get('seed',0))*7919)%2**31); t1=time.time()
+            pr=C['use'][mood][take%len(C['use'][mood])]; torch.manual_seed((h32(key)+(take+J.get('seed',0)+(40 if lead else 0))*7919)%2**31); t1=time.time()
             try: w=next(m.tts_model._generate_with_prompt_cache(target_text=(lead+' '+ys[take%len(ys)]).strip(),prompt_cache=PC[pr],inference_timesteps=C.get('steps',10),cfg_value=C.get('cfg',2.0),retry_badcase=True))[0].float().numpy().reshape(-1)
             except Exception as x: print('!!',key,repr(x)[:120],flush=True); continue
             a=ss.resample_poly(w,SR,sr).astype(np.float32) if sr!=SR else w.astype(np.float32)
