@@ -14,6 +14,7 @@ if eng=='rec': import rec; rec.go(run,v.split('@')[0]); sys.exit()
 if eng=='cal': import cal; cal.go(run,v.split('@')[0]); sys.exit()
 if eng=='nm': import nm; nm.go(run,v.split('@')[0]); sys.exit()
 if eng=='big': import big; big.go(run,v.split('@')[0]); sys.exit()
+if eng=='b1': import b1; b1.go(run,v.split('@')[0]); sys.exit()
 if eng=='pbp': import pbp; pbp.go(run,v.split('@')[0]); sys.exit()
 if eng=='cast': import cast; cast.go(run,v.split('@')[0]); sys.exit()
 # Made-up announcers, described in words. None of them is a real person.
