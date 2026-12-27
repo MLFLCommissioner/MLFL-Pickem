@@ -1,1 +1,1 @@
-{"name": "r7", "runs": ["big-13@arm", "big-63@arm", "big-11@arm", "big-42@arm"]}
+{"name": "r8", "runs": ["nm-13_1of4@arm", "nm-13_2of4@arm", "nm-13_3of4@arm", "nm-13_4of4@arm"]}

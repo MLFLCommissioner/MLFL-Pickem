@@ -5,6 +5,7 @@ run=sys.argv[1]; eng,v=run.split('-',1)
 if eng in ('qclone','qdesign'): import two; two.go(run,eng,v); sys.exit()
 if eng=='qctx': import ctx; ctx.go(run,v); sys.exit()
 if eng=='vctx': import vctx; vctx.go(run,v); sys.exit()
+if eng=='nm': import nm; nm.go(run,v.split('@')[0]); sys.exit()
 if eng=='big': import big; big.go(run,v.split('@')[0]); sys.exit()
 if eng=='cast': import cast; cast.go(run,v.split('@')[0]); sys.exit()
 # Made-up announcers, described in words. None of them is a real person.
