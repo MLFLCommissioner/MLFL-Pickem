@@ -5319,6 +5319,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[893,'2026-12-26','Pick cards now keep up with the play-by-play during live games.'],
 [892,'2026-12-26','Fixed the yard lines on the live field so every number sits right on its line.'],
 [891,'2026-12-26','Fixed the words on the live field showing over the menu when you scroll.'],
 [890,'2026-12-26','Live games have a new field, on your pick cards and in the play-by-play. Every play is acted out on it, and the score changes when the play does.'],
@@ -7133,10 +7134,13 @@ const FM_Q='<span class="fmq" role="status"><i></i>Waiting on ESPN for the next 
 function fmSync(g,L,R){const k=fmKey(g),W=S.fmSy=S.fmSy||{},p=fmLast(R);if(S.fmRun&&S.fmRun[k])return;const off=()=>{if(S.fmHold&&S.fmHold[k])Promise.resolve().then(()=>{if(!(S.fmRun&&S.fmRun[k]))fmHoldOff(k);});};
   if(!p||!L||L.state!=='in'||L.sa==null||L.sh==null||(S.awayUntil&&Date.now()<S.awayUntil)){delete W[k];return off();}const a=[Number(L.sa)||0,Number(L.sh)||0],f=[Number(p.sa)||0,Number(p.sh)||0];if(a[0]===f[0]&&a[1]===f[1]||Math.abs(a[0]-f[0])>8||Math.abs(a[1]-f[1])>8){delete W[k];return off();}
   const s=a.join('-')+'|'+f.join('-');if(!W[k]||W[k].s!==s){W[k]={s,t:Date.now()};setTimeout(()=>requestRender(),31000);}if(Date.now()-W[k].t>=30000)return off();S.fmHold=S.fmHold||{};S.fmHold[k]=f;}
-// The plays on a pick card are behind the scoreboard: look again in a few seconds (4 times at most for one play, and only for a card
-// that's on the screen) instead of waiting for the next play.
-function fmBehind(k,m){const id=m&&m.lp&&m.lp.id,R=S.fdR&&S.fdR[k];if(!fmOn()||!id||!R||(R.drives||[]).some(d=>(d.plays||[]).some(p=>String(p.id)===String(id))))return false;const c=document.querySelector('.card.game[data-key="'+CSS.escape(k)+'"]'),r=c&&c.getBoundingClientRect();if(!r||r.bottom<-80||r.top>innerHeight+80)return false;
-  const T=S.fmTr=S.fmTr||{},t=T[k]&&T[k].id===id?T[k]:(T[k]={id,n:0});if(t.n>=4)return false;const old=S.fdSeen&&S.fdSeen[k];if(old&&Date.now()-old.t<3500)return false;t.n++;return true;}
+// The plays on a pick card come from ESPN's play list, which can trail its scoreboard. When the scoreboard has something the list
+// doesn't, the card asks again every couple of seconds (for a minute, then every 5 seconds, 3 minutes at most) and only for a card
+// that's on the screen, so it keeps up with the play-by-play.
+const fmIds=j=>{const s=new Set(),D=(j&&j.drives)||{};[].concat(D.previous||[],D.current?[D.current]:[]).forEach(d=>(d.plays||[]).forEach(p=>s.add(String(p.id))));return s;};
+function fmBehind(k,m){const id=m&&m.lp&&m.lp.id,R=S.fdR&&S.fdR[k],T=S.fmTr=S.fmTr||{};if(!fmOn()||!id||!R)return false;if(R.ids?R.ids.has(String(id)):(R.drives||[]).some(d=>(d.plays||[]).some(p=>String(p.id)===String(id)))){delete T[k];return false;}
+  const c=document.querySelector('.card.game[data-key="'+CSS.escape(k)+'"]'),r=c&&c.getBoundingClientRect();if(!r||!r.width||r.bottom<-80||r.top>innerHeight+80)return false;const now=Date.now(),t=T[k]&&T[k].id===id?T[k]:(T[k]={id,t:now}),old=S.fdSeen&&S.fdSeen[k],ag=now-t.t;return ag<18e4&&!(old&&now-old.t<(ag<6e4?1900:5000));}
+setInterval(()=>{try{if(!fmOn()||document.hidden||S.view!=='picks'||!S.weeks||$('#pbpbody'))return;document.querySelectorAll('.card.game .fmbox').forEach(b=>{const c=b.closest('.card.game'),k=c&&c.dataset.key;if(!k)return;const w=S.weeks[S.selWeek!=null?S.selWeek:S.cfg.currentWeek],g=Object.values((w&&w.games)||{}).find(g=>fmKey(g)===k);if(g&&g.live&&!g.fin&&fmBehind(k,g.live))fdLoad(g,g.live);});}catch(e){}},1000);
 // The score that was last painted for a game (both teams together), noted once each frame that anything changed.
 function fmNote(){if(S.fmPq)return;S.fmPq=1;requestAnimationFrame(()=>{S.fmPq=0;const P=S.fmPt=S.fmPt||{},sum=L=>[...L].slice(0,2).reduce((a,e)=>a+(Number(e.textContent)||0),0);document.querySelectorAll('.card.game .fmbox').forEach(b=>{const c=b.closest('.card.game');if(c&&c.dataset.key)P[c.dataset.key]=sum(c.querySelectorAll('.sbt .pts'));});const T=S.pbpKey&&document.querySelectorAll('#pbptop .pbp-tm>b');if(T&&T.length)P[S.pbpKey]=sum(T);});}
 const fmShown=k=>(S.fmPt&&S.fmPt[k])||0;
@@ -7527,7 +7531,7 @@ function feedL(g,R,L,card){
   const lp=all[all.length-1],e=lp&&lp.end;
   if(!(e&&e.down>0&&e.tid&&e.ytez!=null))return card?L:(L&&Object.assign({},L,{lp:null}));
   const tn=R.teams[e.tid]&&R.teams[e.tid].name,side=tn&&teamKey(tn)===teamKey(g.away)?'away':'home';
-  let nlp=null;if(card){const x=lp.people&&lp.people[0];nlp=L&&L.lp&&L.lp.endq?L.lp:{play:(x?x.name+' · ':'')+lp.title,id:lp.id};}
+  let nlp=null;if(card){const x=lp.people&&lp.people[0];nlp=L&&L.lp&&L.lp.endq?(fmOn()?Object.assign({},L.lp,{prevPlay:(x?x.name+' · ':'')+lp.title}):L.lp):{play:(x?x.name+' · ':'')+lp.title,id:lp.id};}
   return Object.assign({},L||{},{state:'in',poss:side,spot:side==='away'?100-Number(e.ytez):Number(e.ytez),dd:e.dd,lp:nlp});
 }
 // Game cards: keep the newest play-by-play for each live game (the open play-by-play's own copy when there is one).
@@ -7542,7 +7546,7 @@ async function fdLoad(g,m){
   const busy=Object.values(S.fdBusy).filter(Boolean).length;if(busy>=2)return;
   S.fdBusy[k]=true;S.fdSeen[k]={sig,t:now};
   try{const j=await tfetch(SUMMARY+encodeURIComponent(m.eid),{cache:'no-store'},8000).then(r=>r.ok?r.json():null);if(!j)return;
-    const R=pbpBuild(j,{});R.g=g;R.st=(((j.header&&j.header.competitions)||[])[0]||{}).status||{};
+    const R=pbpBuild(j,{});R.g=g;R.ids=fmIds(j);R.st=(((j.header&&j.header.competitions)||[])[0]||{}).status||{};
     const sig=x=>{const L=feedL(g,x,g.live,true);return JSON.stringify(L&&[L.poss,L.spot,L.dd,L.lp&&L.lp.play])+(fmOn()?fmSig(x):'');};
     const old=S.fdR[k],ch=!old||sig(old)!==sig(R);S.fdR[k]=R;if(ch)requestRender();}
   catch(e){}finally{S.fdBusy[k]=false;}
@@ -8063,7 +8067,7 @@ async function pbpOpen(key){
     // Only redraw when something changed, and keep your place if you've scrolled down.
     // ESPN often corrects a play a minute later (the spot, a replay, who made the tackle), so compare every play, not just the newest.
     const sig=x=>{let h='';x.drives.forEach(d=>d.plays.forEach(p=>{h+=p.id+p.title+p.val+(p.wp||'')+p.people.map(q=>q.name+q.line).join()+p.tags.map(t=>t[1]).join()+'|';}));return h+((x.st.type||{}).shortDetail||'');};
-    const same=S.pbpData&&S.pbpData.g===g&&sig(S.pbpData)===sig(R);S.pbpData=R;
+    const same=S.pbpData&&S.pbpData.g===g&&sig(S.pbpData)===sig(R);S.pbpData=R;R.ids=fmIds(j);(S.fdR=S.fdR||{})[key]=R;
     if(!same&&S.pbpKey===key&&$('#pbpbody'))redraw(R);
     return S.pbpData;};
   try{await load();}catch(e){if(S.pbpKey===key){const f0=$('#pbpfield');if(f0){if(f0._fm)f0._fm.stop();f0._efPid='';f0.innerHTML='';}pbpSwapIn();shell('<p class="muted small">Couldn\'t load the plays from ESPN. Try again in a moment.</p>');}return;}
@@ -9366,7 +9370,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=892,SITE_UPDATED='2026-12-26',SITE_NOTE='Fixed the yard lines on the live field so every number sits right on its line.';
+const SITE_VERSION=893,SITE_UPDATED='2026-12-26',SITE_NOTE='Pick cards now keep up with the play-by-play during live games.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
