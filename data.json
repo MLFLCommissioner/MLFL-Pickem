@@ -8164,6 +8164,46 @@
       "cf5cefa5556bcd0156bd394171ef6c8e": {
        "s": "home",
        "o": "over"
+      },
+      "8fd00347b6d77ce384d83cba814430d7": {
+       "s": "away",
+       "o": "under"
+      },
+      "bd13d00f06ad222b0a1b6ea4d0add763": {
+       "s": "home",
+       "o": "over"
+      },
+      "0f23afce92c2f0af28973c0a7533763e": {
+       "s": "away",
+       "o": "over"
+      },
+      "74cb0e112d069cdbda1671ae85531f43": {
+       "s": "away",
+       "o": "under"
+      },
+      "fe2eb511d4c2da3a8e88b85b4f4e9f7e": {
+       "s": "home",
+       "o": "over"
+      },
+      "669a7b568c2a64f9a136dadb0eda1da8": {
+       "s": "away",
+       "o": "over"
+      },
+      "29425f5c68826d615277cf9be2b82e00": {
+       "s": "away",
+       "o": "over"
+      },
+      "fc7cce3ae7c73cc7151357829e11b6d5": {
+       "s": "home",
+       "o": "under"
+      },
+      "b1c4ec04c3398a9efa25492000858384": {
+       "s": "home",
+       "o": "under"
+      },
+      "ca92c191ebf7361ea56f9bbc09a5f51b": {
+       "s": "away",
+       "o": "under"
       }
      },
      "parlay": [
@@ -8184,7 +8224,7 @@
       }
      ],
      "at": "2026-12-24T17:01:10.247Z",
-     "upd": "2026-12-26T19:09:15.096Z",
+     "upd": "2026-12-27T04:32:32.317Z",
      "via": "relay"
     }
    },
