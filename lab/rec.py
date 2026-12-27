@@ -5,7 +5,7 @@ from cal import load
 CFG=json.load(open('lab/how.json')); T=CFG['target']
 def judge(a,L,W):
     """-> (how far off, details). 0 is just right."""
-    key,pre,piece,post,mood,plain=L; name=plain and vc.norm(plain) or []; want=vc.norm(pre)+vc.norm(re.sub(r'\{[^}]*\}|@',' ',piece))+vc.norm(post); got=[w for w,_ in W]
+    key,pre,piece,post,mood,plain=L; name=plain and vc.norm(plain) or []; bare=re.sub(r'\{[^}]*\}',' ',piece); bare=bare.replace(plain,' ',1) if plain and bare==piece else bare; want=vc.norm(pre)+vc.norm(bare)+vc.norm(post); got=[w for w,_ in W]
     # words: everything but the name has to be there, in order
     M=difflib.SequenceMatcher(None,want,got,autojunk=False).get_matching_blocks(); hit=sum(b.size for b in M); used={b.b+q for b in M for q in range(b.size)}; extra=[w for i,w in enumerate(got) if i not in used]; miss=len(want)-hit; nm=' '.join(extra); s=4.*miss+(2.5*max(0,len(extra)-len(name)-1) if name else 2.5*len(extra)); d={'miss':miss,'name':nm}
     if name:
@@ -13,13 +13,18 @@ def judge(a,L,W):
         else: r=difflib.SequenceMatcher(None,''.join(name),nm.replace(' ','')).ratio(); d['near']=round(r,2); s+=0 if r>.45 else .8
     p2=re.sub(r'\{[^}]*\}|@',plain or '',piece); SE,Q=vc.cuts(a,(pre,p2,post),W)
     if SE is None or SE[1]-SE[0]<.15: return s+9,dict(d,se=None)
-    x,f=vc.f0(a); t=vc.tune(a,SE[0],SE[1],x,f); d.update(se=[round(SE[0],3),round(SE[1],3)],q=[round(z,3) for z in Q],t=t and [round(z,1) for z in t]); s+=30*max(0,max(Q)-.06)
+    x,f=vc.f0(a); t=vc.tune(a,SE[0],SE[1],x,f); d.update(se=[round(SE[0],3),round(SE[1],3)],q=[round(z,3) for z in Q],t=t and [round(z,1) for z in t]); s+=25*max(0,max(Q)-.03)
     n=len(re.sub(r'[^a-z]','',p2.lower())); r=(SE[1]-SE[0])/max(4,n); d['r']=round(r,3); s+=5*max(0,abs(np.log(r/T['rate']))-.45)
     if t is None: return s+3,d
     g=T[mood]; end=not post
     s+=.5*max(0,abs(t[1]-g['mid'])-g['room'])
     if mood=='calm': s+=(.55*max(0,(t[2]-t[1])+g['fall']) if end else .5*max(0,(t[1]-6)-t[2])+.6*max(0,t[2]-(t[1]+3.5)))+.3*max(0,t[3]-t[1]-7)
     else: s+=.35*max(0,(t[1]-10)-t[2])
+    # the piece by itself: nothing of the words next to it, nothing missing
+    w=vc.norm(p2); c=np.concatenate([np.zeros(4800,np.float32),a[int(SE[0]*vc.SR):int(SE[1]*vc.SR)],np.zeros(9600,np.float32)]); one=vc.norm(vc.hear(c)[0]); r2=difflib.SequenceMatcher(None,' '.join(w),' '.join(one)).ratio(); d['one']=' '.join(one); d['r2']=round(r2,2); nb=(vc.norm(pre)[-1:]+vc.norm(post)[:1])
+    if len(w)>1:
+        if len(one)>len(w)+(len(name)>0) or one and (one[0] in nb[:1] and one[0]!=w[0] or one[-1] in nb[-1:] and one[-1]!=w[-1]): s+=1.3
+        elif r2<(.55 if name else .72): s+=1.1
     pk=float(np.abs(a).max()); s+=3*(pk>.995)+3*(pk<.02); return s,d
 def go(run,v):
     torch.set_num_threads(os.cpu_count()); torch.set_grad_enabled(False); A=json.load(open('lab/all.json')); sh,n=map(int,v.split('of')); mine=[L for i,L in enumerate(A) if i%n==sh-1]; t0=time.time(); m=load(CFG.get('dtype','float32')); sr=m.tts_model.sample_rate; print('%d lines, ready in %.0f s'%(len(mine),time.time()-t0),flush=True); os.makedirs('out',exist_ok=True); R=[]; tk=0; aud=0; LIM=CFG.get('minutes',330)*60; PC={k:m.tts_model.build_prompt_cache(prompt_text=CFG[k]['text'],prompt_wav_path=CFG[k]['prompt'],reference_wav_path=CFG[k]['ref']) for k in ('calm','big')}

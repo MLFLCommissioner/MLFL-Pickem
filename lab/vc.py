@@ -4,17 +4,23 @@ SR=24000
 ONES='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(); TENS='x x twenty thirty forty fifty sixty seventy eighty ninety'.split()
 def num(n): return ONES[n] if n<20 else TENS[n//10]+(' '+ONES[n%10] if n%10 else '')
 _r=None
+class Words(list):   # (word, when it starts); .end = when its last sound starts
+    def __init__(s,*a): super().__init__(*a); s.end=[]
+NEAR,DEEP=6.,6.
 def hear(a,sr=SR,d=os.environ.get('EARS','/home/claude/voice/m/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8')):
     global _r
     import sherpa_onnx as so
     if _r is None: _r=so.OfflineRecognizer.from_transducer(encoder=d+'/encoder.int8.onnx',decoder=d+'/decoder.int8.onnx',joiner=d+'/joiner.int8.onnx',tokens=d+'/tokens.txt',num_threads=max(1,os.cpu_count()),model_type='nemo_transducer')
     s=_r.create_stream(); s.accept_waveform(sr,np.asarray(a,np.float32)); _r.decode_stream(s); r=s.result; W=[]
     for t,x in zip(r.tokens,r.timestamps):
-        if t[:1] in ' ▁' or not W: W.append([t.strip(' ▁'),float(x)])
-        else: W[-1][0]+=t
-    o=[]
-    for w,x in W:
-        for i,y in enumerate(norm(w)): o.append((y,x+i*.12))
+        if t[:1] in ' ▁' or not W: W.append([t.strip(' ▁'),float(x),float(x)])
+        else:
+            W[-1][0]+=t
+            if re.search(r'\w',t): W[-1][2]=float(x)
+    o=Words()
+    for w,x,z in W:
+        n=norm(w)
+        for i,y in enumerate(n): o.append((y,x+(z-x)*i/max(1,len(n)) if len(n)>1 else x)); o.end.append(z if i==len(n)-1 else o[-1][1])
     return r.text,o
 def norm(t):
     t=t.lower().replace('49ers','forty niners'); t=re.sub(r"\b([1-4])(?:st|nd|rd|th)\b",lambda m:{'1':'first','2':'second','3':'third','4':'fourth'}[m[1]],t); t=re.sub(r"(\d+)\s*-\s*(\d+)",r"\1 to \2",t); t=re.sub(r"\d+(?:st|nd|rd|th)?",lambda m:' '+(num(int(re.match(r'\d+',m[0])[0])) if int(re.match(r'\d+',m[0])[0])<100 else m[0])+' ',t.lower()); return re.sub(r"[^a-z' ]",' ',t.replace('-',' ').replace('’',"'")).split()
@@ -47,13 +53,17 @@ def cuts(a,parts,W):
         if (side==0 and not P[0]) or (side==1 and not P[2]): continue
         nx=m.get(k); pv=m.get(k-1)
         if nx is None and pv is None: return None,None
-        t1=W[nx][1] if nx is not None else min(D,W[pv][1]+.6); t0=W[pv][1]+.06 if pv is not None else max(0,t1-.5); lo=max(0,t0,t1-.55); hi=min(D-.02,t1+.10)
-        if hi-lo<.06: lo=max(0,hi-.2)
-        s=e[int(lo*SR):int(hi*SR)]; i=int(np.argmin(s)); q=s[i]; lim=q*1.6+pk*.004; x=i
+        t1=W[nx][1] if nx is not None else min(D,W[pv][1]+.6); en=getattr(W,'end',None); t0=(en[pv] if en else W[pv][1])+.03 if pv is not None else max(0,t1-.4); lo=max(0,min(t0,t1-.05),t1-.45); hi=min(D-.02,t1+.09)
+        if hi-lo<.06: lo=max(0,hi-.12)
+        # the quietest spot close to where the next word starts (a "t" or "k" inside the word before is quiet too, but it's further off)
+        s=e[int(lo*SR):int(hi*SR)]; T=lo+np.arange(len(s))/SR; i=int(np.argmin(DEEP*s/pk+NEAR*np.abs(T-(t1-.03)))); q=s[i]; lim=q*1.6+pk*.004; x=i
         while x>0 and s[x-1]<=lim: x-=1
         y=i
         while y<len(s)-1 and s[y+1]<=lim: y+=1
         o[side]=lo+(y if side==0 else x)/SR; Q[side]=float(q/pk)
+    if not P[2]:   # it ends when he does, not when the recording does
+        i=np.where(e[int(o[0]*SR):int(o[1]*SR)]>pk*.045)[0]
+        if len(i): o[1]=min(o[1],o[0]+i[-1]/SR+.12)
     return (o[0],o[1]),Q
 def tune(a,s,t,x=None,st=None):   # (start, middle, end, highest) of his pitch in this stretch, and how loud
     if x is None: x,st=f0(a)
