@@ -6,6 +6,9 @@ on:
     paths: ['lab/run.json']
 permissions:
   contents: write
+concurrency:
+  group: voice-lab
+  cancel-in-progress: false
 jobs:
   plan:
     runs-on: ubuntu-latest

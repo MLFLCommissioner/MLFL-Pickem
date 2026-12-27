@@ -25,13 +25,14 @@ def judge(a,L,W):
     if len(w)>1:
         if len(one)>len(w)+(len(name)>0) or one and (one[0] in nb[:1] and one[0]!=w[0] or one[-1] in nb[-1:] and one[-1]!=w[-1]): s+=1.3
         elif r2<(.55 if name else .72): s+=1.1
+        elif one and pre and w[0][0] in 'aeiou' and one[0]!=w[0] and one[0][0] not in 'aeiouh': s+=1.1; d['left']=1   # a bit of the word before is still on it ("soft left guard")
     pk=float(np.abs(a).max()); s+=3*(pk>.995)+3*(pk<.02); return s,d
 def go(run,v):
-    torch.set_num_threads(os.cpu_count()); torch.set_grad_enabled(False); A=json.load(open('lab/all.json')); sh,n=map(int,v.split('of')); mine=[L for i,L in enumerate(A) if i%n==sh-1]; t0=time.time(); m=load(CFG.get('dtype','float32')); sr=m.tts_model.sample_rate; print('%d lines, ready in %.0f s'%(len(mine),time.time()-t0),flush=True); os.makedirs('out',exist_ok=True); R=[]; tk=0; aud=0; LIM=CFG.get('minutes',330)*60; PC={k:m.tts_model.build_prompt_cache(prompt_text=CFG[k]['text'],prompt_wav_path=CFG[k]['prompt'],reference_wav_path=CFG[k]['ref']) for k in ('calm','big')}
+    torch.set_num_threads(os.cpu_count()); torch.set_grad_enabled(False); A=json.load(open('lab/all.json')); P=v[0] if v[0].isalpha() else ''; sh,n=map(int,v[len(P):].split('of')); only=set(json.load(open('lab/redo.json'))) if P=='R' else None; pick=[L for L in A if not P or (P=='A' and L[0][:2]!='n|') or (P=='B' and L[0][:2]=='n|') or (P=='R' and L[0] in only)]; mine=[L for i,L in enumerate(pick) if i%n==sh-1]; t0=time.time(); m=load(CFG.get('dtype','float32')); sr=m.tts_model.sample_rate; print('%d lines, ready in %.0f s'%(len(mine),time.time()-t0),flush=True); os.makedirs('out',exist_ok=True); R=[]; tk=0; aud=0; LIM=CFG.get('minutes',330)*60; PC={k:m.tts_model.build_prompt_cache(prompt_text=CFG[k]['text'],prompt_wav_path=CFG[k]['prompt'],reference_wav_path=CFG[k]['ref']) for k in ('calm','big')}
     for i,L in enumerate(mine):
         key,pre,piece,post,mood,plain=L; text=' '.join(x for x in (pre,piece,post) if x); best=None
         for take in range(CFG.get('takes',3) if time.time()-t0<LIM*.86 else 1):
-            torch.manual_seed((abs(hash_(key))+take*7919)%2**31)
+            torch.manual_seed((abs(hash_(key))+(take+(20 if P=='R' else 0))*7919)%2**31)
             try: w=next(m.tts_model._generate_with_prompt_cache(target_text=text,prompt_cache=PC[mood],inference_timesteps=CFG['steps'],cfg_value=CFG[mood]['cfg'],retry_badcase=True))[0].float().numpy().reshape(-1)
             except Exception as e: print('!!',key,repr(e)[:120],flush=True); continue
             a=ss.resample_poly(w,vc.SR,sr).astype(np.float32) if sr!=vc.SR else w; tk+=1; aud+=len(a)/vc.SR; tx,W=vc.hear(a); s,d=judge(a,L,W)
@@ -39,7 +40,7 @@ def go(run,v):
             if s<=CFG['ok']: break
         if best is None: continue
         s,a,tx,d,take=best; f='%05d'%(A.index(L)); sf.write('out/%s.flac'%f,np.clip(a,-1,1),vc.SR,subtype='PCM_16'); R.append(dict(d,k=key,f=f,s=round(s,2),take=take,tx=tx,m=mood))
-        if i%10==9 or i==len(mine)-1: json.dump(R,open('out/rec-%03d.json'%sh,'w')); print('%d/%d  %.0f s of audio, %d takes, %.0f min'%(i+1,len(mine),aud,tk,(time.time()-t0)/60),flush=True)
+        if i%10==9 or i==len(mine)-1: json.dump(R,open('out/rec-%s%03d.json'%(P,sh),'w')); print('%d/%d  %.0f s of audio, %d takes, %.0f min'%(i+1,len(mine),aud,tk,(time.time()-t0)/60),flush=True)
         if time.time()-t0>LIM: print('out of time',flush=True); break
 def hash_(s):
     h=2166136261
