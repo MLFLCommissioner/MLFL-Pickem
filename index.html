@@ -1722,6 +1722,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 .efld.fm .tdwho .pat{display:none}.fmpat{font-weight:800;font-size:.74rem;padding:2px 8px;border-radius:999px;background:rgba(76,194,122,.18);color:#6fdc97}.fmpat.bad{background:rgba(239,107,95,.18);color:#ff9a8f}
 .fmdc{text-align:center;margin-top:16px}.fmdc+.fmdq{margin-top:6px}.fmdt{min-height:1.4em;margin:10px 8px 0;text-align:center;font-size:.9rem;color:#e9e2d2}
 #rply .efld.fm{background:linear-gradient(180deg,rgba(6,7,10,.50),rgba(6,7,10,.12) 34%,rgba(6,7,10,.72) 82%),repeating-linear-gradient(118deg,rgba(255,255,255,.028) 0 9px,rgba(255,255,255,0) 9px 26px),radial-gradient(82% 120% at 0% 30%,var(--ca),transparent 73%),radial-gradient(82% 120% at 100% 30%,var(--ch),transparent 73%),#0a0b0e;background-origin:border-box;border-radius:16px}
+.pbcd{display:inline-block;margin-left:10px;padding:2px 10px 3px;border-radius:999px;background:rgba(255,210,74,.13);color:#ffd24a;font-size:.8rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none;white-space:nowrap}
 /* The weather on the field */
 .fmwx{position:absolute;left:-34px;top:-112px;width:calc(100% + 68px);height:calc(100% + 140px);pointer-events:none;z-index:6}.efld.fm.mini .fmwx{top:-46px;height:calc(100% + 66px)}
 .efsn{position:absolute;inset:0;background:url(fx/c/snowy.webp?v=4) 0 0/128px 128px;opacity:.15;pointer-events:none}.wx-i2 .efsn{opacity:.36}.wx-i3 .efsn{opacity:.6}.efld.fm.wx-snow .efnum b{color:rgba(255,255,255,.96);text-shadow:0 0 3px rgba(8,40,18,.85),0 0 1px rgba(8,40,18,.9)}
@@ -5343,6 +5344,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[903,'2026-12-26','With TV ads turned off, a TV timeout in the play-by-play now has a countdown to when the game is back.'],
 [902,'2026-12-26','Player photos that came out stretched, like Daniel Ekuale\'s, now show the right shape.'],
 [901,'2026-12-26','Kickoffs that land short or go out of bounds now say so, with the flag and where the ball was placed.'],
 [900,'2026-12-26','Pick cards: the last play now shows the player\'s photo next to his name.'],
@@ -7180,6 +7182,10 @@ setInterval(()=>{try{if(!fmOn()||document.hidden||S.view!=='picks'||!S.weeks||$(
 function fmNote(){if(S.fmPq)return;S.fmPq=1;requestAnimationFrame(()=>{S.fmPq=0;const P=S.fmPt=S.fmPt||{},sum=L=>[...L].slice(0,2).reduce((a,e)=>a+(Number(e.textContent)||0),0);document.querySelectorAll('.card.game .fmbox').forEach(b=>{const c=b.closest('.card.game');if(c&&c.dataset.key)P[c.dataset.key]=sum(c.querySelectorAll('.sbt .pts'));});const T=S.pbpKey&&document.querySelectorAll('#pbptop .pbp-tm>b');if(T&&T.length)P[S.pbpKey]=sum(T);});}
 const fmShown=k=>(S.fmPt&&S.fmPt[k])||0;
 const fmMiniHtml=(g,L,R,lp)=>{S.fmMini=1;try{return fieldESPN(g,L,R,lp);}finally{S.fmMini=0;}};
+// With TV ads turned off, the break that's on right now counts down next to its name (the commercials have their own countdown).
+const adLeft=end=>{const s=Math.ceil((end-Date.now())/1000);return s>0?'Back in '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Back any second';};
+function adRowCd(p,all,live){if(!live||!adsOff()||!adIsBreak(p)||all[all.length-1]!==p)return '';S.adSeen=S.adSeen||{};const end=(p.wc||(S.adSeen[p.id]=S.adSeen[p.id]||Date.now()))+AD_LEN;return Date.now()-end>300000?'':'<b class="pbcd" data-end="'+end+'" role="timer">'+adLeft(end)+'</b>';}
+setInterval(()=>{if(document.hidden)return;document.querySelectorAll('.pbcd').forEach(e=>{const t=adLeft(Number(e.dataset.end));if(e.textContent!==t)e.textContent=t;});},250);
 // A few of ESPN's player photos aren't the usual wide shape: they're square, with empty space around him. Asked for by width and height they
 // come back squashed, so every photo is asked for by width alone, and an odd one is cut to the usual shape once and used everywhere from then on.
 const HDF={},HDW={};
@@ -8270,8 +8276,8 @@ function pbpView(R){
   const tagC={td:'t-td',to:'t-to',fd:'t-fd',pen:'t-pen'};
   const play=p=>{
     // Quarter breaks are dividers between plays, not part of the play above them.
-    if(p.small&&/^(End of|Halftime|Final)/.test(p.title))return '<li class="pbp-brk"><span>'+esc(p.title)+'</span></li>';
-    if(p.small)return '<li class="pbp-to"><span>'+(/two-minute/i.test(p.title)?'⏱️':/TV/.test(p.title)?'📺':'✋')+' '+esc(p.title)+'<small>'+esc(QN(p.q)+' '+p.clock)+'</small></span></li>';
+    if(p.small&&/^(End of|Halftime|Final)/.test(p.title))return '<li class="pbp-brk"><span>'+esc(p.title)+adRowCd(p,all,live)+'</span></li>';
+    if(p.small)return '<li class="pbp-to"><span>'+(/two-minute/i.test(p.title)?'⏱️':/TV/.test(p.title)?'📺':'✋')+' '+esc(p.title)+'<small>'+esc(QN(p.q)+' '+p.clock)+'</small>'+adRowCd(p,all,live)+'</span></li>';
     const tm=T[p.tid]||{},x=p.people[0],rest=p.people.slice(1,3).filter(y=>!(y.role==='def'&&/pass|rush|td/.test(p.kind)&&!/breakup/.test(y.line||'')));
     // A penalty on the team with no player named (too many men, delay of game): the penalized team's logo.
     const pTeam=!x&&p.penAb?Object.values(T).find(t=>t.abbr===(({CLV:'CLE',ARZ:'ARI',BLT:'BAL',HST:'HOU',JAC:'JAX',LA:'LAR',WAS:'WSH'})[p.penAb]||p.penAb)):null;
@@ -9501,7 +9507,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=902,SITE_UPDATED='2026-12-26',SITE_NOTE='Player photos that came out stretched, like Daniel Ekuale\'s, now show the right shape.';
+const SITE_VERSION=903,SITE_UPDATED='2026-12-26',SITE_NOTE='With TV ads turned off, a TV timeout in the play-by-play now has a countdown to when the game is back.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
