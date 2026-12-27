@@ -1,0 +1,19 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+type of numbers: bfloat16
+Traceback (most recent call last):
+  File "/home/runner/work/MLFL-Pickem/MLFL-Pickem/lab/try.py", line 19, in <module>
+    from voxcpm import VoxCPM
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/voxcpm/__init__.py", line 1, in <module>
+    from .core import VoxCPM
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/voxcpm/core.py", line 9, in <module>
+    from .model.voxcpm import VoxCPMModel, LoRAConfig
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/voxcpm/model/__init__.py", line 1, in <module>
+    from .voxcpm import VoxCPMModel
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/voxcpm/model/voxcpm.py", line 41, in <module>
+    from ..modules.audiovae import AudioVAE, AudioVAEConfig
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/voxcpm/modules/audiovae/__init__.py", line 1, in <module>
+    from .audio_vae import AudioVAE, AudioVAEConfig
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/voxcpm/modules/audiovae/audio_vae.py", line 49, in <module>
+    @torch.jit.script
+     ^^^^^^^^^^^^^^^^
+AttributeError: module 'torch.jit' has no attribute 'script'. Did you mean: '_script'?

@@ -1,0 +1,39 @@
+You are using a model of type dense to instantiate a model of type bailingmm. This is not supported for all configurations of models and can yield errors.
+flash-attn is not installed; 2 attention pin(s) in this checkpoint were switched to SDPA. Results are unchanged; install flash-attn for throughput.
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/amp/autocast_mode.py:266: UserWarning: User provided device_type of 'cuda', but CUDA is not available. Disabling
+  warnings.warn(
+Traceback (most recent call last):
+  File "/home/runner/work/MLFL-Pickem/MLFL-Pickem/lab/try.py", line 41, in <module>
+    for s in (1,2): g('design%d'%s,CALM+' '+BIG,s,task='VOICE_DESIGN',controls={'style':D[v]},use_zero_spk_emb=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/MLFL-Pickem/MLFL-Pickem/lab/try.py", line 40, in g
+    t0=time.time(); torch.manual_seed(seed); w=m.synthesize(text=text,**k); save(name,w.float().numpy(),sr,t0)
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/MLFL-Pickem/MLFL-Pickem/ming/ming_tts.py", line 259, in synthesize
+    chunk = self.model.generate(
+            ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/MLFL-Pickem/MLFL-Pickem/ming/modeling_bailingmm.py", line 497, in generate
+    for sampled_tokens, _ in self.sample(
+  File "/home/runner/work/MLFL-Pickem/MLFL-Pickem/ming/modeling_bailingmm.py", line 374, in sample
+    input_ids, inputs_embeds = self.prepare_input_embed(
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/MLFL-Pickem/MLFL-Pickem/ming/modeling_bailingmm.py", line 285, in prepare_input_embed
+    se = self.spk_head(se.to(self.device))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/nn/modules/linear.py", line 125, in forward
+    return F.linear(input, self.weight, self.bias)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: mat1 and mat2 must have the same dtype, but got Float and BFloat16
