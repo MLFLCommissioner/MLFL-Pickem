@@ -5386,6 +5386,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[917,'2026-12-27','The weather at a live game shows up as soon as you open the site'],
 [916,'2026-12-27','Rain or snow shows when radar has it over the stadium, and no more red zone after a punt'],
 [915,'2026-12-27','Light end zones, like the Jets\' white one, are easier to read'],
 [914,'2026-12-27','The red zone on the field is a touch softer.'],
@@ -7543,10 +7544,10 @@ function fmWxRead(ob,om,rd){
 const fmWxTx=d=>{const n=['','light ','','heavy '][d.i||0],w=d.p?n+(d.p==='mix'?'sleet':d.p):d.fog?'fog':d.cl==null?'':d.cl>.85?'cloudy':d.cl>.35?'partly cloudy':'clear';return w;};
 // The weather for a game, or null when it isn't known (then the field looks the way it does indoors).
 function fmWx(g){if(!fmWxOn()||!g)return null;if(g.kick==='demo')return S.fmWxT||null;const k=wxKey(g),f=S.wx&&S.wx[k],st=STADIUMS[g.home];if(f?f.indoor:DOMES.has(g.home))return {sky:'in'};if(!st||(f&&f.venue))return null;
-  let d=S.wxL&&S.wxL[k];if(!d||Date.now()-d.at>45*6e4){if(!f)return null;const w=fmWxWord(f.txt);d={p:w.p,i:w.i,fog:w.fog,cl:/partly/i.test(f.txt)?.5:/cloud/i.test(f.txt)?1:0,t:f.t,w:f.wind||0,wd:null};}
+  let d=(S.wxL=S.wxL||fmWxOld())[k];if(!d||Date.now()-d.at>45*6e4){if(!f)return null;const w=fmWxWord(f.txt);d={p:w.p,i:w.i,fog:w.fog,cl:/partly/i.test(f.txt)?.5:/cloud/i.test(f.txt)?1:0,t:f.t,w:f.wind||0,wd:null};}
   return fmWxSky(d,fmSun(st[0],st[1],Date.now()));}
 function fmWxSky(d,el){const gray=!!d.p||d.fog||d.cl>.85;return Object.assign({},d,{sky:el>5?(gray?'gray':'day'):el>-7?(gray?(el>0?'gray':'night'):'dusk'):'night',el});}
-function fmWxLine(g){if(!fmWxOn()||!g||!g.live||g.live.state!=='in'||g.fin)return '';const k=wxKey(g),d=S.wxL&&S.wxL[k],f=S.wx&&S.wx[k];if(f&&f.indoor)return ' · Indoors';if(!d||!d.at||Date.now()-d.at>45*6e4)return '';return ' · '+[d.t!=null?Math.round(d.t)+'°':'',fmWxTx(d)].filter(Boolean).join(', ');}
+function fmWxLine(g){if(!fmWxOn()||!g||!g.live||g.live.state!=='in'||g.fin)return '';const k=wxKey(g),d=(S.wxL=S.wxL||fmWxOld())[k],f=S.wx&&S.wx[k];if(f&&f.indoor)return ' · Indoors';if(!d||!d.at||Date.now()-d.at>45*6e4)return '';return ' · '+[d.t!=null?Math.round(d.t)+'°':'',fmWxTx(d)].filter(Boolean).join(', ');}
 const fmWxCls=x=>!x||x.sky==='in'?'':' wx wx-'+x.sky+(x.p?' wx-'+x.p+' wx-i'+x.i:'')+(x.fog?' wx-fog':'');
 const fmWxDir=x=>(x.wd==null?1:Math.sin(x.wd*Math.PI/180)>0?-1:1)*Math.round(Math.min(40,x.w||0));
 const fmWxCv=x=>x&&x.p?'<canvas class="fmwx" data-k="'+x.p+x.i+'" data-w="'+fmWxDir(x)+'" aria-hidden="true"></canvas>':'';
@@ -7555,9 +7556,10 @@ function fmWxPost(x,h,i){if(!x||x.sky==='in')return h;const w=fmWxDir(x),dr=Math
 // They flutter eight times a second, and only on fields that are on the screen, so they cost next to nothing.
 setInterval(()=>{if(document.hidden||!fmWxOn()||rmOn())return;const L=document.querySelectorAll('.efrb');if(!L.length)return;const t=performance.now()/1000;L.forEach((g,i)=>{const r=g.ownerSVGElement.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||!r.width)return;const a=Number(g.dataset.a),w=Number(g.dataset.w),f=5+w*.7,m=4+Math.min(8,w*.35);[...g.children].forEach((p,k)=>{p.style.transform='rotate('+(a+m*Math.sin(t*f+k*1.1+i)+m*.5*Math.sin(t*f*2.3+k*2+i)).toFixed(1)+'deg)';});});},125);
 // Live games outdoors: a fresh reading every 8 minutes.
-async function fmWxLoad(){if(!fmWxOn()||document.hidden||S.season!=='cur'||!S.weeks||S.fmWxB)return;const w=S.weeks[S.selWeek!=null?S.selWeek:S.cfg.currentWeek],A=S.wxL=S.wxL||{},now=Date.now(),
+async function fmWxLoad(){if(!fmWxOn()||document.hidden||S.season!=='cur'||!S.weeks||S.fmWxB)return;const w=S.weeks[S.selWeek!=null?S.selWeek:S.cfg.currentWeek],A=S.wxL=S.wxL||fmWxOld(),now=Date.now(),
     L=Object.values((w&&w.games)||{}).filter(g=>{const k=wxKey(g),f=S.wx&&S.wx[k];return g.live&&g.live.state==='in'&&!g.fin&&STADIUMS[g.home]&&f&&!f.indoor&&!f.venue&&!(A[k]&&now-A[k].tr<8*6e4);});if(!L.length)return;S.fmWxB=1;
-  try{const R=await fmWxGet(L.map(g=>g.home));let ch=false;L.forEach((g,i)=>{const k=wxKey(g);if(R[i]){A[k]=Object.assign(R[i],{tr:now});ch=true;}else A[k]=Object.assign({at:0},A[k],{tr:now-6*6e4});});if(ch)requestRender();}catch(e){}finally{S.fmWxB=0;}}
+  try{const R=await fmWxGet(L.map(g=>g.home));let ch=false;L.forEach((g,i)=>{const k=wxKey(g);if(R[i]){A[k]=Object.assign(R[i],{tr:now});ch=true;}else A[k]=Object.assign({at:0},A[k],{tr:now-6*6e4});});if(ch){try{ls.set('mlfl.wxl',JSON.stringify(A));}catch(e){}requestRender();}}catch(e){}finally{S.fmWxB=0;}}
+function fmWxOld(){const o={};try{const j=JSON.parse(ls.get('mlfl.wxl')||'{}');for(const k in j)if(j[k]&&j[k].at&&Date.now()-j[k].at<40*6e4)o[k]=j[k];}catch(e){}return o;}
 async function fmWxGet(T){const q=T.map(t=>STADIUMS[t]),om=tfetch('https://api.open-meteo.com/v1/forecast?latitude='+q.map(z=>z[0]).join(',')+'&longitude='+q.map(z=>z[1]).join(',')+'&current=temperature_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=GMT',{},8000).then(r=>r.ok?r.json():null).then(j=>!j?[]:Array.isArray(j)?j:[j]).catch(()=>[]),
     ob=Promise.all(T.map(t=>WXST[t]?tfetch('https://api.weather.gov/stations/'+WXST[t]+'/observations/latest',{},8000).then(r=>r.ok?r.json():null).catch(()=>null):null));const [M,O,D]=await Promise.all([om,ob,fmWxRadar(q)]);return T.map((t,i)=>fmWxRead(O[i],M[i]&&M[i].current,D[i]));}
 // What the radar shows over each stadium (weather data by RainViewer, rainviewer.com): one small picture centered on it, read by its colors.
@@ -7567,6 +7569,8 @@ async function fmWxRadar(q){const no=q.map(()=>null);try{const r=await tfetch('h
     const c=document.createElement('canvas'),n=m.naturalWidth||256;c.width=c.height=5;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m,n/2-2.5|0,n/2-2.5|0,5,5,0,0,5,5);const d=x.getImageData(0,0,5,5).data,V=[];for(let i=0;i<100;i+=4){if(d[i+3]<130){V.push(d[i+3]>60?6:0);continue;}let k=0,w=1e9;FM_RV.forEach(([v,r,g,b])=>{const e=(r-d[i])**2+(g-d[i+1])**2+(b-d[i+2])**2;if(e<w){w=e;k=v;}});V.push(k);}
     V.sort((a,b)=>a-b);return {z:V[12]};}catch(e){return null;}}));}catch(e){return no;}}
 setInterval(()=>{try{fmWxLoad();}catch(e){}},20000);
+// Right after the site opens it doesn't wait for that: the last readings are shown until the new ones are in.
+{let n=0;const t=setInterval(()=>{try{fmWxLoad();}catch(e){}if(++n>12)clearInterval(t);},1200);}
 // ---- What's falling ----
 // Every flake and drop has its own place over the field (yards across, depth, height), so they go with the camera when it moves in.
 let fmWxR=0,fmWxDot=null;
@@ -9839,7 +9843,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=916,SITE_UPDATED='2026-12-27',SITE_NOTE='Rain or snow shows when radar has it over the stadium, and no more red zone after a punt';
+const SITE_VERSION=917,SITE_UPDATED='2026-12-27',SITE_NOTE='The weather at a live game shows up as soon as you open the site';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
