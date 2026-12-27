@@ -1,0 +1,22 @@
+# Checks that the free voice program runs in an iPhone's browser. Temporary: this branch is deleted afterwards.
+name: Voice lab, iPhone
+on:
+  push:
+    branches: [voice-lab]
+    paths: ['lab/ios/run.json']
+permissions:
+  contents: write
+jobs:
+  phone:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Try it
+        run: bash lab/ios/go.sh
+      - name: Save what it found
+        if: always()
+        run: |
+          N=$(python3 -c 'import json;print(json.load(open("lab/ios/run.json"))["name"])'); mkdir -p lab/out/$N; cp -R out/. lab/out/$N/ || true
+          git config user.name "MLFL voice lab"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lab/out/$N; git commit -m "voices"; for i in 1 2 3 4; do git pull --rebase -q && git push -q && break; sleep 5; done

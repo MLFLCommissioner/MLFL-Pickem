@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>voice test</title><body style="font:20px sans-serif;padding:20px"><pre id=o style="white-space:pre-wrap">starting</pre><script type=module>
+const o=document.getElementById('o'),log=x=>{o.textContent+='\n'+x;return fetch('/log',{method:'POST',body:x}).catch(()=>{});};
+addEventListener('error',e=>log('ERR '+e.message));addEventListener('unhandledrejection',e=>log('REJ '+(e.reason&&e.reason.message||e.reason)));
+const q=new URLSearchParams(location.search),pass=q.get('p')||'1',dev=q.get('d')||'cpu';
+await log('pass '+pass+' '+dev+' '+navigator.userAgent+' cores '+navigator.hardwareConcurrency+' gpu '+!!navigator.gpu);
+try{const {PhononTTS}=await import('./lib/index.js');const t0=performance.now();
+ const T=await PhononTTS.load({lang:'en',threads:1,device:dev,conditions:{duration_delta:.2},model:{weights:{q8:'model/model.q8.gguf'},tokenizer:'model/tokenizer.json',config:'model/config.json',voices:{a:'model/voices/russell.safetensors'},defaultVoice:'a'}});
+ await log('loaded in '+Math.round(performance.now()-t0)+' ms, on '+T.device+' ('+T.deviceReason+'), '+JSON.stringify(T.features)+' threads '+T.threads);
+ const L=["Allen takes the snap, throws it to the left side, and it's caught by Shakir, for a gain of eight.","That's enough for the first down. First and ten, at the forty-two.","Allen drops back. He's got time. He goes deep, down the right side... It's caught by Coleman! He's at the thirty! The twenty! Touchdown, Buffalo!","Cook gets the handoff, right up the middle, and he picks up four.","Second and six, from the thirty-one."];
+ for(let r=0;r<2;r++)for(const t of L){const a=performance.now();let first=0,n=0;for await(const c of T.stream(t,{temperature:.5,seed:3+r})){if(!first)first=performance.now()-a;n+=c.length;}const ms=performance.now()-a;await log((n/24000).toFixed(1)+' s of audio, '+Math.round(first)+' ms to start, '+Math.round(ms)+' ms in all, '+(n/24/ms).toFixed(1)+'x : '+t.slice(0,40));}
+ T.dispose();await new Promise(r=>setTimeout(r,1500));const ks=await (await caches.open('phonon-tts-v1')).keys();await log('kept '+ks.length+' files');
+ }catch(e){await log('FAIL '+(e&&e.message));}
+await log('done '+pass+dev);
+</script>
