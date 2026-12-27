@@ -1,1 +1,1 @@
-{"name": "r9", "runs": ["cal-a@arm", "cal-c@arm", "cal-x@arm", "cal-f@arm", "cal-g@arm", "cal-ah@arm"]}
+{"name":"full_pilot","runs":["rec-7of300@arm","rec-120of300@arm","rec-251of300@arm"]}

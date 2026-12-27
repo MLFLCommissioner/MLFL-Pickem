@@ -1,0 +1,30 @@
+{
+ "steps": 10,
+ "takes": 3,
+ "ok": 1.0,
+ "minutes": 330,
+ "target": {
+  "rate": 0.075,
+  "calm": {
+   "mid": 9.3,
+   "room": 2.5,
+   "fall": 1.5
+  },
+  "big": {
+   "mid": 14.5,
+   "room": 4
+  }
+ },
+ "calm": {
+  "cfg": 2.0,
+  "ref": "lab/ref/v63.wav",
+  "prompt": "lab/ref/v63.wav",
+  "text": "Handoff to Taylor, up the middle, for five. Second and five, from the forty-three. Leonard drops back, throws left, caught by Downs, for a gain of eight. "
+ },
+ "big": {
+  "cfg": 2.0,
+  "ref": "lab/ref/v63.wav",
+  "prompt": "lab/ref/v63big.wav",
+  "text": "Leonard drops back. He's got time. He throws it deep, down the right side! It's caught by Downs! He's at the twenty! The ten! The five! Touchdown, Colts! "
+ }
+}
