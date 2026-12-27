@@ -1,0 +1,30 @@
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+[0;93m2026-12-27 03:11:22.053339369 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['routine1'] 13.8 s of audio in 127 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['routine2'] 13.4 s of audio in 120 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['calm0_1', 'calm1_1', 'calm2_1', 'calm3_1', 'calm4_1', 'calm5_1'] 10.5 s of audio in 46 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['calm6_1', 'calm7_1', 'calm8_1', 'calm9_1', 'calm10_1', 'calm11_1'] 8.6 s of audio in 41 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['calm12_1', 'calm13_1', 'calm14_1', 'calm15_1', 'calm16_1', 'calm17_1'] 9.8 s of audio in 48 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['calm18_1', 'calm19_1', 'calm20_1', 'calm21_1', 'calm22_1', 'calm23_1'] 28.6 s of audio in 420 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['calm24_1', 'calm25_1'] 2.6 s of audio in 14 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['calm0_2', 'calm1_2', 'calm2_2', 'calm3_2', 'calm4_2', 'calm5_2'] 9.1 s of audio in 44 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['calm6_2', 'calm7_2', 'calm8_2', 'calm9_2', 'calm10_2', 'calm11_2'] 9.3 s of audio in 38 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['calm12_2', 'calm13_2', 'calm14_2', 'calm15_2', 'calm16_2', 'calm17_2'] 9.6 s of audio in 40 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['calm18_2', 'calm19_2', 'calm20_2', 'calm21_2', 'calm22_2', 'calm23_2'] 9.7 s of audio in 54 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['calm24_2', 'calm25_2'] 2.5 s of audio in 14 s

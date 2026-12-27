@@ -1,0 +1,20 @@
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+[0;93m2026-12-27 03:11:37.735474077 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['big0_1', 'big1_1', 'big2_1', 'big3_1', 'big4_1'] 6.8 s of audio in 104 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['big5_1', 'big6_1', 'big7_1', 'big8_1', 'big9_1'] 6.2 s of audio in 97 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['big0_2', 'big1_2', 'big2_2', 'big3_2', 'big4_2'] 6.2 s of audio in 102 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['big5_2', 'big6_2', 'big7_2', 'big8_2', 'big9_2'] 6.0 s of audio in 95 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['big0_3', 'big1_3', 'big2_3', 'big3_3', 'big4_3'] 7.2 s of audio in 111 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['big5_3', 'big6_3', 'big7_3', 'big8_3', 'big9_3'] 5.8 s of audio in 96 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+['whole'] 10.2 s of audio in 97 s
