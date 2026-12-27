@@ -1,0 +1,64 @@
+{
+ "ok": 1.0,
+ "minutes": 335,
+ "until": 1798413120,
+ "steps": 10,
+ "cfg": 2.0,
+ "rate": [
+  [
+   0.056,
+   0.08
+  ],
+  [
+   0.055,
+   0.082
+  ],
+  [
+   0.052,
+   0.08
+  ]
+ ],
+ "mid": [
+  4.8,
+  6.4,
+  14.2
+ ],
+ "room": [
+  2.2,
+  2.8,
+  3.0
+ ],
+ "fall": [
+  2.2,
+  2.0,
+  1.6
+ ],
+ "prompts": [
+  {
+   "wav": "lab/ref/b1/calm_n_1_3.wav",
+   "ref": "lab/ref/b1/0.wav",
+   "text": "And the punt is away. It's a high one, fielded at the eighteen, and he's brought down right there, at the twenty-two."
+  },
+  {
+   "wav": "lab/ref/b1/live_n_1_0.wav",
+   "ref": "lab/ref/b1/0.wav",
+   "text": "Third and eight. Allen drops back, here comes the pressure! He steps up, fires it over the middle, and it's caught by Kincaid! He's down to the thirty-two! First down, Buffalo!"
+  },
+  {
+   "wav": "lab/ref/b1/big_t_1_2.wav",
+   "ref": "lab/ref/b1/0.wav",
+   "text": "Cook breaks a tackle! He's loose! He's at midfield! The forty! The thirty! They finally catch him at the twenty-two!"
+  }
+ ],
+ "use": [
+  [
+   0
+  ],
+  [
+   1
+  ],
+  [
+   2
+  ]
+ ]
+}

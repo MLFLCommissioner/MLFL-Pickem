@@ -13,6 +13,6 @@ case $E in
     sed -i "s/device_type='cuda'/device_type='cpu'/" ming/modeling_bailingmm.py
     P="transformers==4.46.3 accelerate==1.3.0 huggingface_hub<1 numpy<2 soundfile==0.12.1 tqdm loguru x_transformers==2.9.2 diffusers==0.33.0 onnxruntime inflect einops packaging"; uv pip install --system -q $P; uv pip install --system -q pynini==2.1.6.post1 || true;;
 esac
-if [ $E = rec ] || [ $E = say ]; then uv pip install --system -q sherpa-onnx; M=sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8; mkdir -p /tmp/ears; [ -s /tmp/ears/$M/tokens.txt ] || curl -sSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$M.tar.bz2 | tar xj -C /tmp/ears; export EARS=/tmp/ears/$M; fi
+if [ $E = rec ] || [ $E = say ]; then uv pip install --system -q sherpa-onnx; [ $E = say ] && uv pip install --system -q swift-f0 onnxruntime; M=sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8; mkdir -p /tmp/ears; [ -s /tmp/ears/$M/tokens.txt ] || curl -sSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$M.tar.bz2 | tar xj -C /tmp/ears; export EARS=/tmp/ears/$M; fi
 nproc; free -g | sed -n 2p; lscpu | grep "Model name"
 python lab/try.py $R 2>&1 | tee out/$R.log
