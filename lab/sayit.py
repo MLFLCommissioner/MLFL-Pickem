@@ -44,6 +44,19 @@ def judge(a,text,name,mood,T):
         else: p3=.2*max(0,abs(x)-4)
     else: d['mid']=None; p2=.6
     pk=float(np.abs(a).max()); p4=3*(pk<.03); d['p']=[round(float(x),2) for x in (p0,p1,p2,p3,p4,p5)]; return float(p0+p1+p2+p3+p4+p5),d,(s,e)
+def after(a,pre):   # said with something in front of it: where the phrase itself starts, or None when there's no gap to cut at
+    _,W=vc.hear(a); w=words(pre); got=[x for x,_ in W]; n=len(vc.norm(pre)); best=None
+    for k in range(max(1,n-2),min(len(W),n+3)):
+        r=difflib.SequenceMatcher(None,' '.join(vc.norm(pre)),' '.join(got[:k])).ratio()
+        if best is None or r>best[0]: best=(r,k)
+    if not best or best[0]<.7: return None
+    x,y=W[best[1]-1][1]+.06,W[best[1]][1]+.12; t,L=level(a); q=np.where((t>=x)&(t<=y))[0]
+    if len(q)<3: return None
+    top=np.percentile(L,96); j=q[np.argmin(L[q])]
+    if L[j]>top-24: return None
+    e=j
+    while e+1<len(L) and L[e+1]<top-30 and t[e+1]<y: e+=1
+    return max(0.,float(t[e])-.03)
 def h32(s):
     h=2166136261
     for c in s.encode(): h=((h^c)*16777619)&0xffffffff
@@ -53,12 +66,17 @@ def go(run,v):
     torch.set_num_threads(os.cpu_count()); torch.set_grad_enabled(False); C=json.load(open('lab/say_cfg.json')); B=json.load(open('lab/bank.json')); ls,sh=v.rsplit('_',1); i,n=map(int,sh.split('of')); J=json.load(open('lab/say_%s.json'%ls)); mine=J['ids'][i-1::n]; two=set(J['ids'][:J.get('twice',0)]); t0=time.time(); m=load('bfloat16' if os.uname().machine=='aarch64' else 'float32'); sr=m.tts_model.sample_rate; PC=[m.tts_model.build_prompt_cache(prompt_text=p['text'],prompt_wav_path=p['wav'],reference_wav_path=p['ref']) for p in C['prompts']]; print('%d phrases, ready in %.0f s'%(len(mine),time.time()-t0),flush=True)
     R=[];tk=0;au=0;LIM=min(C.get('minutes',335)*60,max(600,C.get('until',9e12)-t0)) if J.get('until',1) else C.get('minutes',335)*60; os.makedirs('out',exist_ok=True)
     for q,k in enumerate(mine):
-        key,text,mood,slot,name=B[k][:5]; best=None; need=2 if k in two else J.get('good',1); ok=0; mx=J.get('takes',4) if time.time()-t0<LIM*.88 else 1
+        key,text,mood,slot,name=B[k][:5]; best=None; need=2 if k in two else J.get('good',1); ok=0; mx=J.get('takes',4) if time.time()-t0<LIM*.88 else 1; lead=(J.get('pre') or {}).get(str(k),'')
         for take in range(mx):
             pr=C['use'][mood][take%len(C['use'][mood])]; torch.manual_seed((h32(key)+(take+J.get('seed',0))*7919)%2**31); t1=time.time()
-            try: w=next(m.tts_model._generate_with_prompt_cache(target_text=text,prompt_cache=PC[pr],inference_timesteps=C.get('steps',10),cfg_value=C.get('cfg',2.0),retry_badcase=True))[0].float().numpy().reshape(-1)
+            try: w=next(m.tts_model._generate_with_prompt_cache(target_text=(lead+' '+text).strip(),prompt_cache=PC[pr],inference_timesteps=C.get('steps',10),cfg_value=C.get('cfg',2.0),retry_badcase=True))[0].float().numpy().reshape(-1)
             except Exception as x: print('!!',key,repr(x)[:120],flush=True); continue
-            a=ss.resample_poly(w,SR,sr).astype(np.float32) if sr!=SR else w.astype(np.float32); s,d,(b,e)=judge(a,re.sub(r'\{[^}]*\}','@',text) if name and '{' in text else text,name,mood,C); tk+=1; au+=len(a)/SR; ok+=s<=C['ok']
+            a=ss.resample_poly(w,SR,sr).astype(np.float32) if sr!=SR else w.astype(np.float32)
+            if lead:
+                x=after(a,lead); tk+=1
+                if x is None: continue
+                a=a[int(x*SR):]; w=w[int(x*sr):]
+            s,d,(b,e)=judge(a,re.sub(r'\{[^}]*\}','@',text) if name and '{' in text else text,name,mood,C); tk+=1; au+=len(a)/SR; ok+=s<=C['ok']
             if best is None or s<best[0]: best=(s,w[int(max(0,b-.06)*sr):int((e+.12)*sr)],d,take)
             if ok>=need: break
         if best is None: continue

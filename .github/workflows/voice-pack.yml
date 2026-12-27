@@ -1,0 +1,31 @@
+# Makes the files the site plays out of recordings from earlier sessions. Temporary, like the voice lab.
+name: Voice packs
+on:
+  push:
+    branches: [voice-lab]
+    paths: ['lab/pack.json']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: voice-pack
+  cancel-in-progress: false
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Bring the recordings together
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for r in $(python3 -c 'import json;print(*json.load(open("lab/pack.json"))["from"])'); do mkdir -p old/$r; gh run download $r -R $GITHUB_REPOSITORY -p 'out-*' -D tmp/$r; find tmp/$r -type f -exec mv -t old/$r {} +; rm -rf tmp/$r; ls old/$r | wc -l; done
+      - run: |
+          N=$(python3 -c 'import json;print(json.load(open("lab/pack.json"))["name"])'); D=lab/out/$N; mkdir -p $D
+          pip install -q numpy scipy soundfile lameenc; python lab/packs2.py $D $(python3 -c 'import json;print(*["old/%s"%r for r in json.load(open("lab/pack.json"))["from"]])') | tee $D/packs.txt
+          for i in $(python3 -c 'import json;print(*json.load(open("lab/pack.json")).get("raw",[]))'); do cp $(ls old/*/$i.flac | tail -1) $D/ || true; done
+          git config user.name "MLFL voice lab"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lab/out; git commit -q -m "voices" || exit 0; git pull -q --rebase; git push
