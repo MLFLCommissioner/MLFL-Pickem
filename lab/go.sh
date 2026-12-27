@@ -3,7 +3,7 @@
 set -eo pipefail
 R=$1; E=${R%%-*}; mkdir -p out; export PYTHONUNBUFFERED=1 HF_HUB_DISABLE_PROGRESS_BARS=1
 case $E in
-  vox) uv pip install --system -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu; uv pip install --system -q voxcpm torch==2.8.0+cpu torchaudio==2.8.0+cpu 'torchcodec<0.8' --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match;;
+  vox|vctx) uv pip install --system -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu; uv pip install --system -q voxcpm torch==2.8.0+cpu torchaudio==2.8.0+cpu 'torchcodec<0.8' --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match;;
   qwen|qclone|qdesign|qctx) uv pip install --system -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu; uv pip install --system -q qwen-tts;;
   ming) uv pip install --system -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu; git clone -q --depth 1 https://github.com/inclusionAI/Ming-3.0-tts ming
     sed -i "s/device_type='cuda'/device_type='cpu'/" ming/modeling_bailingmm.py
