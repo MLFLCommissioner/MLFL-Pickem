@@ -4414,7 +4414,7 @@ function achUnlockAudio(){if(S.achOk)return;S.achOk=true;
 ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,achUnlockAudio,{passive:true}));
 function achStop(){const n=S.achCur;S.achCur=null;if(n){try{n.onended=null;n.stop();}catch(e){}}achSess(false);}
 // "playback" lets the sound be heard with the ring switch on silent; it goes back to normal as soon as the sound ends.
-function achSess(on){try{if(navigator.audioSession)navigator.audioSession.type=on?'playback':'auto';}catch(e){}}
+function achSess(on){try{if(navigator.audioSession)navigator.audioSession.type=on||(typeof AN==='object'&&AN.on)?'playback':'auto';}catch(e){}}
 // Coming back to the app: an iPhone shuts the page's audio off while it's away and doesn't always turn it back on.
 // So on leaving, stop any sound and drop the audio; the next tap after coming back starts it fresh (pop-ups wait for it).
 function achSleep(){achStop();const c=S.achAC;S.achAC=null;S.achOk=false;if(c){try{c.close();}catch(e){}}}
@@ -4905,9 +4905,10 @@ function tokGo(n,why,box,say){if(!(n>0)||!tkOk()){if(say)toast(say);return;}// s
   if(!soundOff())axAudio().used(5);// if the counter is already up they go there, so nothing you tap has to wait
   const bal=!(TKS&&TKS.open&&!TKS.bal)&&tkBal();if(bal){S.tokPend=(S.tokPend||0)+n;if(say)toast(say);}tkShow({n,why,box,bal});}
 // Tokens that came in on their own. They wait for anything bigger that's on screen, and a moment for the first tap (a phone plays no sound before one).
-function tkIn(n,why,rows){const q=tkIn.q;tkIn.q=q?{n:q.n+n,rows:q.rows.concat(rows),at:q.at}:{n,why,rows,at:performance.now()};clearTimeout(tkIn.w);tkIn.w=setTimeout(tkTry,60);tkReady();}
+// Opening a game is a tap too, so its tokens are heard like a pack is, even with the phone's switch on silent.
+function tkIn(n,why,rows){const q=tkIn.q,tap=rows.some(r=>/^live:/.test(r.ref));tkIn.q=q?{n:q.n+n,rows:q.rows.concat(rows),at:q.at,tap:q.tap||tap}:{n,why,rows,at:performance.now(),tap};clearTimeout(tkIn.w);tkIn.w=setTimeout(tkTry,60);tkReady();}
 function tkTry(){const q=tkIn.q;if(!q)return;if(document.visibilityState==='hidden'||document.querySelector('#achpop,.mlopen,#mlbig,#welpop,#stevef')||(TKS&&TKS.bal)||(!S.achOk&&!soundOff()&&performance.now()-q.at<2400)){clearTimeout(tkIn.w);tkIn.w=setTimeout(tkTry,300);return;}
-  tkIn.q=null;const R=tkRows(q.rows);tkShow({n:q.n,why:R.length>1?tkSum(q.rows,R):q.why||R[0][0],rows:R});}
+  tkIn.q=null;const R=tkRows(q.rows);tkShow({n:q.n,why:R.length>1?tkSum(q.rows,R):q.why||R[0][0],rows:R,tap:q.tap});}
 // What it was for, one line each: the same kind added together, smallest news first and the big one last.
 const TK_ORD=['daily','live','pick','combo','mvp','lone','parlay','wp','w3','w2','w1','win','pc','tc'],TK_WK=/^(pick|combo|mvp|lone|parlay|wp|w1|w2|w3|win):/;
 function tkLab(ref){const [a,b]=cdLedLabel(ref);return ref.startsWith('daily:')?b:a.replace(/^Player card: /,'');}
@@ -4917,7 +4918,8 @@ function tkSum(L,R){const w=new Set(L.map(r=>TK_WK.test(r.ref)?String(r.ref).spl
 async function tkShow(o){
   if(TKS){if(TKS.open&&TKS.bal===!!o.bal)return TKS.add(o);const e=TKS.end;await e;return tkShow(o);}
   const me=TKS={open:true,bal:!!o.bal,todo:[o]};let fin;me.end=new Promise(r=>fin=r);me.add=q=>me.todo.push(q);
-  const late=ms=>new Promise(r=>setTimeout(r,ms,null)),[A]=await Promise.all([tkArt(),Promise.race([tkSnd(),late(o.box?650:1600)])]);
+  if(o.tap&&!soundOff())axAudio().used(10);
+  const late=ms=>new Promise(r=>setTimeout(r,ms,null)),[A]=await Promise.all([tkArt(),Promise.race([tkSnd(),late(o.box?650:4500)])]);
   const ac=S.achAC;if(ac&&S.achOk&&ac.state!=='running')await Promise.race([ac.resume().catch(()=>{}),late(250)]);
   // a page that's still busy would swallow the first coins, so give it a moment to settle
   await new Promise(ok=>{let n=0,l=0;const t0=performance.now(),f=t=>{n=t-l<40?n+1:0;l=t;if(n>2||t-t0>800)ok();else requestAnimationFrame(f);};requestAnimationFrame(f);setTimeout(ok,1200);});
@@ -5361,6 +5363,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[910,'2026-12-27','Tokens for watching a game now make their sound even with your phone on silent'],
 [909,'2026-12-27','The achievements page runs a lot smoother on a computer.'],
 [908,'2026-12-27','Small fixes behind the scenes.'],
 [907,'2026-12-26','The live field on a pick card now keeps up with the play-by-play.'],
@@ -8367,7 +8370,7 @@ async function pbpOpen(key){
   // Watch Party: opening a game's play-by-play while it's being played.
   if(g.live&&!g.fin&&!g.live.completed&&kicked(g)){try{achEvent('watch');}catch(e){}
     // 10 Mole Lake Tokens for each game you watch live.
-    try{const lk='mlfl.cdLive.'+S.cfg.season+'.'+key;if(chatCan()&&!ls.get(lk))cdPost({cards:'live',g:key}).then(()=>ls.set(lk,'1')).catch(()=>{});}catch(e){}
+    try{const lk='mlfl.cdLive.'+S.cfg.season+'.'+key;if(chatCan()&&!ls.get(lk)){tkReady();cdPost({cards:'live',g:key}).then(()=>ls.set(lk,'1')).catch(()=>{});}}catch(e){}
     try{gdWatch();}catch(e){}
     // Are You Ready for Some Football?: a Monday night game, live.
     try{if(chi(g.kick,{weekday:'short'})==='Mon')achEvent('mnf');}catch(e){}
@@ -9707,7 +9710,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=909,SITE_UPDATED='2026-12-27',SITE_NOTE='The achievements page runs a lot smoother on a computer.';
+const SITE_VERSION=910,SITE_UPDATED='2026-12-27',SITE_NOTE='Tokens for watching a game now make their sound even with your phone on silent';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
