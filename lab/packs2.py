@@ -16,7 +16,8 @@ def build(out,*got):
     for g in got:
         for f in sorted(glob.glob(g+'/say-*.json')):
             for r in json.load(open(f)):
-                r['p']='%s/%05d.flac'%(g,r['i']); o=R.get(r['k'])
+                r['p']='%s/%05d.flac'%(g,r['i']); o=R.get(r['k']); b=B[r['i']]
+                if b[0]!=r['k'] or r.get('y',b[1])!=(b[5] or b[1]): continue   # recorded before the words changed
                 if os.path.exists(r['p']) and (o is None or r['s']<=max(C['ok'],o['s'])): R[r['k']]=r
     os.makedirs(out,exist_ok=True); hot={PK['c'][k] for k in core if k in PK['c']}; I=sorted(R.values(),key=lambda r:r['i'])
     with ProcessPoolExecutor() as ex: Z=dict(zip([r['i'] for r in I],ex.map(one,[(r['p'],B[r['i']][2],56 if r['i'] in hot else 40) for r in I],chunksize=32)))

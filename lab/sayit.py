@@ -66,10 +66,10 @@ def go(run,v):
     torch.set_num_threads(os.cpu_count()); torch.set_grad_enabled(False); C=json.load(open('lab/say_cfg.json')); B=json.load(open('lab/bank.json')); ls,sh=v.rsplit('_',1); i,n=map(int,sh.split('of')); J=json.load(open('lab/say_%s.json'%ls)); mine=J['ids'][i-1::n]; two=set(J['ids'][:J.get('twice',0)]); t0=time.time(); m=load('bfloat16' if os.uname().machine=='aarch64' else 'float32'); sr=m.tts_model.sample_rate; PC=[m.tts_model.build_prompt_cache(prompt_text=p['text'],prompt_wav_path=p['wav'],reference_wav_path=p['ref']) for p in C['prompts']]; print('%d phrases, ready in %.0f s'%(len(mine),time.time()-t0),flush=True)
     R=[];tk=0;au=0;LIM=min(C.get('minutes',335)*60,max(600,C.get('until',9e12)-t0)) if J.get('until',1) else C.get('minutes',335)*60; os.makedirs('out',exist_ok=True)
     for q,k in enumerate(mine):
-        key,text,mood,slot,name=B[k][:5]; best=None; need=2 if k in two else J.get('good',1); ok=0; mx=J.get('takes',4) if time.time()-t0<LIM*.88 else 1; lead=(J.get('pre') or {}).get(str(k),'')
+        key,text,mood,slot,name,y=B[k][:6]; y=y or text; best=None; need=2 if k in two else J.get('good',1); ok=0; mx=J.get('takes',4) if time.time()-t0<LIM*.88 else 1; lead=(J.get('pre') or {}).get(str(k),'')
         for take in range(mx):
             pr=C['use'][mood][take%len(C['use'][mood])]; torch.manual_seed((h32(key)+(take+J.get('seed',0))*7919)%2**31); t1=time.time()
-            try: w=next(m.tts_model._generate_with_prompt_cache(target_text=(lead+' '+text).strip(),prompt_cache=PC[pr],inference_timesteps=C.get('steps',10),cfg_value=C.get('cfg',2.0),retry_badcase=True))[0].float().numpy().reshape(-1)
+            try: w=next(m.tts_model._generate_with_prompt_cache(target_text=(lead+' '+y).strip(),prompt_cache=PC[pr],inference_timesteps=C.get('steps',10),cfg_value=C.get('cfg',2.0),retry_badcase=True))[0].float().numpy().reshape(-1)
             except Exception as x: print('!!',key,repr(x)[:120],flush=True); continue
             a=ss.resample_poly(w,SR,sr).astype(np.float32) if sr!=SR else w.astype(np.float32)
             if lead:
@@ -80,6 +80,6 @@ def go(run,v):
             if best is None or s<best[0]: best=(s,w[int(max(0,b-.06)*sr):int((e+.12)*sr)],d,take)
             if ok>=need: break
         if best is None: continue
-        s,w,d,take=best; f='%05d'%k; sf.write('out/%s.flac'%f,w*min(1.,.97/max(1e-6,float(np.abs(w).max()))),sr,subtype='PCM_16'); R.append(dict(d,k=key,i=k,s=round(s,2),take=take,n=tk))
+        s,w,d,take=best; f='%05d'%k; sf.write('out/%s.flac'%f,w*min(1.,.97/max(1e-6,float(np.abs(w).max()))),sr,subtype='PCM_16'); R.append(dict(d,k=key,i=k,y=y,s=round(s,2),take=take,n=tk))
         if q%10==9 or q==len(mine)-1: json.dump(R,open('out/say-%s-%03d.json'%(ls,i),'w')); print('%d/%d  %d takes, %.0f s of audio, %.0f min, good %.0f%%'%(q+1,len(mine),tk,au,(time.time()-t0)/60,100*np.mean([r['s']<=C['ok'] for r in R])),flush=True)
         if time.time()-t0>LIM: print('out of time',flush=True); break

@@ -1,0 +1,83 @@
+# Tries out free, open voices for the site's announcer. Temporary: this branch is deleted afterwards.
+name: Voice lab, small tests
+on:
+  push:
+    branches: [voice-lab]
+    paths: ['lab/run2.json']
+permissions:
+  contents: write
+concurrency:
+  group: voice-test
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      runs: ${{ steps.p.outputs.runs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "runs=$(python3 -c 'import json;print(json.dumps(json.load(open("lab/run2.json"))["runs"]))')" >> "$GITHUB_OUTPUT"
+  try:
+    needs: plan
+    if: needs.plan.outputs.runs != '[]'
+    runs-on: ${{ contains(matrix.run, '@arm') && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    timeout-minutes: 350
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        run: ${{ fromJson(needs.plan.outputs.runs) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg sox libsox-fmt-all > /dev/null && pip install -q uv
+      - uses: actions/cache@v4
+        if: startsWith(matrix.run, 'rec-') || startsWith(matrix.run, 'say-') || startsWith(matrix.run, 'en-')
+        with:
+          path: |
+            /tmp/vox
+            /tmp/ears
+          key: voices-v1
+      - name: Record
+        run: bash lab/go.sh ${{ matrix.run }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out-${{ matrix.run }}
+          path: out/
+          if-no-files-found: ignore
+  save:
+    needs: [plan, try]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: out-*
+          path: got
+          merge-multiple: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Earlier recordings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p got; for r in $(python3 -c 'import json;print(*json.load(open("lab/run2.json")).get("from",[]))'); do mkdir -p old/$r; gh run download $r -R $GITHUB_REPOSITORY -p 'out-*' -D tmp/$r; find tmp/$r -type f -exec mv -t old/$r {} +; rm -rf tmp/$r; ls old/$r | wc -l; done
+      - run: |
+          N=$(python3 -c 'import json;print(json.load(open("lab/run2.json"))["name"])'); D=lab/out/$N; mkdir -p $D
+          if [[ $N == full* ]]; then pip install -q numpy scipy soundfile lameenc; python lab/packs.py $D $(python3 -c 'import json;print(*["old/%s"%r for r in json.load(open("lab/run2.json")).get("from",[])])') got | tee $D/packs.txt; elif [[ $N == say* ]]; then pip install -q numpy scipy soundfile lameenc; python lab/packs2.py $D $(python3 -c 'import json;print(*["old/%s"%r for r in json.load(open("lab/run2.json")).get("from",[])])') got | tee $D/packs.txt; cp got/*.log $D/ || true; else cp -r got/* $D/ || true; fi
+          git config user.name "MLFL voice lab"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lab/out; git commit -q -m "voices" || exit 0; git pull -q --rebase; git push

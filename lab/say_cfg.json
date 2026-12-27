@@ -1,16 +1,16 @@
 {
  "ok": 1.0,
  "minutes": 335,
- "until": 1798413120,
+ "until": 1798412760,
  "steps": 10,
- "cfg": 2.0,
+ "cfg": 1.7,
  "rate": [
   [
    0.056,
    0.08
   ],
   [
-   0.055,
+   0.053,
    0.082
   ],
   [
@@ -19,13 +19,13 @@
   ]
  ],
  "mid": [
-  4.8,
-  6.4,
-  14.2
+  4.9,
+  8.4,
+  14.4
  ],
  "room": [
-  2.2,
-  2.8,
+  2.3,
+  3.0,
   3.0
  ],
  "fall": [
@@ -35,18 +35,18 @@
  ],
  "prompts": [
   {
-   "wav": "lab/ref/b1/calm_n_1_3.wav",
-   "ref": "lab/ref/b1/0.wav",
+   "wav": "lab/ref/c1/calm_n_1_3.wav",
+   "ref": "lab/ref/c1/0.wav",
    "text": "And the punt is away. It's a high one, fielded at the eighteen, and he's brought down right there, at the twenty-two."
   },
   {
-   "wav": "lab/ref/b1/live_n_1_0.wav",
-   "ref": "lab/ref/b1/0.wav",
-   "text": "Third and eight. Allen drops back, here comes the pressure! He steps up, fires it over the middle, and it's caught by Kincaid! He's down to the thirty-two! First down, Buffalo!"
+   "wav": "lab/ref/c1/calm_p_2_2.wav",
+   "ref": "lab/ref/c1/0.wav",
+   "text": "So it's third and one now, from the Buffalo forty-five. They give it to Cook, off the left side, and he's got it. That's a first down for the Bills."
   },
   {
-   "wav": "lab/ref/b1/big_t_1_2.wav",
-   "ref": "lab/ref/b1/0.wav",
+   "wav": "lab/ref/c1/big_t_1_2.wav",
+   "ref": "lab/ref/c1/0.wav",
    "text": "Cook breaks a tackle! He's loose! He's at midfield! The forty! The thirty! They finally catch him at the twenty-two!"
   }
  ],
