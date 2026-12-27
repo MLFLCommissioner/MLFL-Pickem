@@ -2620,6 +2620,8 @@ function playLine(tt,tx,ath){
     const pen=t.match(/PENALTY on ([A-Z]{2,3})-?[^,]*, ([^,]+?), (\d+) yards?/i),pn=pen?' · '+pen[2].trim().toLowerCase()+' on '+pen[1]+' ('+pen[3]+' yds)'+(/no play/i.test(t)?', kick again':''):'';
     if(/no play/i.test(t)&&pen)return 'Kickoff'+pn;
     if(/touchback/i.test(t))return 'Kickoff · touchback'+pn;
+    if(/short of (?:the )?landing zone/i.test(t))return 'Kickoff · short of the landing zone';
+    if(/kickoff out of bounds/i.test(t)||/^[^.]*\.[^.]*out of bounds/i.test(t))return 'Kickoff · out of bounds';
     if(pen){const r0=t.match(R('\\. N (?:to|ran|pushed)[^.]*?for (-?\\d+) yards?'))||t.match(R(', N (?:to|ran|pushed)[^.]*?for (-?\\d+) yards?'));return 'Kickoff'+(r0?' · '+nm(r0[1])+' '+yds(r0[2])+'return':'')+pn;}
     const r=t.match(R('\\. N (?:to|ran|pushed)[^.]*?for (-?\\d+) yards?'))||t.match(R(', N (?:to|ran|pushed)[^.]*?for (-?\\d+) yards?'));
     return r?'Kickoff · '+nm(r[1])+' '+yds(r[2])+'return':'Kickoff';
@@ -5341,6 +5343,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[901,'2026-12-26','Kickoffs that land short or go out of bounds now say so, with the flag and where the ball was placed.'],
 [900,'2026-12-26','Pick cards: the last play now shows the player\'s photo next to his name.'],
 [899,'2026-12-26','Outdoor games now show the weather at the stadium: snow, rain, sun, clouds, sunset or night. The play-by-play has the temperature next to the stadium\'s name.'],
 [898,'2026-12-26','Small fixes behind the scenes.'],
@@ -6493,6 +6496,7 @@ function pbpBuild(j,rosters){
       // Penalty: split it off; "No Play" means the play itself doesn't count.
       let pen=null;const pm=t.match(/PENALTY on ([A-Z]{2,3})-?([^,]*), ([^,]+?), (\d+) yards?,? enforced[^.]*?(- No Play)?\./i);
       if(pm){pen={team:pm[1],who:pm[2].trim(),what:pm[3].trim(),yd:Number(pm[4]),noPlay:!!pm[5]};t=t.slice(0,pm.index).trim();}
+      else{const pp=t.match(/PENALTY on ([A-Z]{2,3})-?([^,]*), ([^,]+?), placed at ((?:[A-Z]{2,3} )?\d+)\./i);if(pp){pen={team:pp[1],who:pp[2].trim(),what:pp[3].trim(),yd:0,at:pp[4],noPlay:false};t=t.slice(0,pp.index).trim();}}
       const noPlay=pen&&pen.noPlay||/No Play/i.test(raw)&&/PENALTY/i.test(raw);
       let td=/TOUCHDOWN/i.test(t)&&!/NULLIFIED/i.test(raw);
       // A blocked kick the defense ran back for 2 points ("DEFENSIVE TWO-POINT ATTEMPT. … ATTEMPT SUCCEEDS").
@@ -6589,7 +6593,7 @@ function pbpBuild(j,rosters){
       else if((m=t.match(R('^N kicks (\\d+) yards?')))){
         const k=who(m[1],off);P.title='Kickoff';P.kind='ko';
         const rm=t.match(R('\\. N (?:to|pushed|ran)[^.]*?for (-?\\d+) yards?'))||t.match(R('\\. N for (-?\\d+) yards?'));
-        if(/touchback/i.test(t))P.title='Kickoff, touchback';
+        if(/touchback/i.test(t))P.title='Kickoff, touchback';else if(/short of (?:the )?landing zone/i.test(t))P.title='Kickoff, short of the landing zone';else if(/out of bounds/i.test(t.split(/\.\s+[A-Z]/)[0]))P.title='Kickoff, out of bounds';else if(/fair catch/i.test(t))P.title='Kickoff, fair catch';else if(/\bdowned\b/i.test(t))P.title='Kickoff, downed';
         if(rm){const r=who(rm[1],def);if(r){if(!noPlay)T(r).ret+=Number(rm[2]);r.line=line(r,'ret');P.people.push(r);P.title='Kickoff, '+rm[2]+'-yd return';primary=r;val=0.008*Number(rm[2])+(td?7.3:0);}}
         if(td)P.kind='td',P.title='Kickoff return TD',P.ret=2;
         if(k&&!P.people.length){k.line='kicker';P.people.push(k);}
@@ -6670,7 +6674,7 @@ function pbpBuild(j,rosters){
       if(p.yardsAfterCatch>0&&/pass|td/.test(P.kind))P.yac=Number(p.yardsAfterCatch);
       // First down: still their ball, 1st & 10 after, and it moved the chains.
       if(!noPlay&&!td&&st.down>0&&en.down===1&&en.team&&String(en.team.id)===off&&/pass|rush/.test(P.kind))P.tags.push(['fd','1st down']);
-      if(pen){const pw=who(pen.who,teams[off]&&teams[off].abbr===pen.team?off:def);P.tags.push(['pen','Flag: '+pen.what+(pw?' on '+pw.name:'')+' · '+pen.yd+' yd'+(pen.noPlay?' · no play':'')]);if(!t)P.title='Penalty · '+pen.what;if(P.kind==='pen'&&pw&&!P.people.length){pw.line='';P.people.push(pw);}if(noPlay&&P.kind!=='pen'){P.title+=' (no play)';val=null;}}
+      if(pen){const pw=who(pen.who,teams[off]&&teams[off].abbr===pen.team?off:def);P.tags.push(['pen',pen.at?'Flag'+(/^kickoff /i.test(pen.what)?'':': '+pen.what)+(pw?' on '+pw.name:'')+' · ball placed at '+pen.at:'Flag: '+pen.what+(pw?' on '+pw.name:'')+' · '+pen.yd+' yd'+(pen.noPlay?' · no play':'')]);if(!t)P.title='Penalty · '+pen.what;if(P.kind==='pen'&&pw&&!P.people.length){pw.line='';P.people.push(pw);}if(noPlay&&P.kind!=='pen'){P.title+=' (no play)';val=null;}}
       // Win chance change for the team with the ball.
       const w=wp[pid];if(w!=null&&lastWp!=null){const dh=w-lastWp,dOff=off===homeId?dh:-dh;if(Math.abs(dOff)>=0.01){P.wp=Math.round(dOff*1000)/10;P.wpNow=Math.round((off===homeId?w:1-w)*100);P.hw=w;}}if(w!=null){lastWp=w;P.hw=w;}
       P.val=Math.round((val||0)*100)/100;if(Object.is(P.val,-0))P.val=0;
@@ -7077,13 +7081,13 @@ function fmPlan(R,lp){
   if(td&&x1==null)x1=/(punt|kickoff|kick) return/i.test(ti)?own:goal;
   if(x1==null)return null;
   // Kickoff or punt: way up, end over end, and then the return.
-  if(lp.kind==='punt'||lp.kind==='ko'||/punt|kick/i.test(ti)){const pt=lp.kind==='punt'||/punt/i.test(ti),m=rx.match(/(?:punts|kicks)\s+(-?\d+)\s+yards?/i),ds=m?Number(m[1]):Math.abs(x1-x0),tb=/touchback/i.test(rx),oob=/out of bounds/i.test(pre.split(/\.\s+[A-Z]/)[0]),rl=/downed/i.test(rx);let xc=x0+d*ds;xc=Math.max(-8.5,Math.min(108.5,xc));
+  if(lp.kind==='punt'||lp.kind==='ko'||/punt|kick/i.test(ti)){const pt=lp.kind==='punt'||/punt/i.test(ti),m=rx.match(/(?:punts|kicks)\s+(-?\d+)\s+yards?/i),ds=m?Number(m[1]):Math.abs(x1-x0),tb=/touchback/i.test(rx),oob=/out of bounds/i.test(pre.split(/\.\s+[A-Z]/)[0]),rl=/downed/i.test(rx),sho=/short of (?:the )?landing zone/i.test(rx);let xc=x0+d*ds;xc=Math.max(-8.5,Math.min(108.5,xc));
     const l=oob?(rnd()<.5?-1.04:1.04):(rnd()-.5)*.8,a=[x0-(pt?13:0)*d,pt?0:(rnd()-.5)*.1],rm=ti.match(/(-?\d+)-yd return/i);P.k='kick';P.pt=pt;ev('kick',{x:a[0],l:a[1]});
-    const land=rl?xc-d*7:xc;add('fly',(pt?1.42:1.32)+ds*.0062,{a,b:[land,l],ap:pt?50:43,h0:0,h1:rl||tb||oob?0:1.6,tum:1,hang:1});
-    const re=td?(own+(d>0?-4.5:4.5)):ends(rx.replace(/^[^]*?(?:punts|kicks)[^.]*\.?/i,'')).pop(),e=re!=null?re:rm||(!tb&&!oob&&!rl&&Math.abs(x1-xc)>=1&&!/fair catch/i.test(rx))?re!=null?re:x1:null;
+    const land=rl?xc-d*7:xc;add('fly',(pt?1.42:1.32)+ds*.0062,{a,b:[land,l],ap:pt?50:43,h0:0,h1:rl||tb||oob||sho?0:1.6,tum:1,hang:1});
+    const re=td?(own+(d>0?-4.5:4.5)):ends(rx.replace(/^[^]*?(?:punts|kicks)[^.]*\.?/i,'')).pop(),e=sho?null:re!=null?re:rm||(!tb&&!oob&&!rl&&Math.abs(x1-xc)>=1&&!/fair catch/i.test(rx))?re!=null?re:x1:null;
     if(rl){ev('drop',{x:land,l});add('bounce',.8,{a:[land,l],b:[xc,l*.9],h:3,roll:1});ev('hit',{x:xc,l:l*.9,soft:1});}
     if(e!=null&&!oob&&!tb&&!rl){ev('take',{x:xc,l,sw:1});t+=.12;const w=back(xc,l,e,rx.replace(/^[^]*?(?:punts|kicks)[^.]*\.?/i,'').split('PENALTY')[0]);run(w.pts);P.labOn='run';P.lab=rm?rm[1]+'-yd Return':efLabel(ti.split(',')[0]);if(rm)P.cnt=[0,Number(rm[1])];stop(e,w.e,w.o?'ob':'');if(!td)walk(e,x1);}
-    else{if(!rl)ev(oob?'ob':tb?'drop':'take',{x:xc,l,sw:1,soft:1});P.lab=efLabel(ti.split(',').slice(0,/touchback|bounds|downed|fair/i.test(ti)?2:1).join(' ·'));P.labOn='fly';const n=num(P.lab);if(n!=null)P.cnt=[0,n];}
+    else{if(!rl)ev(oob?'ob':tb||sho?'drop':'take',{x:xc,l,sw:1,soft:1});if(sho)add('bounce',.8,{a:[xc,l],b:[xc+d*3,l*.92],h:3.4,roll:1});P.lab=efLabel(ti.split(',').slice(0,/touchback|bounds|downed|fair|short/i.test(ti)?2:1).join(' ·'));P.labOn='fly';if((sho||oob)&&x1!=null)walk(sho?xc+d*3:xc,x1);const n=num(P.lab);if(n!=null)P.cnt=[0,n];}
     P.big=td?2:e!=null&&Math.abs(e-xc)>=35?1:0;ev('label');P.end=t;return P;}
   // Fumble: the run (or the hit), the ball on the ground, who got it and what he did with it.
   if(/\bFUMBLES\b/.test(rx)&&/RECOVERED by|and recovers|recovers/i.test(rx)){const a=rx.search(/\bFUMBLES\b/),fm=rx.slice(a).match(/^FUMBLES[^.]*?\bat ([A-Z]{2,3}) (\d{1,2})/),rm=rx.match(/RECOVERED by ([A-Z]{2,3})-?[^.]*?(?:\.[A-Z][\w'-]+)*[^.]*? at ([A-Z]{2,3}) (\d{1,2})/)||rx.match(/(?:recovers|recovered)[^]*? at ()([A-Z]{2,3}) (\d{1,2})/i),be=ends(rx.slice(0,a)).pop(),fx=fm?efYardTxt(R,fm[1],Number(fm[2])):be!=null?be:x0-d*3,rc=rm?efYardTxt(R,rm[2],Number(rm[3])):fx,sw=lp.end&&lp.end.tid&&String(lp.end.tid)!==String(lp.beg.tid),
@@ -9487,7 +9491,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=900,SITE_UPDATED='2026-12-26',SITE_NOTE='Pick cards: the last play now shows the player\'s photo next to his name.';
+const SITE_VERSION=901,SITE_UPDATED='2026-12-26',SITE_NOTE='Kickoffs that land short or go out of bounds now say so, with the flag and where the ball was placed.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
