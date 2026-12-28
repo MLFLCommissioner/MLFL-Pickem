@@ -70,6 +70,7 @@ def even(x,text,mood):
     T=t[ok]; F=f[ok]; z=T>=T[-1]-.08; ramp=lambda y:(lambda q:q*q*(3-2*q))(np.clip((y-(T[-1]-.42))/.34,0,1)); q=ramp(T); w=text.strip(); W=want(text,mood)
     def off(F,T,cl1): m=float(np.median(F)); h=F[T>=T[-1]-.5]; en=float(np.median(F[T>=T[-1]-.08])); return abs(m-W)+close(text,mood,en-m,float(np.percentile(h,95))-en)+5*max(0,cl-cl1-.03)
     best=(off(F,T,cl),x); K=np.arange(-26,27,2)/10; k=float(min(K,key=lambda k:(lambda G:.4*abs(np.median(G)-max(min(np.median(G),W+1.8),W-1.8))+close(text,mood,float(np.median(G[z])-np.median(G)),float(np.percentile(G[T>=T[-1]-.5],95)-np.median(G[z]))))(F+k*q)+.2*abs(k)))
+    if swf.rough(x,t,E,T[-1],SR)>=.06: k=0.   # it dies out low and rough: that's down already
     for k in {0.,k}:
         d=W-float(np.median(F+k*q)); d=0. if abs(d)<.2 else max(-1.8,min(1.8,d))
         if not d and not k: continue
@@ -80,9 +81,11 @@ def even(x,text,mood):
     return best[1]
 def clarity(x,text):   # how clear his voice is against what the words allow (the same sum the recorder uses)
     c=look(x)[5]; w=re.sub('[^a-z]','',re.sub(r'\{([^}]*)\}',lambda m:m[1],text).lower()); return c-(.581-.546*len(re.findall('th|sh|ch|[sftkpxhcq]',w))/max(1,len(w))+.002*len(text))
-def husk(j):   # a husky take in between clear ones sounds like somebody else: what it costs, for takes the recorder didn't check for it
-    try: a,sr=sf.read(j[0]); return round(9*max(0,-clarity(ss.resample_poly(a,1,2) if sr==48000 else a,j[1])-.09),2)
-    except Exception: return 0.
+def check(j):   # every take measured the same way, whenever it was recorded: his level, how it ends, and what it costs when it's huskier than the rest
+    try: a,sr=sf.read(j[0]); x=ss.resample_poly(a,1,2) if sr==48000 else a; z=swf.land(x); return (z and z['mid'],z and z['end']-z['mid'],z and z['fall'],round(9*max(0,-clarity(x,j[1])-.09),2) if j[2]==0 else 0.)
+    except Exception: return None
+def recheck(r,c):
+    if c: r['mid'],r['end'],r['fall']=c[:3]; r['husk']=0. if 'clear' in r else c[3]
 def after(r,text,mood):   # how good a take will be once its level has been evened out
     m=r.get('mid'); d=0 if m is None else max(-1.8,min(1.8,want(text,mood)-m)); return round(mark(dict(r,mid=m if m is None else m+d),text,mood)+.22*abs(d)+r.get('husk',0)+(.9 if r.get('nm') is None and NAME.match(text) else 0),2)   # (a name at the end that nobody has listened to for its loudness counts less)
 def ride(x,mood):   # a booth rides the level: a last word that trails off ("Touchdown, Jaguars") comes up to meet the first one. Breath and silence stay where they are
@@ -111,9 +114,8 @@ def build(out,*got):
             for r in json.load(open(f)):
                 r['path']='%s/%05d.flac'%(g,r['i']); b=B[r['i']]
                 if b[0]==r['k'] and r.get('y',b[1]) in (b[5] or b[1],b[1]) and os.path.exists(r['path']): A.append(r)   # (not the ones recorded before the words changed)
-    T=[r for r in A if 'clear' not in r and B[r['i']][2]==0]
     with ProcessPoolExecutor() as ex:
-        for r,h in zip(T,ex.map(husk,[(r['path'],B[r['i']][1]) for r in T],chunksize=32)): r['husk']=h
+        for r,c in zip(A,ex.map(check,[(r['path'],B[r['i']][1],B[r['i']][2]) for r in A],chunksize=32)): recheck(r,c)
     for r in A:
         b=B[r['i']]; o=R.get(r['k']); r['m']=after(r,b[1],b[2])
         if o is None or r['m']<o['m']: R[r['k']]=r
