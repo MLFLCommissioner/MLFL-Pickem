@@ -78,8 +78,13 @@ def even(x,text,mood):
         s=off(f1[g],t[g],cl1)+.1+.04*abs(d)+.08*abs(k)
         if s<best[0]: best=(s,y)
     return best[1]
+def clarity(x,text):   # how clear his voice is against what the words allow (the same sum the recorder uses)
+    c=look(x)[5]; w=re.sub('[^a-z]','',re.sub(r'\{([^}]*)\}',lambda m:m[1],text).lower()); return c-(.581-.546*len(re.findall('th|sh|ch|[sftkpxhcq]',w))/max(1,len(w))+.002*len(text))
+def husk(j):   # a husky take in between clear ones sounds like somebody else: what it costs, for takes the recorder didn't check for it
+    try: a,sr=sf.read(j[0]); return round(9*max(0,-clarity(ss.resample_poly(a,1,2) if sr==48000 else a,j[1])-.09),2)
+    except Exception: return 0.
 def after(r,text,mood):   # how good a take will be once its level has been evened out
-    m=r.get('mid'); d=0 if m is None else max(-1.8,min(1.8,want(text,mood)-m)); return round(mark(dict(r,mid=m if m is None else m+d),text,mood)+.22*abs(d)+(.9 if r.get('nm') is None and NAME.match(text) else 0),2)   # (a name at the end that nobody has listened to for its loudness counts less)
+    m=r.get('mid'); d=0 if m is None else max(-1.8,min(1.8,want(text,mood)-m)); return round(mark(dict(r,mid=m if m is None else m+d),text,mood)+.22*abs(d)+r.get('husk',0)+(.9 if r.get('nm') is None and NAME.match(text) else 0),2)   # (a name at the end that nobody has listened to for its loudness counts less)
 def ride(x,mood):   # a booth rides the level: a last word that trails off ("Touchdown, Jaguars") comes up to meet the first one. Breath and silence stay where they are
     e=np.sqrt(np.maximum(ss.sosfiltfilt(ss.butter(2,6.,fs=SR,output='sos'),x*x,padlen=min(len(x)-1,3000)),1e-12)); d=20*np.log10(e/np.percentile(e,93)); up=np.clip(-d,0,40)*(.32,.48,.68)[mood]; up=np.minimum(up,(4.,6.5,9.)[mood])*np.clip((d+32)/9,0,1); return x*10**(up/20)
 def tidy(x,text,mood=0):
@@ -100,13 +105,18 @@ def one(j):
 end=lambda t:2 if t.endswith('...') else 1 if t.rstrip()[-1] in '.!?' else 0
 def build(out,*got):
     B=json.load(open('lab/bank.json')); PK=json.load(open('lab/packs.json')); core=set(json.load(open('lab/core.json'))); C=json.load(open('lab/say_cfg.json')); R={}
+    A=[]
     for g in got:
         for f in sorted(glob.glob(g+'/say-*.json')):
             for r in json.load(open(f)):
-                r['path']='%s/%05d.flac'%(g,r['i']); o=R.get(r['k']); b=B[r['i']]
-                if b[0]!=r['k'] or r.get('y',b[1]) not in (b[5] or b[1],b[1]): continue   # recorded before the words changed
-                r['m']=after(r,b[1],b[2])
-                if os.path.exists(r['path']) and (o is None or r['m']<o['m']): R[r['k']]=r
+                r['path']='%s/%05d.flac'%(g,r['i']); b=B[r['i']]
+                if b[0]==r['k'] and r.get('y',b[1]) in (b[5] or b[1],b[1]) and os.path.exists(r['path']): A.append(r)   # (not the ones recorded before the words changed)
+    T=[r for r in A if 'clear' not in r and B[r['i']][2]==0]
+    with ProcessPoolExecutor() as ex:
+        for r,h in zip(T,ex.map(husk,[(r['path'],B[r['i']][1]) for r in T],chunksize=32)): r['husk']=h
+    for r in A:
+        b=B[r['i']]; o=R.get(r['k']); r['m']=after(r,b[1],b[2])
+        if o is None or r['m']<o['m']: R[r['k']]=r
     os.makedirs(out,exist_ok=True); hot={PK['c'][k] for k in core if k in PK['c']}; I=sorted(R.values(),key=lambda r:r['i'])
     with ProcessPoolExecutor() as ex: Z=dict(zip([r['i'] for r in I],ex.map(one,[(r['path'],B[r['i']][2],56 if r['i'] in hot else 40,r.get('rate') or 0,B[r['i']][1],r.get('mid')) for r in I],chunksize=32)))
     tot=0;miss=0
