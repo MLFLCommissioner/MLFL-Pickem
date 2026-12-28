@@ -50,7 +50,10 @@ def judge(a,text,name,mood,T):
     else: d['mid']=None; p2=.6
     p6=0.
     if re.search(r'(twenty|thirty|forty|seventy|eighty|ninety)',text,re.I): d['tee']=tee.tee(c,[(w,x-.35) for w,x in W]); p6=.7*max(0,d['tee']-.7)   # "thirdy", not "thir-tee"
-    pk=float(np.abs(a).max()); p4=3*(pk<.03); d['p']=[round(float(x),2) for x in (p0,p1,p2,p3,p4,p5,p6)]; return float(p0+p1+p2+p3+p4+p5+p6),d,(s,e)
+    p7=0.
+    if re.match(r"(Touchdown|First down|Fumble|Two points for the|It's caught by|The .* have it|The .* win it).*!$",text) and len(W)>1:   # the name at the end gets its full say: long enough, and not trailing off
+        nm=re.sub(r'^.*?, |^.* by |^.* for ','',text); k=max(1,len(vc.norm(re.sub(r'@',' x ',nm)))); s0=W[-min(k,len(W)-1)][1]-.35; T0,F0,C0=swf.f0(c); LL=level(c)[1]; tp=np.percentile(LL,97); e0=LL[np.clip((T0/.005).astype(int),0,len(LL)-1)]-tp; vv=(C0>.5)&(T0>=s0-.03); lv=float(np.percentile(e0[vv],70)) if vv.sum()>3 else -20.; dn=e-s-s0; d['nm']=[round(lv,1),round(dn,2)]; p7=.14*max(0,-8.5-lv)+2.2*max(0,.55-dn)
+    pk=float(np.abs(a).max()); p4=3*(pk<.03); d['p']=[round(float(x),2) for x in (p0,p1,p2,p3,p4,p5,p6+p7)]; return float(p0+p1+p2+p3+p4+p5+p6+p7),d,(s,e)
 def after(a,pre):   # said with something in front of it: where the phrase itself starts, or None when there's no gap to cut at
     _,W=vc.hear(a); w=words(pre); got=[x for x,_ in W]; n=len(vc.norm(pre)); best=None
     for k in range(max(1,n-2),min(len(W),n+3)):

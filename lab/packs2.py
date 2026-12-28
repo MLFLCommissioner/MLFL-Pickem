@@ -27,14 +27,14 @@ def start(x,text):   # a phrase that starts with a leftover hiss: gone, or as qu
     lo=max(L[i] for i in hs); most={'th':.075,'f':.09,'h':.05,'s':.17,'t':.12,'j':.12,'ch':.15,'k':.1,'p':.09,'c':.1,'q':.1}.get(s0,.012); a=max(0,on-int(most/.0025)) if on-hs[0]>most/.0025+4 and len(hs)*.0025>most*.8 else 0; y=x[a*60:].copy(); q=(on-a)*60; aim={'th':-15,'f':-13,'h':-15}.get(s0,None if s0 in('s','t','j','ch','k','p','c','q') else -24)
     if aim is not None and lo>aim and q>0: g=np.full(len(y),1.); r=min(q,int(.012*SR)); g[:q]=10**((aim-lo)/20); g[q-r:q]=np.linspace(10**((aim-lo)/20),1,r); y*=g
     return y
-def finish(x,text):   # how a phrase ends: a last "t", "p" or "k" is barely let go, and a last "s" doesn't hiss on ("eight", "yards", "six"), the way people really talk
+def finish(x,text,big=False):   # how a phrase ends: a last "t", "p" or "k" is barely let go, and a last "s" doesn't hiss on ("eight", "yards", "six"), the way people really talk
     w=re.sub(r"[^a-z']",'',re.sub(r'\{([^}]*)\}',lambda m:'n'+{'T':'t','P':'p','K':'k','S':'ss','Z':'z','F':'f','D':'d'}.get(re.sub(r'\d','',m[1].split()[-1]),'n'),text).lower().split()[-1]); L=FR(x); L=L-np.percentile(L,96); H=FR(ss.sosfilt(HP,x)); H=H-np.percentile(FR(x),96)-L; v=(L>-22)&(H<-8); r=np.flatnonzero(np.convolve(v,np.ones(5),'valid')>=5)
     if not len(r) or w in('s',): return x
     e=int(r[-1])+4; n=len(L); g=np.ones(len(x)); at=lambda i:min(len(x)-1,i*60+60)
     if re.search(r'(s|x|ce|z)$',w):
         voiceless=bool(re.search(r'(x|ss|ce|[tpkf]e?s)$',w)) or w in('us','this','his','yes','plus','thomas'); hs=[i for i in range(e,n) if H[i]>-7 and L[i]>-36]
         if len(hs)>6:
-            a,b=hs[0],hs[-1]; lv=float(np.percentile(L[a:b+1],80)); aim=-10. if voiceless else -14.; most=.17 if voiceless else .115; k=10**(min(0.,aim-lv)/20); i0,i1=at(a)-60,at(b); m=int(.012*SR); g[i0:]=k; q=max(0,i0-m); g[q:i0]=np.linspace(1,k,i0-q)
+            a,b=hs[0],hs[-1]; lv=float(np.percentile(L[a:b+1],80)); aim=(-10. if voiceless else -14.)+(3. if big else 0); most=(.17 if voiceless else .125)+(.07 if big else 0); k=10**(min(0.,aim-lv)/20); i0,i1=at(a)-60,at(b); m=int(.012*SR); g[i0:]=k; q=max(0,i0-m); g[q:i0]=np.linspace(1,k,i0-q)
             if (b-a)*.0025>most: f0=min(len(x)-2,i0+int(most*.55*SR)); f1=max(f0+1,min(len(x),i0+int((most+.045)*SR))); g[f0:f1]*=np.cos(np.linspace(0,np.pi/2,f1-f0))**1.5; g[f1:]=0; x=(x*g)[:f1+int(.01*SR)]; return x
     elif re.search(r'(t|p|k|ck|ke|te|pe|ght)$',w):
         gap=next((i for i in range(e,n-6) if (L[i:i+6]<-27).all()),None)
@@ -52,8 +52,10 @@ def even(x,mood,mid):   # one tone from line to line: a line he said higher or l
     d=max(-.5,min(.5,(LVL[mood]-mid)*.35))
     if abs(d)<.12: return x,1.
     f=Fraction(2**(-d/12)).limit_denominator(240); return ss.resample_poly(x,f.numerator,f.denominator),float(f)
-def tidy(x,text):
-    for f in (lambda y:start(y,text),soft,lambda y:finish(y,text)):
+def ride(x,mood):   # a booth rides the level: a last word that trails off ("Touchdown, Jaguars") comes up to meet the first one. Breath and silence stay where they are
+    e=np.sqrt(np.maximum(ss.sosfiltfilt(ss.butter(2,6.,fs=SR,output='sos'),x*x,padlen=min(len(x)-1,3000)),1e-12)); d=20*np.log10(e/np.percentile(e,93)); up=np.clip(-d,0,40)*(.32,.48,.68)[mood]; up=np.minimum(up,(4.,6.5,9.)[mood])*np.clip((d+32)/9,0,1); return x*10**(up/20)
+def tidy(x,text,mood=0):
+    for f in (lambda y:start(y,text),soft,lambda y:finish(y,text,mood==2)):
         try:
             y=f(x)
             if len(y)>len(x)*.4 and np.isfinite(y).all(): x=y
@@ -62,7 +64,8 @@ def tidy(x,text):
 def one(j):
     p,mood,kb,rate,text,mid=(tuple(j)+(None,))[:6]; a,sr=sf.read(p,dtype='float64'); x=ss.sosfilt(ss.butter(2,58,'high',fs=sr,output='sos'),a); x=ss.resample_poly(x,1,2) if sr==48000 else ss.resample_poly(x,SR,sr); t,L=level(x); top=np.percentile(L,96); k=np.where(L>top-36)[0]
     if len(k)<4: return b'',0
-    s=max(0,int((t[k[0]]-.018)*SR)); e=min(len(x),int((t[k[-1]]+.07)*SR)); x=x[s:e].copy(); x,k=even(x,mood,mid); rate=(rate or 0)*k; lo=.0605; x=pace(x,max(.87,rate/lo) if rate and rate<lo else 1.); x=tidy(x,text); n=int(.03*SR); en=np.sqrt(np.convolve(x*x,np.ones(n)/n,'same')); r=np.sqrt((x*x)[en>np.percentile(en,95)*.3].mean()); x*=LEV[mood]/r
+    s=max(0,int((t[k[0]]-.018)*SR)); e=min(len(x),int((t[k[-1]]+.07)*SR)); x=x[s:e].copy(); x,k=even(x,mood,mid); rate=(rate or 0)*k; lo=.0605; x=pace(x,max(.87,rate/lo) if rate and rate<lo else 1.); x=tidy(x,text,mood); n=int(.03*SR); en=np.sqrt(np.convolve(x*x,np.ones(n)/n,'same')); r=np.sqrt((x*x)[en>np.percentile(en,95)*.3].mean()); x*=LEV[mood]/r
+    x=ride(x,mood); en=np.sqrt(np.convolve(x*x,np.ones(n)/n,'same')); r=np.sqrt((x*x)[en>np.percentile(en,95)*.3].mean()); x*=LEV[mood]/r
     # the loud parts held in a little, the way a broadcast booth does
     g=np.sqrt(ss.lfilter(*ss.butter(1,14/(SR/2)),x*x).clip(1e-10)); x*=np.minimum(1,(LEV[mood]*1.1/g))**.3; f=int(.005*SR); q=min(len(x)//4,int(.045*SR)); x[:f]*=np.linspace(0,1,f); x[-q:]*=np.cos(np.linspace(0,np.pi/2,q))**2; x=np.tanh(x*1.15)/1.15
     e=lameenc.Encoder(); e.set_bit_rate(kb); e.set_in_sample_rate(SR); e.set_channels(1); e.set_quality(2); e.silence(); return bytes(e.encode((np.clip(x,-1,1)*32767).astype('<i2').tobytes()))+bytes(e.flush()),round(len(x)/SR*1000)
@@ -73,7 +76,7 @@ def build(out,*got):
         for f in sorted(glob.glob(g+'/say-*.json')):
             for r in json.load(open(f)):
                 r['path']='%s/%05d.flac'%(g,r['i']); o=R.get(r['k']); b=B[r['i']]
-                if b[0]!=r['k'] or r.get('y',b[1])!=(b[5] or b[1]): continue   # recorded before the words changed
+                if b[0]!=r['k'] or r.get('y',b[1]) not in (b[5] or b[1],b[1]): continue   # recorded before the words changed
                 r['m']=mark(r,b[1],b[2])
                 if os.path.exists(r['path']) and (o is None or r['m']<o['m']): R[r['k']]=r
     os.makedirs(out,exist_ok=True); hot={PK['c'][k] for k in core if k in PK['c']}; I=sorted(R.values(),key=lambda r:r['i'])
