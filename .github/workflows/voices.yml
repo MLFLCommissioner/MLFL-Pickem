@@ -1,0 +1,61 @@
+# Teaches the site's announcer the names of players who are new to a team (scripts/voice). It looks at who's on each team, records only the
+# names he can't say yet, and puts them in a small file next to the teams' files in av/. Most of the time there's nothing to do and it stops
+# after a few seconds. The voice is made up; it's done with free programs on GitHub's free computers.
+name: Announcer, new names
+
+on:
+  schedule:
+    - cron: '20 14 * * 4'   # Thursdays, before the night game
+    - cron: '20 10 * * 0'   # Sundays, before the early games
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: announcer-names
+  cancel-in-progress: false
+
+jobs:
+  names:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 150
+    env:
+      PYTHONUNBUFFERED: 1
+      HF_HUB_DISABLE_PROGRESS_BARS: 1
+      DNNL_DEFAULT_FPMATH_MODE: BF16
+      THP_MEM_ALLOC_ENABLE: 1
+      LRU_CACHE_CAPACITY: 1024
+      EARS: /tmp/ears/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Who's new?
+        id: look
+        run: python scripts/voice/new.py /tmp/list.json
+      - uses: actions/cache@v4
+        if: steps.look.outputs.record != '0'
+        with:
+          path: |
+            /tmp/vox
+            /tmp/ears
+          key: announcer-v1
+      - name: Get the recording programs
+        if: steps.look.outputs.record != '0'
+        run: |
+          pip install -q uv
+          uv pip install --system -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          uv pip install --system -q --no-deps voxcpm==2.0.3
+          uv pip install --system -q 'transformers<5' einops inflect addict huggingface-hub pydantic tqdm simplejson sortedcontainers soundfile librosa safetensors 'modelscope>=1.22' wetext argbind 'numpy<2.3' scipy sherpa-onnx swift-f0 onnxruntime lameenc
+          mkdir -p /tmp/ears; [ -s $EARS/tokens.txt ] || curl -sSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$(basename $EARS).tar.bz2 | tar xj -C /tmp/ears
+      - name: Record them
+        if: steps.look.outputs.record != '0'
+        run: python scripts/voice/record.py /tmp/list.json /tmp/new && python scripts/voice/pack.py /tmp/new
+      - name: Save them
+        run: |
+          [ -z "$(git status --porcelain -- av)" ] && { echo "Nothing new."; exit 0; }
+          git config user.name "MLFL announcer"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add av; git commit -q -m "Announcer: new names"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; git rebase --abort 2>/dev/null || true; sleep $((i*7)); done; exit 1
