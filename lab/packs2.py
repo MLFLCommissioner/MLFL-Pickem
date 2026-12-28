@@ -81,11 +81,28 @@ def even(x,text,mood):
     return best[1]
 def clarity(x,text):   # how clear his voice is against what the words allow (the same sum the recorder uses)
     c=look(x)[5]; w=re.sub('[^a-z]','',re.sub(r'\{([^}]*)\}',lambda m:m[1],text).lower()); return c-(.581-.546*len(re.findall('th|sh|ch|[sftkpxhcq]',w))/max(1,len(w))+.002*len(text))
-def check(j):   # every take measured the same way, whenever it was recorded: his level, how it ends, and what it costs when it's huskier than the rest
-    try: a,sr=sf.read(j[0]); x=ss.resample_poly(a,1,2) if sr==48000 else a; z=swf.land(x); return (z and z['mid'],z and z['end']-z['mid'],z and z['fall'],round(9*max(0,-clarity(x,j[1])-.09),2) if j[2]==0 else 0.)
+_X=None
+def voiceprint(x):   # who's talking, as a list of numbers (None without the program for it)
+    global _X
+    if _X is None:
+        f=os.environ.get('VOICEPRINT','')
+        if not os.path.exists(f): return None
+        import sherpa_onnx as so; _X=so.SpeakerEmbeddingExtractor(so.SpeakerEmbeddingExtractorConfig(model=f,num_threads=1))
+    q=_X.create_stream(); q.accept_waveform(16000,np.asarray(ss.resample_poly(x,2,3),np.float32)); q.input_finished(); v=np.array(_X.compute(q),np.float32); return v/max(1e-9,float(np.linalg.norm(v)))
+def check(j):   # every take measured the same way, whenever it was recorded: his level, how it ends, what it costs when it's huskier than the rest, and his voice print
+    try: a,sr=sf.read(j[0]); x=ss.resample_poly(a,1,2) if sr==48000 else a; z=swf.land(x); return (z and z['mid'],z and z['end']-z['mid'],z and z['fall'],round(9*max(0,-clarity(x,j[1])-.09),2) if j[2]==0 else 0.,voiceprint(x),len(x)/SR)
     except Exception: return None
-def recheck(r,c):
-    if c: r['mid'],r['end'],r['fall']=c[:3]; r['husk']=0. if 'clear' in r else c[3]
+def typical(L):   # L: (mood, voice print, seconds) -> what he sounds like in each mood, and how close a take of a given length usually comes
+    V={}
+    for m in (0,1,2):
+        Q=[(e,n) for q,e,n in L if q==m and e is not None and n>.25]; G=[e for e,n in Q if n>1.1]
+        if len(G)<20: continue
+        C=np.mean(G,0); C/=np.linalg.norm(C); w=np.linalg.lstsq(np.array([[1,np.log(n)] for _,n in Q]),np.array([float(e@C) for e,_ in Q]),rcond=None)[0]; V[str(m)]=dict(c=[round(float(q),5) for q in C],w=[float(q) for q in w])
+    return V
+def recheck(r,c,mood=0,V=None):
+    if not c: return
+    r['mid'],r['end'],r['fall']=c[:3]; r['husk']=0. if 'clear' in r else c[3]; v=(V or {}).get(str(mood))
+    if v and c[4] is not None: r['like']=round(float(c[4]@np.array(v['c'],np.float32))-v['w'][0]-v['w'][1]*np.log(max(.25,c[5])),3); r['husk']=round(r['husk']+8*max(0,-r['like']-.075),2)   # doesn't sound like himself
 def after(r,text,mood):   # how good a take will be once its level has been evened out
     m=r.get('mid'); d=0 if m is None else max(-1.8,min(1.8,want(text,mood)-m)); return round(mark(dict(r,mid=m if m is None else m+d),text,mood)+.22*abs(d)+r.get('husk',0)+(.9 if r.get('nm') is None and NAME.match(text) else 0),2)   # (a name at the end that nobody has listened to for its loudness counts less)
 def ride(x,mood):   # a booth rides the level: a last word that trails off ("Touchdown, Jaguars") comes up to meet the first one. Breath and silence stay where they are
@@ -107,6 +124,7 @@ def one(j):
     e=lameenc.Encoder(); e.set_bit_rate(kb); e.set_in_sample_rate(SR); e.set_channels(1); e.set_quality(2); e.silence(); return bytes(e.encode((np.clip(x,-1,1)*32767).astype('<i2').tobytes()))+bytes(e.flush()),round(len(x)/SR*1000),z and [round(z['mid'],1),round(z['end']-z['mid'],1),round(z['fall'],1)]
 end=lambda t:2 if t.endswith('...') else 1 if t.rstrip()[-1] in '.!?' else 0
 def build(out,*got):
+    os.makedirs(out,exist_ok=True)
     B=json.load(open('lab/bank.json')); PK=json.load(open('lab/packs.json')); core=set(json.load(open('lab/core.json'))); C=json.load(open('lab/say_cfg.json')); R={}
     A=[]
     for g in got:
@@ -115,7 +133,9 @@ def build(out,*got):
                 r['path']='%s/%05d.flac'%(g,r['i']); b=B[r['i']]
                 if b[0]==r['k'] and r.get('y',b[1]) in (b[5] or b[1],b[1]) and os.path.exists(r['path']): A.append(r)   # (not the ones recorded before the words changed)
     with ProcessPoolExecutor() as ex:
-        for r,c in zip(A,ex.map(check,[(r['path'],B[r['i']][1],B[r['i']][2]) for r in A],chunksize=32)): recheck(r,c)
+        Q=list(ex.map(check,[(r['path'],B[r['i']][1],B[r['i']][2]) for r in A],chunksize=32))
+    V=typical([(B[r['i']][2],c[4],c[5]) for r,c in zip(A,Q) if c]); json.dump(V,open(out+'/voice.json','w'))
+    for r,c in zip(A,Q): recheck(r,c,B[r['i']][2],V)
     for r in A:
         b=B[r['i']]; o=R.get(r['k']); r['m']=after(r,b[1],b[2])
         if o is None or r['m']<o['m']: R[r['k']]=r
