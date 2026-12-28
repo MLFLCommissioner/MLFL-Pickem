@@ -2,7 +2,7 @@
 # (sentences come down at the end but not like a stone, and the calm lines all sit at the same level).
 import re
 SHUT=r'(six|eight|it|up|out|back|short|left|right|snap|flag|kick|stop)[.!]$'
-def tone(mid,mood): return 0 if mid is None else (.95 if mood==0 else .5)*max(0,abs(mid-(4.9,8.4,14.4)[mood])-(1.25 if mood==0 else 2.2))
+def tone(mid,mood): return 0 if mid is None else (2.2 if mood==0 else .6)*max(0,abs(mid-(5.,8.8,14.6)[mood])-(1.2 if mood==0 else 2.2))
 def close(text,mood,end,fall):
     t=text.strip(); f=fall or 0
     if t[-1] not in '.!' or t.endswith('...'):
