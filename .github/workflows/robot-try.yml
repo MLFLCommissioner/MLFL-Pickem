@@ -1,0 +1,70 @@
+# A try-out of the robot that teaches the announcer new names. It works on a copy; the site isn't touched. Temporary: this branch is deleted afterwards.
+name: Voice lab, robot try-out
+
+on:
+  push:
+    branches: [voice-lab]
+    paths: ['robot/try.json']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voice-robot-try
+  cancel-in-progress: false
+
+jobs:
+  names:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 150
+    env:
+      PYTHONUNBUFFERED: 1
+      HF_HUB_DISABLE_PROGRESS_BARS: 1
+      DNNL_DEFAULT_FPMATH_MODE: BF16
+      THP_MEM_ALLOC_ENABLE: 1
+      LRU_CACHE_CAPACITY: 1024
+      MAX_NEW: '14'
+      MINUTES: '30'
+      EARS: /tmp/ears/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: lab
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Who's new?
+        id: look
+        working-directory: site
+        run: cp -r ../lab/robot/scripts/voice scripts/voice && python scripts/voice/new.py /tmp/list.json
+      - uses: actions/cache@v4
+        if: steps.look.outputs.record != '0'
+        with:
+          path: |
+            /tmp/vox
+            /tmp/ears
+          key: announcer-v1
+      - name: Get the recording programs
+        if: steps.look.outputs.record != '0'
+        run: |
+          pip install -q uv
+          uv pip install --system -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          uv pip install --system -q --no-deps voxcpm==2.0.3
+          uv pip install --system -q 'transformers<5' einops inflect addict huggingface-hub pydantic tqdm simplejson sortedcontainers soundfile librosa safetensors 'modelscope>=1.22' wetext argbind 'numpy<2.3' scipy sherpa-onnx swift-f0 onnxruntime lameenc
+          mkdir -p /tmp/ears; [ -s $EARS/tokens.txt ] || curl -sSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$(basename $EARS).tar.bz2 | tar xj -C /tmp/ears
+      - name: Record them
+        if: steps.look.outputs.record != '0'
+        working-directory: site
+        run: python scripts/voice/record.py /tmp/list.json /tmp/new && python scripts/voice/pack.py /tmp/new
+      - name: Save them (on this branch only)
+        working-directory: lab
+        run: |
+          mkdir -p lab/out/robot && cp /tmp/list.json lab/out/robot/asked.json && cp /tmp/new/done.json lab/out/robot/ && cp ../site/av/list.json ../site/av/x-*.bin lab/out/robot/
+          git config user.name "MLFL voice lab"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lab/out/robot; git commit -q -m "robot try-out"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; git rebase --abort 2>/dev/null || true; sleep $((i*7)); done; exit 1
