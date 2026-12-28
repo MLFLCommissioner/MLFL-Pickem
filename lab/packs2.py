@@ -33,21 +33,28 @@ def finish(x,text):   # how a phrase ends: a last "t", "p" or "k" is barely let 
         voiceless=bool(re.search(r'(x|ss|ce|[tpkf]e?s)$',w)) or w in('us','this','his','yes','plus','thomas'); hs=[i for i in range(e,n) if H[i]>-7 and L[i]>-36]
         if len(hs)>6:
             a,b=hs[0],hs[-1]; lv=float(np.percentile(L[a:b+1],80)); aim=-10. if voiceless else -14.; most=.17 if voiceless else .115; k=10**(min(0.,aim-lv)/20); i0,i1=at(a)-60,at(b); m=int(.012*SR); g[i0:]=k; q=max(0,i0-m); g[q:i0]=np.linspace(1,k,i0-q)
-            if (b-a)*.0025>most: f0=i0+int(most*.55*SR); f1=min(len(x),i0+int((most+.045)*SR)); g[f0:f1]*=np.cos(np.linspace(0,np.pi/2,f1-f0))**1.5; g[f1:]=0; x=(x*g)[:f1+int(.01*SR)]; return x
+            if (b-a)*.0025>most: f0=min(len(x)-2,i0+int(most*.55*SR)); f1=max(f0+1,min(len(x),i0+int((most+.045)*SR))); g[f0:f1]*=np.cos(np.linspace(0,np.pi/2,f1-f0))**1.5; g[f1:]=0; x=(x*g)[:f1+int(.01*SR)]; return x
     elif re.search(r'(t|p|k|ck|ke|te|pe|ght)$',w):
         gap=next((i for i in range(e,n-6) if (L[i:i+6]<-27).all()),None)
         if gap is not None:
             u=next((i for i in range(gap+4,n) if L[i]>-30),None)
             if u is not None:
-                pk=float(L[u:].max()); k=10**(min(0.,-25-pk)/20); i0=max(0,at(u)-150); g[i0:]=k; f0=i0+int(.022*SR); f1=min(len(x),f0+int(.05*SR)); g[f0:f1]*=np.cos(np.linspace(0,np.pi/2,f1-f0))**1.5; g[f1:]=0; x=(x*g)[:f1+int(.01*SR)]; return x
+                pk=float(L[u:].max()); k=10**(min(0.,-25-pk)/20); i0=max(0,at(u)-150); g[i0:]=k; f0=min(len(x)-2,i0+int(.022*SR)); f1=max(f0+1,min(len(x),f0+int(.05*SR))); g[f0:f1]*=np.cos(np.linspace(0,np.pi/2,f1-f0))**1.5; g[f1:]=0; x=(x*g)[:f1+int(.01*SR)]; return x
         else:
             hs=[i for i in range(e,n) if H[i]>-9 and L[i]>-34]
             if len(hs)>4: a=hs[0]; pk=float(L[a:].max()); k=10**(min(0.,-20-pk)/20); i0=at(a)-60; m=int(.006*SR); g[i0:]=k; q=max(0,i0-m); g[q:i0]=np.linspace(1,k,i0-q)
     return x*g
+def tidy(x,text):
+    for f in (lambda y:start(y,text),soft,lambda y:finish(y,text)):
+        try:
+            y=f(x)
+            if len(y)>len(x)*.4 and np.isfinite(y).all(): x=y
+        except Exception as e: print('!!',text,repr(e)[:80])
+    return x
 def one(j):
     p,mood,kb,rate,text=j; a,sr=sf.read(p,dtype='float64'); x=ss.sosfilt(ss.butter(2,58,'high',fs=sr,output='sos'),a); x=ss.resample_poly(x,1,2) if sr==48000 else ss.resample_poly(x,SR,sr); t,L=level(x); top=np.percentile(L,96); k=np.where(L>top-36)[0]
     if len(k)<4: return b'',0
-    s=max(0,int((t[k[0]]-.018)*SR)); e=min(len(x),int((t[k[-1]]+.07)*SR)); x=x[s:e].copy(); lo=.057; x=pace(x,max(.86,rate/lo) if rate and rate<lo else 1.); x=finish(soft(start(x,text)),text); n=int(.03*SR); en=np.sqrt(np.convolve(x*x,np.ones(n)/n,'same')); r=np.sqrt((x*x)[en>np.percentile(en,95)*.3].mean()); x*=LEV[mood]/r
+    s=max(0,int((t[k[0]]-.018)*SR)); e=min(len(x),int((t[k[-1]]+.07)*SR)); x=x[s:e].copy(); lo=.0605; x=pace(x,max(.87,rate/lo) if rate and rate<lo else 1.); x=tidy(x,text); n=int(.03*SR); en=np.sqrt(np.convolve(x*x,np.ones(n)/n,'same')); r=np.sqrt((x*x)[en>np.percentile(en,95)*.3].mean()); x*=LEV[mood]/r
     # the loud parts held in a little, the way a broadcast booth does
     g=np.sqrt(ss.lfilter(*ss.butter(1,14/(SR/2)),x*x).clip(1e-10)); x*=np.minimum(1,(LEV[mood]*1.1/g))**.3; f=int(.005*SR); q=min(len(x)//4,int(.045*SR)); x[:f]*=np.linspace(0,1,f); x[-q:]*=np.cos(np.linspace(0,np.pi/2,q))**2; x=np.tanh(x*1.15)/1.15
     e=lameenc.Encoder(); e.set_bit_rate(kb); e.set_in_sample_rate(SR); e.set_channels(1); e.set_quality(2); e.silence(); return bytes(e.encode((np.clip(x,-1,1)*32767).astype('<i2').tobytes()))+bytes(e.flush()),round(len(x)/SR*1000)
