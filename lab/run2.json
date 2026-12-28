@@ -1,1 +1,1 @@
-{"name":"k9","runs":[]}
+{"name": "k10", "runs": ["say-K10_1of2@arm", "say-K10_2of2@arm"]}
