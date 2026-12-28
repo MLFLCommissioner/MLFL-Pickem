@@ -6,8 +6,25 @@
 // Play rating (0 to about 10): how far the ball went, touchdowns, turnovers, long field goals, and above all how much
 // the play swung the chance of winning (ESPN's win probability), with a bump for close games late.
 export function loadSiteCode(html) {
-  const grab = (name) => { const i = html.indexOf('function ' + name + '('); const j = html.indexOf('\n}\n', i); return html.slice(i, j + 2); };
-  const { pbpBuild } = new Function(['playClean', 'gwLate', 'patResult', 'patFrom', 'gaPts', 'isW16', 'pbpBuild'].map(grab).join('\n') + ';return {pbpBuild};')();
+  // One function out of the page: up to the first closing brace at the end of a line that makes it a whole function.
+  const grab = (name) => {
+    const i = html.indexOf('function ' + name + '(');
+    for (let k = i < 0 ? -1 : html.indexOf('}\n', i); k > 0; k = html.indexOf('}\n', k + 1)) { const s = html.slice(i, k + 1); try { new Function(s); return s; } catch (e) {} }
+    return '';
+  };
+  // The play reader and the small functions it uses. One that's been added to the page since is found and picked up on its own.
+  const names = ['playClean', 'gwLate', 'patResult', 'patFrom', 'gaPts', 'isW16', 'isW17', 'lbBox', 'pbpBuild'].filter((n) => html.includes('function ' + n + '('));
+  const make = () => new Function(names.map(grab).join('\n') + ';return {pbpBuild};')().pbpBuild;
+  let read = make();
+  const pbpBuild = (...args) => {
+    for (;;) {
+      try { return read(...args); } catch (e) {
+        const m = String((e && e.message) || '').match(/^([A-Za-z_$][\w$]*) is not defined$/);
+        if (!m || names.includes(m[1]) || !html.includes('function ' + m[1] + '(')) throw e;
+        names.unshift(m[1]); read = make();
+      }
+    }
+  };
   const a = html.indexOf('// Every made field goal'), b = html.indexOf('function boxView(');
   const { boxStats, fgPlays } = new Function(html.slice(a, b) + ';return {boxStats,fgPlays};')();
   return { pbpBuild, boxStats, fgPlays };

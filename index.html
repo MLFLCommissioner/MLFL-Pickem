@@ -5386,6 +5386,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[930,'2026-12-28','Ratings: small tune-ups to yards, interceptions and pass breakups, starting in Week 17'],
 [929,'2026-12-28','Player stats: a defender\'s fumble recoveries and forced fumbles now show in his line'],
 [928,'2026-12-28','Small fixes behind the scenes.'],
 [927,'2026-12-28','Small fixes behind the scenes.'],
@@ -5660,6 +5661,12 @@ function gaPts(q,ck){
 function isW16(at){
   return Date.parse(at||'')>=Date.parse('2026-12-23T12:00:00Z');
 }
+// Week 17 on: a yard run or caught is worth 0.0345 (Douglas's 8 catches for 180, Week 16: 6.22, with no TD in it), an interception 2.50 (M. Brown: 2.46 and 2.54),
+// and a pass broken up depends on the down: about 0.21 on 1st, 0.32 on 2nd (M. Brown: 0.33 and 0.32), 0.53 on 3rd, 0.63 on 4th.
+function isW17(at){
+  return Date.parse(at||'')>=Date.parse('2026-12-30T12:00:00Z');
+}
+const PD_DN=[0.38,0.21,0.32,0.53,0.63];
 function fgPlays(j,tid){try{
   const cs=(((j.header&&j.header.competitions)||[])[0]||{}).competitors||[],me=cs.find(c=>String((c.team&&c.team.id)||c.id||'')===String(tid));if(!me)return [];
   const home=me.homeAway==='home',sp=(j.scoringPlays||[]).map(p=>({p,m:Number(home?p.homeScore:p.awayScore)||0,t:Number(home?p.awayScore:p.homeScore)||0}));
@@ -5711,8 +5718,8 @@ function fgPlays(j,tid){try{
   // Passes this team's defenders broke up on 3rd and 4th down (the name in brackets after "pass incomplete"): Real pays more for them,
   // about 0.53 on 3rd down and 0.69 on 4th (Hunter and Hines-Allen, Week 14) against 0.38 on other downs.
   out.pdd={};try{const tid2=String((me.team&&me.team.id)||'');((j.drives&&j.drives.previous)||[]).concat((j.drives&&j.drives.current)?[j.drives.current]:[]).forEach(d=>{if(!tid2||String((d.team&&d.team.id)||'')===tid2)return;((d&&d.plays)||[]).forEach(p=>{
-    const t=ptx(p),dn=Number((p.start&&p.start.down)||0);if(dn<3||!/pass incomplete/i.test(t)||/NO PLAY|Penalty/i.test(t))return;const m=t.match(/pass incomplete[^(]*\(([^)]+)\)/i);if(!m)return;
-    m[1].split(/[;,]/).forEach(n=>{const k=nmKey(n.trim());if(!k)return;const o=out.pdd[k]||(out.pdd[k]={d3:0,d4:0});o[dn>=4?'d4':'d3']++;});});});}catch(e){}
+    const t=ptx(p),dn=Number((p.start&&p.start.down)||0);if(dn<1||!/pass incomplete/i.test(t)||/NO PLAY|Penalty/i.test(t))return;const m=t.match(/pass incomplete[^(]*\(([^)]+)\)/i);if(!m)return;
+    m[1].split(/[;,]/).forEach(n=>{const k=nmKey(n.trim());if(!k)return;const o=out.pdd[k]||(out.pdd[k]={d1:0,d2:0,d3:0,d4:0});o['d'+Math.min(4,dn)]++;});});});}catch(e){}
   // Sacks on 4th down pay about 0.22 more (C. Jones, Week 15: 1.19 on 2nd, 1.23 on 3rd, 1.43 on 4th); a split sack splits it.
   // A catch and lateral: Real gives the catcher all the yards (Hollins' 11-yarder, Week 15) and the man he pitched it to none.
   // A missed field goal from way out costs less: 0.72 from 68 yards (Tucker, Week 15) against 1.0 from normal range (slides from 55 on).
@@ -5772,7 +5779,7 @@ function boxStats(bx,pos,fgs){
   // Week 14 of 2026 on: the formulas below were refitted to Real's per-play breakdowns of Week 14's top 10 (NEWR).
   const NEWR=(()=>{const at=Date.parse((fgs&&fgs.at)||'');return isFinite(at)&&at>=Date.parse('2026-12-09T00:00:00Z');})();
   // Fixes from Week 14's misses (Highsmith, Lawrence) only count from Week 15 on, so Week 14's ratings stay as they were.
-  const W16=isW16(fgs&&fgs.at),W15=(()=>{const at=Date.parse((fgs&&fgs.at)||'');return isFinite(at)&&at>=Date.parse('2026-12-16T12:00:00Z');})();
+  const W17=isW17(fgs&&fgs.at),YD=W17?0.0345:0.035,PICK=W17?2.5:2.53,W16=isW16(fgs&&fgs.at),W15=(()=>{const at=Date.parse((fgs&&fgs.at)||'');return isFinite(at)&&at>=Date.parse('2026-12-16T12:00:00Z');})();
   // Yards on a player's own scoring plays of one kind ("Zyon McCollum 67 Yd Fumble Return (...)"), from ESPN's scoring plays.
   const ownTdYds=(p,re)=>{const full=String((p&&p.full)||'').toLowerCase().replace(/[.']/g,'');let tot=0,c=0,ez=0;if(!full)return {tot,c,ez};
     (fgs||[]).forEach(f=>{if(!f||!f.td)return;const t=String(f.tx||'').toLowerCase().replace(/[.']/g,''),m=t.match(/^(.+?)\s(\d+)\s*(?:yd|yard)/);
@@ -5861,9 +5868,9 @@ function boxStats(bx,pos,fgs){
         // nothing for attempts or sacks, game-winning TD 0.82 (run or catch) and 0.86 for throwing one.
         const tdy=o.ptd?tdPassYds(x.p,o.ptd):0,p6=Math.min(o.int||0,((fgs&&fgs.p6)||{})[nmKey(x.p.name)]||((fgs&&fgs.p6)||{})[nmKey(x.p.full)]||0);
         pts=add(x,o.py+' passing yds',o.py*0.012)+add(x,o.ptd+' passing TD',o.ptd*0.43+tdy*0.0065)+add(x,(o.int-p6)+' INT thrown'+(p6?' (not counting '+p6+' pick six'+(p6>1?'es':'')+')':''),-(o.int-p6)*0.77)+(()=>{const I=W15&&fgs&&fgs.inc34;if(!I)return add(x,Math.max(0,(o.att||0)-(o.cmp||0))+' incompletions',-Math.max(0,(o.att||0)-(o.cmp||0))*0.015);const n=I[nmKey(x.p.name)]??I[nmKey(x.p.full)]??0;return add(x,n+' incompletions on 3rd or 4th down',-n*0.06);})()
-          +add(x,(o.ry||0)+' rushing yds',(o.ry||0)*0.012)+(()=>{const K=W15&&fgs&&fgs.kn,z=K&&(K[nmKey(x.p.name)]||K[nmKey(x.p.full)]);return z?add(x,z.n+' kneel'+(z.n>1?'s':'')+' (yards not counted)',-z.y*0.012-z.n*0.01):0;})()+add(x,(o.rtd||0)+' rushing TD',(o.rtd||0)*0.54+(W15&&o.rtd?ownTdYds(x.p,/\brush\b/).tot*0.0139:0))+add(x,(o.wy||0)+' receiving yds',(o.wy||0)*0.035)+add(x,(o.wtd||0)+' receiving TD',(o.wtd||0)*0.8)
+          +add(x,(o.ry||0)+' rushing yds',(o.ry||0)*0.012)+(()=>{const K=W15&&fgs&&fgs.kn,z=K&&(K[nmKey(x.p.name)]||K[nmKey(x.p.full)]);return z?add(x,z.n+' kneel'+(z.n>1?'s':'')+' (yards not counted)',-z.y*0.012-z.n*0.01):0;})()+add(x,(o.rtd||0)+' rushing TD',(o.rtd||0)*0.54+(W15&&o.rtd?ownTdYds(x.p,/\brush\b/).tot*0.0139:0))+add(x,(o.wy||0)+' receiving yds',(o.wy||0)*YD)+add(x,(o.wtd||0)+' receiving TD',(o.wtd||0)*0.8)
           +add(x,'Game-winning TD',((x.p.gw&&x.p.gw.o)||0)*0.82)+add(x,'Game-winning TD pass',((x.p.gw&&x.p.gw.p)||0)*(W15?0.65:0.86))+add(x,'Go-ahead or tying TD',(x.p.gaO||0)*0.67)+add(x,'Go-ahead or tying TD pass',(x.p.gaP||0)*0.5)+twoPt(x)+add(x,(o.fl||0)+' fumbles lost',-(o.fl||0)*0.36);
-        pts+=sitAdj(x,o.py*0.012+o.ptd*0.43+tdy*0.0065+(o.ry||0)*0.012+(o.rtd||0)*0.54+(o.wy||0)*0.035+(o.wtd||0)*0.8);
+        pts+=sitAdj(x,o.py*0.012+o.ptd*0.43+tdy*0.0065+(o.ry||0)*0.012+(o.rtd||0)*0.54+(o.wy||0)*YD+(o.wtd||0)*0.8);
         x.pts=pts;x.r=Math.max(0,Math.round(pts*10)/10);x.rx=Math.max(0,pts);return;}
       pts=add(x,o.py+' passing yds',o.py*0.0109)+add(x,o.att+' passes',o.att*0.0098)+add(x,o.ptd+' passing TD',o.ptd*0.52)+add(x,o.int+' INT thrown',-o.int*0.76)
         +add(x,(o.ry||0)+' rushing yds',(o.ry||0)*0.0095)+add(x,(o.rtd||0)+' rushing TD',(o.rtd||0)*0.46)+add(x,(o.wy||0)+' receiving yds',(o.wy||0)*0.012)+add(x,(o.wtd||0)+' receiving TD',(o.wtd||0)*0.5)
@@ -5874,12 +5881,12 @@ function boxStats(bx,pos,fgs){
     // and a game-winning TD 1.27. Fitted to Real's per-play numbers and about 65 Real ratings.
     if(o.att)pts+=add(x,o.py+' passing yds',o.py*0.0109)+add(x,o.ptd+' passing TD',o.ptd*0.52)+add(x,o.int+' INT thrown',-o.int*0.76);
     // Refit (Week 14): Real gives runs and catches the same 0.035 a yard and 0.80 a TD.
-    if(o.car)pts+=add(x,o.ry+' rushing yds',o.ry*(NEWR?0.035:0.0356))+add(x,o.rtd+' rushing TD',o.rtd*(NEWR?0.8:0.72));
-    if(o.rec||o.tgt)pts+=add(x,o.wy+' receiving yds',o.wy*(NEWR?0.035:0.0328))+add(x,o.wtd+' receiving TD',o.wtd*(NEWR?0.8:0.82));
+    if(o.car)pts+=add(x,o.ry+' rushing yds',o.ry*(NEWR?YD:0.0356))+add(x,o.rtd+' rushing TD',o.rtd*(NEWR?0.8:0.72));
+    if(o.rec||o.tgt)pts+=add(x,o.wy+' receiving yds',o.wy*(NEWR?YD:0.0328))+add(x,o.wtd+' receiving TD',o.wtd*(NEWR?0.8:0.82));
     pts+=add(x,'Game-winning TD',((x.p.gw&&x.p.gw.o)||0)*GW_PTS.o)+add(x,'Go-ahead or tying TD',(x.p.gaO||0))+add(x,'Go-ahead or tying TD pass',(x.p.gaP||0)*0.5);
     pts+=twoPt(x);
-    {const L=W15&&fgs&&fgs.lat,n=L&&(L[nmKey(x.p.name)]||L[nmKey(x.p.full)]);if(n)pts+=add(x,n>0?'Yards after his lateral':'Yards off a lateral (go to the catcher)',n*0.035);}
-    if(NEWR)pts+=sitAdj(x,(o.ry||0)*0.035+(o.rtd||0)*0.8+(o.wy||0)*0.035+(o.wtd||0)*0.8);
+    {const L=W15&&fgs&&fgs.lat,n=L&&(L[nmKey(x.p.name)]||L[nmKey(x.p.full)]);if(n)pts+=add(x,n>0?'Yards after his lateral':'Yards off a lateral (go to the catcher)',n*YD);}
+    if(NEWR)pts+=sitAdj(x,(o.ry||0)*YD+(o.rtd||0)*0.8+(o.wy||0)*YD+(o.wtd||0)*0.8);
     pts+=add(x,(o.fl||0)+' fumbles lost',-(o.fl||0)*(W16?0.45:0.6)); // Week 16 on: 0.45 (Bryant's on an 8-yard catch: -0.17 in all)
     x.pts=pts;x.r=Math.max(0,Math.round(pts*10)/10);x.rx=Math.max(0,pts);});
   // Defense, like Real: each play adds its own value straight onto the rating (fitted to Real's per-play numbers).
@@ -5899,10 +5906,10 @@ function boxStats(bx,pos,fgs){
       // (Week 15+: a full sack always has its TFL. ESPN leaves it off a sack for no loss; Real still paid Ponder the full 1.2. On top of any other TFL he has: Parsons, Week 16.)
       const pts=add(x,solo+' solo tackles',solo*0.2)+add(x,tfl+' TFL',tfl*0.4)+add(x,sk+' sacks',full*(W16?0.685:0.61)+half*1.2) // Week 16 on: 1.29 for a full sack in all (Parsons: 1.30, and 2.68 with a strip)
         
-        +add(x,Math.max(0,(d.pd||0)-it)+' passes defended',Math.max(0,(d.pd||0)-it)*0.38)+(()=>{const Q=W15&&fgs&&fgs.pdd,z=Q&&(Q[nmKey(x.p.name)]||Q[nmKey(x.p.full)]);if(!z)return 0;const n=Math.max(0,(d.pd||0)-it),d4=Math.min(n,z.d4),d3=Math.min(n-d4,z.d3);return add(x,'Pass breakups on 3rd or 4th down',d3*0.15+d4*0.31);})()+(()=>{const K=W15&&fgs&&fgs.sk4,n=K&&(K[nmKey(x.p.name)]||K[nmKey(x.p.full)]);return n&&sk?add(x,'Sack on 4th down',n*0.22):0;})()+add(x,it+' INT',it*2.53)+add(x,ffn+' forced fumble'+(ffn===1?'':'s'),ffn*1.4)
+        +(W17?0:add(x,Math.max(0,(d.pd||0)-it)+' passes defended',Math.max(0,(d.pd||0)-it)*0.38))+(()=>{const Q=W15&&fgs&&fgs.pdd,z=Q&&(Q[nmKey(x.p.name)]||Q[nmKey(x.p.full)])||(W17?{d1:0,d2:0,d3:0,d4:0}:null);if(!z)return 0;const n=Math.max(0,(d.pd||0)-it),d4=Math.min(n,z.d4),d3=Math.min(n-d4,z.d3);if(W17){const d2=Math.min(n-d4-d3,z.d2),d1=Math.min(n-d4-d3-d2,z.d1);return add(x,n+' passes defended'+(d3+d4?' ('+(d3+d4)+' on 3rd or 4th down)':''),d1*PD_DN[1]+d2*PD_DN[2]+d3*PD_DN[3]+d4*PD_DN[4]+(n-d1-d2-d3-d4)*PD_DN[0]);}return add(x,'Pass breakups on 3rd or 4th down',d3*0.15+d4*0.31);})()+(()=>{const K=W15&&fgs&&fgs.sk4,n=K&&(K[nmKey(x.p.name)]||K[nmKey(x.p.full)]);return n&&sk?add(x,'Sack on 4th down',n*0.22):0;})()+add(x,it+' INT',it*PICK)+add(x,ffn+' forced fumble'+(ffn===1?'':'s'),ffn*1.4)
         +(()=>{const own=W15&&fgs&&fgs.ownfr?Math.min(d.fr||0,fgs.ownfr[nmKey(x.p.name)]||fgs.ownfr[nmKey(x.p.full)]||0):0;return add(x,'Fumble recovered',Math.max((d.fr||0)-own,ftd-(g.b||0)-(W15?ownTdYds(x.p,/blocked/).c:0),0)*1.95)+add(x,'Own fumble recovered',own*1.18);})()+add(x,'Defensive TD',itd*(W15?1.36:1.8)+(()=>{const n=Math.max(0,tds-itd);if(!n)return 0;const r=ownTdYds(x.p,/fumble|return/),ez=r.ez||0;return Math.max(0,n-ez)*1.8+(r.c?r.tot:n*30)*0.015;})())
         +add(x,'Game-winning TD',(g.d||0)*GW_PTS.d+(g.f||0)*GW_PTS.f+(g.b||0)*(tds?GW_PTS.b:GW_PTS.bn))
-        +sitAdjD(x,it*2.53+full*1.21+half*1.2);
+        +sitAdjD(x,it*PICK+full*1.21+half*1.2);
       // Week 15 on: a pick six adds 1.36 to the interception (Reed's 32-yarder: 3.89 in all).
       // Week 15 on: a kicker's tackles add nothing (Tucker's two at KC, Week 15).
       if(W15&&(x.p.s.fga||x.p.s.xpa)&&!it&&!sk&&!tds&&!(d.fr>0)&&!ffn){x.parts=[];x.pts=0;x.r=0;x.rx=0;return;}
@@ -5930,7 +5937,7 @@ function boxStats(bx,pos,fgs){
     // Ordinary return yards are worth nothing (Week 15+): E. Johnson, Larison, Kiner, K. Williams and M. Jones (NE at KC) all match Real without them.
     const rtn=(t.krt||0)+(t.prt||0),RY=W15?0:0.008;
     if(NEWR&&rtn){const r=ownTdYds(x.p,/punt return|kick(?:off)? return/),ty=r.c?r.tot:rtn*Math.max(t.krl||0,t.prl||0,30),gw=x.p.gw?(x.p.gw.s||0)+(x.p.gw.k||0):0;
-      kr+=add(x,'Return TD ('+ty+' yds)',ty*0.035+rtn*0.8)+add(x,'Game-winning return TD',gw*1.22);
+      kr+=add(x,'Return TD ('+ty+' yds)',ty*YD+rtn*0.8)+add(x,'Game-winning return TD',gw*1.22);
       pts+=add(x,Math.max(0,(t.kry||0)+(t.pry||0)-ty)+' other return yds',Math.max(0,(t.kry||0)+(t.pry||0)-ty)*RY);}
     else pts+=add(x,((t.kry||0)+(t.pry||0))+' return yds',((t.kry||0)+(t.pry||0))*RY)+add(x,'Return TD',rtn*7.3)+add(x,'Game-winning TD',x.p.gw?(x.p.gw.s||0)*GW_PTS.s+(x.p.gw.k||0)*GW_PTS.k:0);x.pts=pts;x.r=Math.max(0,Math.round((rate(pts,12.5)+kr)*10)/10);x.rx=Math.max(0,(pts<=0?0:10*(1-Math.exp(-Math.pow(pts/12.5,1.28))))+kr);});
   // Like Real, a huge game can go past 10 (kept under 15 so an odd stat line can't run away). Tying or breaking an NFL single-game record still gets the Record badge.
@@ -5950,14 +5957,14 @@ function boxStats(bx,pos,fgs){
   if(W15)Object.values(all).forEach(g=>{const p=g[0][1].p,o=p.o,d=p.d,t=p.s,gw=p.gw||{},qb=o.att>=5,L=[0];
     const lng=c=>{const q=(p.raw||[]).find(z=>z.cat===c);if(!q)return 0;const i=q.labels.findIndex(l=>/^LONG$/i.test(l));return i<0?0:num(q.stats[i]);};
     const full=String(p.full||'').toLowerCase().replace(/[.']/g,'');
-    L.push(lng('rushing')*(qb?0.012:0.035),lng('receiving')*0.035);
+    L.push(lng('rushing')*(qb?0.012:YD),lng('receiving')*YD);
     (fgs||[]).forEach(f=>{if(!f||!f.td||!full)return;const tx=String(f.tx||'').toLowerCase().replace(/[.']/g,''),m=tx.match(/^(.+?)\s(\d+)\s*(?:yd|yard)/);if(!m)return;const y=Number(m[2]),pf=(tx.match(/pass from ([^(]+)/)||[])[1];
       if(pf&&pf.trim()===full)L.push(y*0.0185+0.43+(f.gw?0.65:0)+(f.ga||0)*0.5);
       if(m[1].trim()!==full)return;
-      if(/interception/.test(tx))L.push(2.53+1.36);else if(/fumble/.test(tx))L.push(1.95+1.8+y*0.015);
-      else L.push(qb&&!pf?y*0.0259+0.54+(f.gw?0.82:0)+(f.ga||0)*0.67:y*0.035+0.8+(f.gw?GW_PTS.o:0)+(f.ga||0));});
+      if(/interception/.test(tx))L.push(PICK+1.36);else if(/fumble/.test(tx))L.push(1.95+1.8+y*0.015);
+      else L.push(qb&&!pf?y*0.0259+0.54+(f.gw?0.82:0)+(f.ga||0)*0.67:y*YD+0.8+(f.gw?GW_PTS.o:0)+(f.ga||0));});
     const ff=ffCount(p);
-    if(d.int)L.push(2.53);if(d.fr)L.push(1.95);if(ff)L.push(1.4+(d.sk>=1?1.21:0));if(d.sk)L.push(d.sk>=1?(W16?1.285:1.21):1.2);if(d.pd>(d.int||0))L.push(0.38);if(d.tfl)L.push(0.6);if(d.solo)L.push(0.2);
+    if(d.int)L.push(PICK);if(d.fr)L.push(1.95);if(ff)L.push(1.4+(d.sk>=1?1.21:0));if(d.sk)L.push(d.sk>=1?(W16?1.285:1.21):1.2);if(d.pd>(d.int||0)){const z=W17&&fgs&&fgs.pdd&&(fgs.pdd[nmKey(p.name)]||fgs.pdd[nmKey(p.full)]);L.push(!z?0.38:z.d4?PD_DN[4]:z.d3?PD_DN[3]:z.d2?PD_DN[2]:z.d1?PD_DN[1]:0.38);}if(d.tfl)L.push(0.6);if(d.solo)L.push(0.2);
     (t.fgl||[]).forEach(y=>L.push((W16?0.575+0.0158*y:0.6+0.0152*y)+Math.max(0,y-50)*0.015));if(t.plg)L.push(t.plg*0.008);if(t.xpm)L.push(0.3);
     const bp=Math.round(Math.max(...L)*1000)/1000;g.forEach(([,x])=>{x.bp=bp;});});
   const byR=(x,y)=>y.r-x.r||y.k-x.k;off.sort(byR);def.sort(byR);spc.sort(byR);
@@ -6587,14 +6594,14 @@ function pbpBuild(j,rosters){
         const sy=s.ru+s.ry;
         return kind==='rec'?(s.td?s.td+' td, '+sy+' yd':sy+' yd, '+s.rec+' rec'):kind==='rush'?(s.td?s.td+' td, '+sy+' yd':sy+' yd, '+s.car+' car'):kind==='pass'?(s.td?s.td+' td, '+s.py+' yd':s.py+' yd, '+s.cmp+'/'+s.att):
           kind==='qbint'?s.it+' int':kind==='qbsk'?s.skd+' sack':kind==='def'?(s.int?s.int+' int':s.sk?s.sk+' sack':s.tkl+' tkl'):kind==='fg'?s.fgm+'/'+s.fga+' fg':kind==='punt'?s.pn+' punt'+(s.pn===1?'':'s'):kind==='ret'?s.ret+' ret yd':'';};
-      let m,val=null,primary=null;const w16=isW16(comp.date); // Week 16 on, each play shows exactly what the player's rating gets for it
+      let m,val=null,primary=null;const w16=isW16(comp.date),yd=isW17(comp.date)?0.0345:0.035; // Week 16 on, each play shows exactly what the player's rating gets for it
       const tk=()=>{if(noPlay)return;tacklers(t).forEach((n,i,a)=>{const x=who(n,def);if(!x)return;T(x).tkl++;if(i===0&&!P.people.some(q=>q.id===x.id)){x.role='def';x.line=line(x,'def');P.people.push(x);}});};
       if(pen)P.penAb=pen.team;if(!t&&pen){P.title='Penalty · '+pen.what;P.kind='pen';}
       else if((m=t.match(R('^N pass\\b.*?\\bINTERCEPTED by N'))) ){
         const qb=who(m[1],off),ib=who(m[2],def),ry=(t.slice(t.search(/INTERCEPTED by/i)).match(/\bfor (-?\d+) yards?/i)||[])[1];
         if(!noPlay){T(qb).att++;T(qb).it++;T(ib).int++;}
         P.title='Interception'+(ry&&Number(ry)>0?', '+ry+'-yd return':'');P.kind='to';
-        ib.line=line(ib,'def');qb.line=line(qb,'qbint');P.people.push(ib,qb);val=w16?2.53:2.45;primary=ib;P.ea=[[qb.id,1],[ib.id,-0.8]];
+        ib.line=line(ib,'def');qb.line=line(qb,'qbint');P.people.push(ib,qb);val=isW17(comp.date)?2.5:w16?2.53:2.45;primary=ib;P.ea=[[qb.id,1],[ib.id,-0.8]];
         if(td){P.title='Pick six, '+(ry||'')+'-yd interception return';P.kind='td';val+=w16?1.36:1.5;}
         // On the QB (a meatball sub) unless the play says the ball was tipped or bounced off someone, the QB was hit as he
         // threw (ESPN puts the hitter in [brackets]), or it was a
@@ -6614,7 +6621,7 @@ function pbpBuild(j,rosters){
         const qb=who(m[1],off),rc=who(m[2],off),g=y==null?0:y;
         if(!noPlay){T(qb).att++;T(qb).cmp++;T(qb).py+=g;T(rc).rec++;T(rc).ry+=g;if(td){T(rc).td++;T(qb).td++;}}
         P.title=(td?g+'-yd TD catch':g===0?'No-gain catch':g<0?g+'-yd catch':g+'-yd catch');P.kind=td?'td':'pass';
-        rc.line=line(rc,'rec');qb.line=line(qb,'pass');P.people.push(rc,qb);val=w16?0.035*g+(td?0.8:0):0.0328*g+(td?0.82:0);primary=rc;tk();P.ea=[[qb.id,0.6],[rc.id,0.6]];
+        rc.line=line(rc,'rec');qb.line=line(qb,'pass');P.people.push(rc,qb);val=w16?yd*g+(td?0.8:0):0.0328*g+(td?0.82:0);primary=rc;tk();P.ea=[[qb.id,0.6],[rc.id,0.6]];
       }
       else if((m=t.match(R('^N sacked\\b')))){
         const qb=who(m[1],off);if(!noPlay){T(qb).skd++;}
@@ -6675,7 +6682,7 @@ function pbpBuild(j,rosters){
         const r=who(m[1],off),g=y==null?0:y,kneel=/kneels/i.test(t);
         if(!noPlay){T(r).car++;T(r).ru+=g;if(td)T(r).td++;}
         P.title=kneel?'Kneel':td?g+'-yd TD run':g===0?'No gain':g+'-yd rush';P.kind=td?'td':'rush';
-        r.line=line(r,'rush');P.people.push(r);val=w16?(kneel?-0.01:qbs.has(r.id)?0.012*g+(td?0.54+0.0139*g:0):0.035*g+(td?0.8:0)):qbs.has(r.id)?0.0095*g+(td?0.46:0):0.0356*g+(td?0.72:0);primary=r;tk();P.ea=[[r.id,1]];
+        r.line=line(r,'rush');P.people.push(r);val=w16?(kneel?-0.01:qbs.has(r.id)?0.012*g+(td?0.54+0.0139*g:0):yd*g+(td?0.8:0)):qbs.has(r.id)?0.0095*g+(td?0.46:0):0.0356*g+(td?0.72:0);primary=r;tk();P.ea=[[r.id,1]];
       }
       else if((m=t.match(R('^N spiked')))){const qb=who(m[1],off);if(!noPlay)T(qb).att++;P.title='Spike';P.kind='inc';qb.line=line(qb,'pass');P.people.push(qb);val=0.0098;}
       else{P.title=(typeof playLine==='function'?playLine(tt,/TOUCHDOWN/i.test(t)?t:raw,null):'')||tt||'Play';P.kind='other';}
@@ -9903,7 +9910,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=929,SITE_UPDATED='2026-12-28',SITE_NOTE='Player stats: a defender\'s fumble recoveries and forced fumbles now show in his line';
+const SITE_VERSION=930,SITE_UPDATED='2026-12-28',SITE_NOTE='Ratings: small tune-ups to yards, interceptions and pass breakups, starting in Week 17';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
