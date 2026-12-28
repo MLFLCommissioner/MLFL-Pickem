@@ -1,8 +1,7 @@
 # Evens out every recording and makes the files the site plays: what every game needs (in two parts) and one file for each team.   packs2.py <out> <folders with recordings, later ones win when they're better>
 import os,sys,json,struct,glob,re,numpy as np,soundfile as sf,scipy.signal as ss,lameenc
 from concurrent.futures import ProcessPoolExecutor
-from fractions import Fraction
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from mark import mark
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from mark import mark,close; import swf; from pitch import move
 SR=24000; LEV={0:.135,1:.15,2:.17}
 def level(x,w=.015): n=int(w*SR); h=int(.005*SR); c=np.cumsum(np.concatenate([[0],x**2])); i=np.arange(0,len(x)-n,h); return i/SR+w/2,10*np.log10((c[i+n]-c[i])/n+1e-12)
 def pace(x,k):   # k<1 slower, k>1 faster, same pitch (small steps only): pieces of the voice are overlapped where they match best
@@ -46,12 +45,40 @@ def finish(x,text,big=False):   # how a phrase ends: a last "t", "p" or "k" is b
             hs=[i for i in range(e,n) if H[i]>-9 and L[i]>-34]
             if len(hs)>4: a=hs[0]; pk=float(L[a:].max()); k=10**(min(0.,-20-pk)/20); i0=at(a)-60; m=int(.006*SR); g[i0:]=k; q=max(0,i0-m); g[q:i0]=np.linspace(1,k,i0-q)
     return x*g
-LVL=(4.9,9.,14.7)
-def even(x,mood,mid):   # one tone from line to line: a line he said higher or lower than usual is moved a little toward it (more than half a step makes his whole voice sound bigger or smaller; those are recorded again instead)
-    if mid is None: return x,1.
-    d=max(-.5,min(.5,(LVL[mood]-mid)*.35))
-    if abs(d)<.12: return x,1.
-    f=Fraction(2**(-d/12)).limit_denominator(240); return ss.resample_poly(x,f.numerator,f.denominator),float(f)
+SHUT=re.compile(r'(six|eight|it|up|out|back|short|left|right|snap|flag|kick|stop)[.!]$',re.I)
+def want(text,mood):   # the level he talks at: the same from line to line, a touch higher where a sentence starts and a touch lower where it's finishing
+    t=text.strip(); return (5.,8.9,14.6)[mood] if mood else 5.+(.15 if t[0].isupper() or t[0]=='{' else 0)+(.15 if t.endswith(',') else -.1)
+def look(x):
+    t,f,c=swf.f0(x); n=int(.02*SR); e=np.sqrt(np.convolve(x*x,np.ones(n)/n,'same')); E=e[(t*SR).astype(int).clip(0,len(e)-1)]; ok=(c>.55)&(E>E.max()*.025); loud=E>E.max()*.06; return t,f,c,E,ok,float(c[loud].mean()) if loud.any() else 0.
+def voiced(f,c,E):   # where his voice is on: from the sure spots outward as long as the pitch goes on smoothly, and over a flicker in the middle of a word
+    f=f.copy(); v=(c>.5)&(E>E.max()*.015); u=(c>.18)&(E>E.max()*.02)
+    for r in (range(1,len(f)),range(len(f)-2,-1,-1)):
+        for i in r:
+            j=i-1 if r.step>0 else i+1
+            if not v[i] and u[i] and v[j] and abs(f[i]-f[j])<1.3: v[i]=True
+    i=np.flatnonzero(v)
+    for a,b in zip(i[:-1],i[1:]):
+        if 1<b-a<=4 and abs(f[a]-f[b])<3: f[a:b+1]=np.linspace(f[a],f[b],b-a+1); v[a:b]=True
+    return f,v
+def even(x,text,mood):
+    """One tone from line to line, and an ending that comes down like a person's: his pitch is moved a little where it's off (never the size of his voice).
+    Every version is measured again; it's only used when it came out closer and his voice stayed as clear as it was."""
+    t,f,c,E,ok,cl=look(x)
+    if ok.sum()<8: return x
+    f,v=voiced(f,c,E)
+    T=t[ok]; F=f[ok]; z=T>=T[-1]-.08; ramp=lambda y:(lambda q:q*q*(3-2*q))(np.clip((y-(T[-1]-.42))/.34,0,1)); q=ramp(T); w=text.strip(); W=want(text,mood)
+    def off(F,T,cl1): m=float(np.median(F)); h=F[T>=T[-1]-.5]; en=float(np.median(F[T>=T[-1]-.08])); return abs(m-W)+close(text,mood,en-m,float(np.percentile(h,95))-en)+5*max(0,cl-cl1-.03)
+    best=(off(F,T,cl),x); K=np.arange(-26,27,2)/10; k=float(min(K,key=lambda k:(lambda G:.4*abs(np.median(G)-max(min(np.median(G),W+1.8),W-1.8))+close(text,mood,float(np.median(G[z])-np.median(G)),float(np.percentile(G[T>=T[-1]-.5],95)-np.median(G[z]))))(F+k*q)+.2*abs(k)))
+    for k in {0.,k}:
+        d=W-float(np.median(F+k*q)); d=0. if abs(d)<.2 else max(-1.8,min(1.8,d))
+        if not d and not k: continue
+        y=move(x,SR,t,f,v,d+k*ramp(t)); t1,f1,c1,E1,ok1,cl1=look(y); g=ok&(c1>.25)&(np.abs(f1-f-d-k*ramp(t))<2.5)   # read at the same moments as before
+        if g.sum()<max(6,.75*ok.sum()) or not (g&(t>=T[-1]-.1)).any(): continue
+        s=off(f1[g],t[g],cl1)+.1+.04*abs(d)+.08*abs(k)
+        if s<best[0]: best=(s,y)
+    return best[1]
+def after(r,text,mood):   # how good a take will be once its level has been evened out
+    m=r.get('mid'); d=0 if m is None else max(-1.8,min(1.8,want(text,mood)-m)); return round(mark(dict(r,mid=m if m is None else m+d),text,mood)+.22*abs(d),2)
 def ride(x,mood):   # a booth rides the level: a last word that trails off ("Touchdown, Jaguars") comes up to meet the first one. Breath and silence stay where they are
     e=np.sqrt(np.maximum(ss.sosfiltfilt(ss.butter(2,6.,fs=SR,output='sos'),x*x,padlen=min(len(x)-1,3000)),1e-12)); d=20*np.log10(e/np.percentile(e,93)); up=np.clip(-d,0,40)*(.32,.48,.68)[mood]; up=np.minimum(up,(4.,6.5,9.)[mood])*np.clip((d+32)/9,0,1); return x*10**(up/20)
 def tidy(x,text,mood=0):
@@ -63,12 +90,12 @@ def tidy(x,text,mood=0):
     return x
 def one(j):
     p,mood,kb,rate,text,mid=(tuple(j)+(None,))[:6]; a,sr=sf.read(p,dtype='float64'); x=ss.sosfilt(ss.butter(2,58,'high',fs=sr,output='sos'),a); x=ss.resample_poly(x,1,2) if sr==48000 else ss.resample_poly(x,SR,sr); t,L=level(x); top=np.percentile(L,96); k=np.where(L>top-36)[0]
-    if len(k)<4: return b'',0
-    s=max(0,int((t[k[0]]-.018)*SR)); e=min(len(x),int((t[k[-1]]+.07)*SR)); x=x[s:e].copy(); x,k=even(x,mood,mid); rate=(rate or 0)*k; lo=.0605; x=pace(x,max(.87,rate/lo) if rate and rate<lo else 1.); x=tidy(x,text,mood); n=int(.03*SR); en=np.sqrt(np.convolve(x*x,np.ones(n)/n,'same')); r=np.sqrt((x*x)[en>np.percentile(en,95)*.3].mean()); x*=LEV[mood]/r
-    x=ride(x,mood); en=np.sqrt(np.convolve(x*x,np.ones(n)/n,'same')); r=np.sqrt((x*x)[en>np.percentile(en,95)*.3].mean()); x*=LEV[mood]/r
+    if len(k)<4: return b'',0,None
+    s=max(0,int((t[k[0]]-.018)*SR)); e=min(len(x),int((t[k[-1]]+.07)*SR)); x=x[s:e].copy(); x=even(x,text,mood); lo=.0605; x=pace(x,max(.87,rate/lo) if rate and rate<lo else 1.); x=tidy(x,text,mood); n=int(.03*SR); en=np.sqrt(np.convolve(x*x,np.ones(n)/n,'same')); r=np.sqrt((x*x)[en>np.percentile(en,95)*.3].mean()); x*=LEV[mood]/r
+    z=swf.land(x); x=ride(x,mood); en=np.sqrt(np.convolve(x*x,np.ones(n)/n,'same')); r=np.sqrt((x*x)[en>np.percentile(en,95)*.3].mean()); x*=LEV[mood]/r
     # the loud parts held in a little, the way a broadcast booth does
     g=np.sqrt(ss.lfilter(*ss.butter(1,14/(SR/2)),x*x).clip(1e-10)); x*=np.minimum(1,(LEV[mood]*1.1/g))**.3; f=int(.005*SR); q=min(len(x)//4,int(.045*SR)); x[:f]*=np.linspace(0,1,f); x[-q:]*=np.cos(np.linspace(0,np.pi/2,q))**2; x=np.tanh(x*1.15)/1.15
-    e=lameenc.Encoder(); e.set_bit_rate(kb); e.set_in_sample_rate(SR); e.set_channels(1); e.set_quality(2); e.silence(); return bytes(e.encode((np.clip(x,-1,1)*32767).astype('<i2').tobytes()))+bytes(e.flush()),round(len(x)/SR*1000)
+    e=lameenc.Encoder(); e.set_bit_rate(kb); e.set_in_sample_rate(SR); e.set_channels(1); e.set_quality(2); e.silence(); return bytes(e.encode((np.clip(x,-1,1)*32767).astype('<i2').tobytes()))+bytes(e.flush()),round(len(x)/SR*1000),z and [round(z['mid'],1),round(z['end']-z['mid'],1),round(z['fall'],1)]
 end=lambda t:2 if t.endswith('...') else 1 if t.rstrip()[-1] in '.!?' else 0
 def build(out,*got):
     B=json.load(open('lab/bank.json')); PK=json.load(open('lab/packs.json')); core=set(json.load(open('lab/core.json'))); C=json.load(open('lab/say_cfg.json')); R={}
@@ -77,7 +104,7 @@ def build(out,*got):
             for r in json.load(open(f)):
                 r['path']='%s/%05d.flac'%(g,r['i']); o=R.get(r['k']); b=B[r['i']]
                 if b[0]!=r['k'] or r.get('y',b[1]) not in (b[5] or b[1],b[1]): continue   # recorded before the words changed
-                r['m']=mark(r,b[1],b[2])
+                r['m']=after(r,b[1],b[2])
                 if os.path.exists(r['path']) and (o is None or r['m']<o['m']): R[r['k']]=r
     os.makedirs(out,exist_ok=True); hot={PK['c'][k] for k in core if k in PK['c']}; I=sorted(R.values(),key=lambda r:r['i'])
     with ProcessPoolExecutor() as ex: Z=dict(zip([r['i'] for r in I],ex.map(one,[(r['path'],B[r['i']][2],56 if r['i'] in hot else 40,r.get('rate') or 0,B[r['i']][1],r.get('mid')) for r in I],chunksize=32)))
@@ -88,8 +115,10 @@ def build(out,*got):
             for k,i in sorted(L.items()):
                 if name=='c' and (k in core)==bool(part): continue
                 if i not in Z or not Z[i][0]: miss+=1; continue
-                b,ms=Z[i]; H.append([k,len(b),ms,end(B[i][1])]); D.append(b)
+                b,ms=Z[i][:2]; H.append([k,len(b),ms,end(B[i][1])]); D.append(b)
             h=json.dumps(H,separators=(',',':'),ensure_ascii=False).encode(); fn=('c2.bin' if part else 'c.bin') if name=='c' else 't_%s.bin'%re.sub('[^A-Za-z0-9]','',name); open('%s/%s'%(out,fn),'wb').write(struct.pack('<I',len(h))+h+b''.join(D)); n=len(h)+4+sum(map(len,D)); tot+=n; print(fn,len(H),'phrases %d KB'%(n/1024))
-    for r in R.values(): r.pop('path',None)
+    for r in R.values():
+        r.pop('path',None); z=(Z.get(r['i']) or (0,0,None))[2]; r['raw']=r.get('mid')
+        if z: r['mid'],r['end'],r['fall']=z   # as it sounds on the site
     json.dump(list(R.values()),open(out+'/report.json','w'),separators=(',',':'),ensure_ascii=False); s=np.array([r['m'] for r in R.values()]); print('all %.1f MB, %d recorded, %d missing | just right %.0f%%, weak (over 2) %.1f%%'%(tot/1048576,len(R),miss,100*np.mean(s<=C['ok']),100*np.mean(s>2)))
 if __name__=='__main__': build(*sys.argv[1:])
