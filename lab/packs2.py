@@ -45,6 +45,7 @@ def finish(x,text,big=False):   # how a phrase ends: a last "t", "p" or "k" is b
             hs=[i for i in range(e,n) if H[i]>-9 and L[i]>-34]
             if len(hs)>4: a=hs[0]; pk=float(L[a:].max()); k=10**(min(0.,-20-pk)/20); i0=at(a)-60; m=int(.006*SR); g[i0:]=k; q=max(0,i0-m); g[q:i0]=np.linspace(1,k,i0-q)
     return x*g
+NAME=re.compile(r"(Touchdown|First down|Fumble|Two points for the|It's caught by|The .* have it|The .* win it).*!$")
 SHUT=re.compile(r'(six|eight|it|up|out|back|short|left|right|snap|flag|kick|stop)[.!]$',re.I)
 def want(text,mood):   # the level he talks at: the same from line to line, a touch higher where a sentence starts and a touch lower where it's finishing
     t=text.strip(); return (5.,8.9,14.6)[mood] if mood else 5.+(.15 if t[0].isupper() or t[0]=='{' else 0)+(.15 if t.endswith(',') else -.1)
@@ -78,7 +79,7 @@ def even(x,text,mood):
         if s<best[0]: best=(s,y)
     return best[1]
 def after(r,text,mood):   # how good a take will be once its level has been evened out
-    m=r.get('mid'); d=0 if m is None else max(-1.8,min(1.8,want(text,mood)-m)); return round(mark(dict(r,mid=m if m is None else m+d),text,mood)+.22*abs(d),2)
+    m=r.get('mid'); d=0 if m is None else max(-1.8,min(1.8,want(text,mood)-m)); return round(mark(dict(r,mid=m if m is None else m+d),text,mood)+.22*abs(d)+(.9 if r.get('nm') is None and NAME.match(text) else 0),2)   # (a name at the end that nobody has listened to for its loudness counts less)
 def ride(x,mood):   # a booth rides the level: a last word that trails off ("Touchdown, Jaguars") comes up to meet the first one. Breath and silence stay where they are
     e=np.sqrt(np.maximum(ss.sosfiltfilt(ss.butter(2,6.,fs=SR,output='sos'),x*x,padlen=min(len(x)-1,3000)),1e-12)); d=20*np.log10(e/np.percentile(e,93)); up=np.clip(-d,0,40)*(.32,.48,.68)[mood]; up=np.minimum(up,(4.,6.5,9.)[mood])*np.clip((d+32)/9,0,1); return x*10**(up/20)
 def tidy(x,text,mood=0):

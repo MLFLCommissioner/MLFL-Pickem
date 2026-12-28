@@ -1,10 +1,12 @@
 # A pitch reader that copes with a husky voice (SwiftF0), and where a phrase lands at its very end
-import numpy as np,scipy.signal as ss
+import os,numpy as np,scipy.signal as ss
 from swift_f0 import SwiftF0
 _d=None
 def f0(a,sr=24000,conf=.6):   # -> times, semitones over 100 Hz, how sure
     global _d
-    if _d is None: _d=SwiftF0()
+    if _d is None:
+        try: _d=SwiftF0(threads=int(os.environ.get('F0_THREADS','2')))
+        except TypeError: _d=SwiftF0()
     x=ss.resample_poly(np.asarray(a,float),2,3) if sr==24000 else np.asarray(a,float); x=x/max(1e-6,np.abs(x).max())*.8; r=_d.detect(x.astype(np.float32),16000,55.,480.); f=np.asarray(r.pitch_hz,float); c=np.asarray(r.confidence,float); t=np.asarray(r.timestamps,float); return t,12*np.log2(np.maximum(f,1)/100),c
 def land(a,sr=24000):
     """-> dict: mid (his level through the phrase), end (last 80 ms he's voiced), peak (highest in the last half second), fall (peak to end), slope of the last 250 ms"""
