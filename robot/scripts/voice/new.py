@@ -39,7 +39,7 @@ if __name__=='__main__':
             if k in T[p['t']] or p['t']+'~'+k in X: continue
             v=have.get((sp if '{' in sp else key,f))
             if v: X[p['t']+'~'+k]=v; continue
-            x,m=NF[f]; i='%s|%s'%(sp,f); q=need.setdefault(i,{'id':i,'text':x.replace('N',sp,1),'mood':m,'name':ln if '{' in sp else sp,'to':[],'late':{'ij':1,'bk':2}.get(f,0)}); q['to'].append([p['t'],k])
+            x,m=NF[f]; i='%s|%s'%(sp,f); q=need.setdefault(i,{'id':i,'text':x.replace('N',sp,1),'mood':m,'name':ln if '{' in sp else sp,'to':[],'late':{'ij':1,'bk':2}.get(f,0)}); q['to']+=[[p['t'],k]] if [p['t'],k] not in q['to'] else []
     save(L,X); N=sorted(need.values(),key=lambda q:q['late'])[:MAX]; json.dump(N,open(sys.argv[1],'w'),ensure_ascii=False,indent=0)
     print('%d copied from another team, %d to record%s'%(len(X),len(N),' (of %d; the rest next time)'%len(need) if len(need)>len(N) else ''),[q['text'] for q in N[:6]])
     if os.environ.get('GITHUB_OUTPUT'): open(os.environ['GITHUB_OUTPUT'],'a').write('record=%d\nmoved=%d\n'%(len(N),len(X)))

@@ -1,4 +1,4 @@
-# Listens to a take: were the words right, was he rushing, does a finished sentence come down at the end, and is the name at the end loud enough?
+# Listens to a take: were the words right, was he rushing, does a finished sentence come down at the end, is the name at the end loud enough, and is his voice clear?
 import re,difflib,numpy as np; import vc,swf,tee
 SR=24000
 def level(a,sr=SR,w=.015): n=int(w*sr); h=int(.005*sr); c=np.cumsum(np.concatenate([[0],np.asarray(a,float)**2])); i=np.arange(0,len(a)-n,h); return i/sr+w/2,10*np.log10((c[i+n]-c[i])/n+1e-12)
@@ -50,7 +50,10 @@ def judge(a,text,name,mood,T):
     p7=0.
     if re.match(r"(Touchdown|First down|Fumble|Two points for the|It's caught by|The .* have it|The .* win it).*!$",text) and len(W)>1:   # the name at the end gets its full say: long enough, and not trailing off
         nm=re.sub(r'^.*?, |^.* by |^.* for ','',text); k=max(1,len(vc.norm(re.sub(r'@',' x ',nm)))); s0=W[-min(k,len(W)-1)][1]-.35; T0,F0,C0=swf.f0(c); LL=level(c)[1]; tp=np.percentile(LL,97); e0=LL[np.clip((T0/.005).astype(int),0,len(LL)-1)]-tp; vv=(C0>.5)&(T0>=s0-.03); lv=float(np.percentile(e0[vv],70)) if vv.sum()>3 else -20.; dn=e-s-s0; d['nm']=[round(lv,1),round(dn,2)]; p7=.14*max(0,-8.5-lv)+2.2*max(0,.55-dn)
-    pk=float(np.abs(a).max()); p4=3*(pk<.03); d['p']=[round(float(x),2) for x in (p0,p1,p2,p3,p4,p5,p6+p7)]; return float(p0+p1+p2+p3+p4+p5+p6+p7),d,(s,e)
+    p8=0.
+    if mood==0:   # a husky take in between clear ones sounds like somebody else
+        t0,_,c0=swf.f0(c); n0=int(.02*SR); e0=np.sqrt(np.convolve(c*c,np.ones(n0)/n0,'same')); e0=e0[(t0*SR).astype(int).clip(0,len(e0)-1)]; q0=e0>e0.max()*.06; w0=re.sub('[^a-z]','',re.sub(r'\{([^}]*)\}',lambda m:m[1],name and text.replace('@',name) or text).lower()); d['clear']=round(float(c0[q0].mean())-(.581-.546*len(re.findall('th|sh|ch|[sftkpxhcq]',w0))/max(1,len(w0))+.002*len(text)),2) if q0.any() else -.5; p8=9*max(0,-d['clear']-.09)
+    pk=float(np.abs(a).max()); p4=3*(pk<.03); d['p']=[round(float(x),2) for x in (p0,p1,p2,p3,p4,p5,p6+p7+p8)]; return float(p0+p1+p2+p3+p4+p5+p6+p7+p8),d,(s,e)
 def after(a,pre):   # said with something in front of it: where the phrase itself starts, or None when there's no gap to cut at
     _,W=vc.hear(a); w=words(pre); got=[x for x,_ in W]; n=len(vc.norm(pre)); best=None
     for k in range(max(1,n-2),min(len(W),n+3)):
