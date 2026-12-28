@@ -1,0 +1,200 @@
+[
+{
+"id": "Hubbard|c3",
+"text": "and it's caught by Hubbard,",
+"mood": 0,
+"name": "Hubbard",
+"to": [
+[
+"Panthers",
+"n|hubbard|c3"
+]
+],
+"late": 0
+},
+{
+"id": "Cook|c1",
+"text": "complete to Cook,",
+"mood": 0,
+"name": "Cook",
+"to": [
+[
+"Bills",
+"n|cook|c1"
+]
+],
+"late": 0
+},
+{
+"id": "Robinson|c3",
+"text": "and it's caught by Robinson,",
+"mood": 0,
+"name": "Robinson",
+"to": [
+[
+"Falcons",
+"n|robinson|c3"
+],
+[
+"Falcons",
+"n|robinson|c3"
+],
+[
+"Titans",
+"n|robinson|c3"
+],
+[
+"49ers",
+"n|robinson|c3"
+]
+],
+"late": 0
+},
+{
+"id": "Love|q4",
+"text": "Love looks to throw,",
+"mood": 0,
+"name": "Love",
+"to": [
+[
+"Packers",
+"n|love|q4"
+]
+],
+"late": 0
+},
+{
+"id": "Purdy|q1",
+"text": "Purdy drops back,",
+"mood": 0,
+"name": "Purdy",
+"to": [
+[
+"49ers",
+"n|purdy|q1"
+]
+],
+"late": 0
+},
+{
+"id": "Purdy|q3",
+"text": "Purdy takes the snap,",
+"mood": 0,
+"name": "Purdy",
+"to": [
+[
+"49ers",
+"n|purdy|q3"
+]
+],
+"late": 0
+},
+{
+"id": "Pollard|h3",
+"text": "Pollard on the carry,",
+"mood": 0,
+"name": "Pollard",
+"to": [
+[
+"Titans",
+"n|pollard|h3"
+]
+],
+"late": 0
+},
+{
+"id": "{JH EH1 N T IY0}|h3",
+"text": "{JH EH1 N T IY0} on the carry,",
+"mood": 0,
+"name": "Jeanty",
+"to": [
+[
+"Raiders",
+"n|jeanty|h3"
+]
+],
+"late": 0
+},
+{
+"id": "Cousins|q2",
+"text": "Cousins, back to pass,",
+"mood": 0,
+"name": "Cousins",
+"to": [
+[
+"Vikings",
+"n|cousins|q2"
+]
+],
+"late": 0
+},
+{
+"id": "Swift|c1",
+"text": "complete to Swift,",
+"mood": 0,
+"name": "Swift",
+"to": [
+[
+"Bears",
+"n|swift|c1"
+]
+],
+"late": 0
+},
+{
+"id": "Allen|h3",
+"text": "Allen on the carry,",
+"mood": 0,
+"name": "Allen",
+"to": [
+[
+"Jets",
+"n|allen|h3"
+],
+[
+"Dolphins",
+"n|allen|h3"
+]
+],
+"late": 0
+},
+{
+"id": "Nix|q1",
+"text": "Nix drops back,",
+"mood": 0,
+"name": "Nix",
+"to": [
+[
+"Broncos",
+"n|nix|q1"
+]
+],
+"late": 0
+},
+{
+"id": "Ward|q3",
+"text": "Ward takes the snap,",
+"mood": 0,
+"name": "Ward",
+"to": [
+[
+"Titans",
+"n|ward|q3"
+]
+],
+"late": 0
+},
+{
+"id": "Smith|q3",
+"text": "Smith takes the snap,",
+"mood": 0,
+"name": "Smith",
+"to": [
+[
+"Jets",
+"n|smith|q3"
+]
+],
+"late": 0
+}
+]
