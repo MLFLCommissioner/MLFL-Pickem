@@ -1,69 +1,5 @@
 [
 {
-"id": "Hubbard|c3",
-"text": "and it's caught by Hubbard,",
-"mood": 0,
-"name": "Hubbard",
-"to": [
-[
-"Panthers",
-"n|hubbard|c3"
-]
-],
-"late": 0
-},
-{
-"id": "Cook|c1",
-"text": "complete to Cook,",
-"mood": 0,
-"name": "Cook",
-"to": [
-[
-"Bills",
-"n|cook|c1"
-]
-],
-"late": 0
-},
-{
-"id": "Robinson|c3",
-"text": "and it's caught by Robinson,",
-"mood": 0,
-"name": "Robinson",
-"to": [
-[
-"Falcons",
-"n|robinson|c3"
-],
-[
-"Falcons",
-"n|robinson|c3"
-],
-[
-"Titans",
-"n|robinson|c3"
-],
-[
-"49ers",
-"n|robinson|c3"
-]
-],
-"late": 0
-},
-{
-"id": "Love|q4",
-"text": "Love looks to throw,",
-"mood": 0,
-"name": "Love",
-"to": [
-[
-"Packers",
-"n|love|q4"
-]
-],
-"late": 0
-},
-{
 "id": "Purdy|q1",
 "text": "Purdy drops back,",
 "mood": 0,
@@ -72,45 +8,6 @@
 [
 "49ers",
 "n|purdy|q1"
-]
-],
-"late": 0
-},
-{
-"id": "Purdy|q3",
-"text": "Purdy takes the snap,",
-"mood": 0,
-"name": "Purdy",
-"to": [
-[
-"49ers",
-"n|purdy|q3"
-]
-],
-"late": 0
-},
-{
-"id": "Pollard|h3",
-"text": "Pollard on the carry,",
-"mood": 0,
-"name": "Pollard",
-"to": [
-[
-"Titans",
-"n|pollard|h3"
-]
-],
-"late": 0
-},
-{
-"id": "{JH EH1 N T IY0}|h3",
-"text": "{JH EH1 N T IY0} on the carry,",
-"mood": 0,
-"name": "Jeanty",
-"to": [
-[
-"Raiders",
-"n|jeanty|h3"
 ]
 ],
 "late": 0
@@ -129,36 +26,6 @@
 "late": 0
 },
 {
-"id": "Swift|c1",
-"text": "complete to Swift,",
-"mood": 0,
-"name": "Swift",
-"to": [
-[
-"Bears",
-"n|swift|c1"
-]
-],
-"late": 0
-},
-{
-"id": "Allen|h3",
-"text": "Allen on the carry,",
-"mood": 0,
-"name": "Allen",
-"to": [
-[
-"Jets",
-"n|allen|h3"
-],
-[
-"Dolphins",
-"n|allen|h3"
-]
-],
-"late": 0
-},
-{
 "id": "Nix|q1",
 "text": "Nix drops back,",
 "mood": 0,
@@ -172,27 +39,148 @@
 "late": 0
 },
 {
-"id": "Ward|q3",
-"text": "Ward takes the snap,",
+"id": "{SH AH1 K}|q2",
+"text": "{SH AH1 K}, back to pass,",
 "mood": 0,
-"name": "Ward",
+"name": "Shough",
 "to": [
 [
-"Titans",
-"n|ward|q3"
+"Saints",
+"n|shough|q2"
 ]
 ],
 "late": 0
 },
 {
-"id": "Smith|q3",
-"text": "Smith takes the snap,",
+"id": "Darnold|q1",
+"text": "Darnold drops back,",
 "mood": 0,
-"name": "Smith",
+"name": "Darnold",
 "to": [
 [
-"Jets",
-"n|smith|q3"
+"Seahawks",
+"n|darnold|q1"
+]
+],
+"late": 0
+},
+{
+"id": "Watson|qk",
+"text": "Watson keeps it himself,",
+"mood": 0,
+"name": "Watson",
+"to": [
+[
+"Browns",
+"n|watson|qk"
+]
+],
+"late": 0
+},
+{
+"id": "Cashman|bu",
+"text": "and it's broken up by Cashman.",
+"mood": 0,
+"name": "Cashman",
+"to": [
+[
+"Vikings",
+"n|cashman|bu"
+]
+],
+"late": 0
+},
+{
+"id": "Mayfield|q2",
+"text": "Mayfield, back to pass,",
+"mood": 0,
+"name": "Mayfield",
+"to": [
+[
+"Buccaneers",
+"n|mayfield|q2"
+]
+],
+"late": 0
+},
+{
+"id": "Mayfield|q5",
+"text": "Mayfield, out of the shotgun,",
+"mood": 0,
+"name": "Mayfield",
+"to": [
+[
+"Buccaneers",
+"n|mayfield|q5"
+]
+],
+"late": 0
+},
+{
+"id": "Boston|c1",
+"text": "complete to Boston,",
+"mood": 0,
+"name": "Boston",
+"to": [
+[
+"Browns",
+"n|boston|c1"
+]
+],
+"late": 0
+},
+{
+"id": "Byard|s1",
+"text": "and he's sacked by Byard!",
+"mood": 1,
+"name": "Byard",
+"to": [
+[
+"Patriots",
+"n|byard|s1"
+]
+],
+"late": 0
+},
+{
+"id": "Baker|bu",
+"text": "and it's broken up by Baker.",
+"mood": 0,
+"name": "Baker",
+"to": [
+[
+"Cardinals",
+"n|baker|bu"
+],
+[
+"Dolphins",
+"n|baker|bu"
+]
+],
+"late": 0
+},
+{
+"id": "{K AH1 P}|c1",
+"text": "complete to {K AH1 P},",
+"mood": 0,
+"name": "Kupp",
+"to": [
+[
+"Seahawks",
+"n|kupp|c1"
+]
+],
+"late": 0
+},
+{
+"id": "Lawrence|bu",
+"text": "and it's broken up by Lawrence.",
+"mood": 0,
+"name": "Lawrence",
+"to": [
+[
+"Seahawks",
+"n|lawrence|bu"
 ]
 ],
 "late": 0
