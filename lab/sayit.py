@@ -40,7 +40,9 @@ def judge(a,text,name,mood,T):
     z=swf.land(c)
     if z:
         x=z['end']-z['mid']; d.update(mid=round(z['mid'],1),end=round(x,1),fall=round(z['fall'],1)); p2=.35*max(0,abs(z['mid']-T['mid'][mood])-T['room'][mood]); fin=text.rstrip()[-1] in '.!' and not text.endswith('...')
-        if fin: p3=.45*max(0,x+(T['fall'][mood] if not re.search(r'(six|eight|it|up|out|back|short|left|right|snap|flag|kick)[.!]$',text.strip(),re.I) else -1.5))   # a word that ends without his voice ("six") can't show the fall
+        if fin:   # a finished sentence has to come down at the end, not stay level (a word that ends without his voice, like "six", can only show part of it)
+            if re.search(r'(six|eight|it|up|out|back|short|left|right|snap|flag|kick|stop)[.!]$',text.strip(),re.I): p3=min(3,.75*max(0,x+1.2)+.35*max(0,2.8-z['fall']))
+            else: p3=min(3.5,.75*max(0,x+(2.9,3.2,3.9)[mood])+.35*max(0,4.5-z['fall']))
         elif text.endswith(','): p3=.25*max(0,x-2.5)+.25*max(0,-x-4.5)
         else: p3=.2*max(0,abs(x)-4)
     else: d['mid']=None; p2=.6
