@@ -13,10 +13,22 @@ def pace(x,k):   # k<1 slower, k>1 faster, same pitch (small steps only): pieces
             r=x[p+m+h:p+m+h+n]; a=max(0,t-m); S=x[a+m:a+m+n+2*m]; c=np.correlate(S[:n+2*m-1],r[:n],'valid') if len(r)>=n else np.zeros(1); e=np.convolve(S[:n+2*m-1]**2,np.ones(n),'valid'); j=int(np.argmax(c/np.sqrt(e+1e-9))); t=a+j
         y=x[t+m:t+m+n]; o[i*h:i*h+n]+=y*w; g[i*h:i*h+n]+=w; p=t
     return o/np.maximum(g,.3)
+HP=ss.butter(4,4000,'high',fs=SR,output='sos'); FR=lambda x,w=.01:(lambda n,h,c:(lambda i:10*np.log10((c[i+n]-c[i])/n+1e-12))(np.arange(0,len(x)-n,h)))(int(w*SR),60,np.cumsum(np.concatenate([[0],x**2])))
+def soft(x):   # an "s" or a hard "t" shouldn't jump out: what's above 4 kHz is held in when it gets louder than the voice around it
+    h=ss.sosfiltfilt(HP,x); n=int(.006*SR); L=FR(x); top=10**(np.percentile(L,96)/20); e=np.sqrt(np.convolve(h*h,np.ones(n)/n,'same')+1e-14); th=top*10**(-11/20); g=np.minimum(1,th/e)**.62; k=int(.004*SR); g=np.convolve(np.pad(g,k,'edge'),np.ones(2*k+1)/(2*k+1),'valid'); return x-h+h*g
+def start(x,text):   # a phrase that starts with a leftover hiss: gone, or as quiet as an "f" or a "th" really is
+    L=FR(x); top=np.percentile(L,96); L=L-top; H=FR(ss.sosfilt(HP,x))-FR(x); v=(L>-15)&(H<-9); on=next((i for i in range(len(L)-8) if v[i:i+8].all()),None)
+    if not on: return x
+    w=re.sub(r'\{([^}]*)\}',lambda m:{'TH':'th','DH':'th','F':'f','HH':'h','S':'s','SH':'sh','T':'t','CH':'ch','JH':'j','K':'k','P':'p','Z':'s'}.get(m[1].split()[0],'n'),text).strip().lower(); s0='th' if w[:2]=='th' else 'ch' if w[:2] in('ch','sh') else w[0]
+    hs=[i for i in range(on) if H[i]>-7 and L[i]>-34]
+    if not hs: return x
+    lo=max(L[i] for i in hs); most={'th':.075,'f':.09,'h':.05,'s':.17,'t':.12,'j':.12,'ch':.15,'k':.1,'p':.09,'c':.1,'q':.1}.get(s0,.012); a=max(0,on-int(most/.0025)) if on-hs[0]>most/.0025+4 and len(hs)*.0025>most*.8 else 0; y=x[a*60:].copy(); q=(on-a)*60; aim={'th':-15,'f':-13,'h':-15}.get(s0,None if s0 in('s','t','j','ch','k','p','c','q') else -24)
+    if aim is not None and lo>aim and q>0: g=np.full(len(y),1.); r=min(q,int(.012*SR)); g[:q]=10**((aim-lo)/20); g[q-r:q]=np.linspace(10**((aim-lo)/20),1,r); y*=g
+    return y
 def one(j):
-    p,mood,kb,rate=j; a,sr=sf.read(p,dtype='float64'); x=ss.sosfilt(ss.butter(2,58,'high',fs=sr,output='sos'),a); x=ss.resample_poly(x,1,2) if sr==48000 else ss.resample_poly(x,SR,sr); t,L=level(x); top=np.percentile(L,96); k=np.where(L>top-36)[0]
+    p,mood,kb,rate,text=j; a,sr=sf.read(p,dtype='float64'); x=ss.sosfilt(ss.butter(2,58,'high',fs=sr,output='sos'),a); x=ss.resample_poly(x,1,2) if sr==48000 else ss.resample_poly(x,SR,sr); t,L=level(x); top=np.percentile(L,96); k=np.where(L>top-36)[0]
     if len(k)<4: return b'',0
-    s=max(0,int((t[k[0]]-.018)*SR)); e=min(len(x),int((t[k[-1]]+.07)*SR)); x=x[s:e].copy(); lo=.057; x=pace(x,max(.86,rate/lo) if rate and rate<lo else 1.); n=int(.03*SR); en=np.sqrt(np.convolve(x*x,np.ones(n)/n,'same')); r=np.sqrt((x*x)[en>np.percentile(en,95)*.3].mean()); x*=LEV[mood]/r
+    s=max(0,int((t[k[0]]-.018)*SR)); e=min(len(x),int((t[k[-1]]+.07)*SR)); x=x[s:e].copy(); lo=.057; x=pace(x,max(.86,rate/lo) if rate and rate<lo else 1.); x=soft(start(x,text)); n=int(.03*SR); en=np.sqrt(np.convolve(x*x,np.ones(n)/n,'same')); r=np.sqrt((x*x)[en>np.percentile(en,95)*.3].mean()); x*=LEV[mood]/r
     # the loud parts held in a little, the way a broadcast booth does
     g=np.sqrt(ss.lfilter(*ss.butter(1,14/(SR/2)),x*x).clip(1e-10)); x*=np.minimum(1,(LEV[mood]*1.1/g))**.3; f=int(.005*SR); q=min(len(x)//4,int(.045*SR)); x[:f]*=np.linspace(0,1,f); x[-q:]*=np.cos(np.linspace(0,np.pi/2,q))**2; x=np.tanh(x*1.15)/1.15
     e=lameenc.Encoder(); e.set_bit_rate(kb); e.set_in_sample_rate(SR); e.set_channels(1); e.set_quality(2); e.silence(); return bytes(e.encode((np.clip(x,-1,1)*32767).astype('<i2').tobytes()))+bytes(e.flush()),round(len(x)/SR*1000)
@@ -30,7 +42,7 @@ def build(out,*got):
                 if b[0]!=r['k'] or r.get('y',b[1])!=(b[5] or b[1]): continue   # recorded before the words changed
                 if os.path.exists(r['path']) and (o is None or r['s']<=max(C['ok'],o['s'])): R[r['k']]=r
     os.makedirs(out,exist_ok=True); hot={PK['c'][k] for k in core if k in PK['c']}; I=sorted(R.values(),key=lambda r:r['i'])
-    with ProcessPoolExecutor() as ex: Z=dict(zip([r['i'] for r in I],ex.map(one,[(r['path'],B[r['i']][2],56 if r['i'] in hot else 40,r.get('rate') or 0) for r in I],chunksize=32)))
+    with ProcessPoolExecutor() as ex: Z=dict(zip([r['i'] for r in I],ex.map(one,[(r['path'],B[r['i']][2],56 if r['i'] in hot else 40,r.get('rate') or 0,B[r['i']][1]) for r in I],chunksize=32)))
     tot=0;miss=0
     for name,L in PK.items():
         for part in ((0,1) if name=='c' else (0,)):

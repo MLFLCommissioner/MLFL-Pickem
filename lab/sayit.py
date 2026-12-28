@@ -2,6 +2,7 @@
 # If not, he says it again; the best take is kept.   say-<list>_<i>of<n>   (lists are in lab/say_<list>.json, the phrases in lab/bank.json)
 import os,re,sys,time,json,difflib,numpy as np,soundfile as sf,scipy.signal as ss
 sys.path.insert(0,'lab'); import vc,swf,tee
+from front import front
 SR=24000
 def level(a,sr=SR,w=.015): n=int(w*sr); h=int(.005*sr); c=np.cumsum(np.concatenate([[0],np.asarray(a,float)**2])); i=np.arange(0,len(a)-n,h); return i/sr+w/2,10*np.log10((c[i+n]-c[i])/n+1e-12)
 def span(a):   # where he starts and stops
@@ -78,7 +79,10 @@ def go(run,v):
                 x=after(a,lead); tk+=1
                 if x is None: continue
                 a=a[int(x*SR):]; w=w[int(x*sr):]
+            u,z=span(a); f,why=front(a[int(u*SR):int(z*SR)].astype(float),text)   # something stuck to the front?
+            if lead and f>.012: a=a[int((u+f-.004)*SR):]; w=w[int((u+f-.004)*sr):]
             s,d,(b,e)=judge(a,re.sub(r'\{[^}]*\}','@',text) if name and '{' in text else text,name,mood,C); tk+=1; au+=len(a)/SR; ok+=s<=C['ok']
+            if why: s+=1.3 if lead else .7; d['front']=why
             if best is None or s<best[0]: best=(s,w[int(max(0,b-.06)*sr):int((e+.12)*sr)],d,take)
             if ok>=need: break
         if best is None: continue
