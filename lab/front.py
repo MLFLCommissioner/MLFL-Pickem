@@ -11,5 +11,5 @@ def front(x,text):
     j=a+int(np.argmin(L[a:on+1]))
     if L[j]<-21 and j>0 and L[:j].max()>max(L[j]+7,-34): st=j
     w=re.sub(r'\{[^}]*\}','n',text).strip().lower(); s0=w[:2]; hs=[i for i in range(st,on) if H[i]>-7 and L[i]>-36]; lo=max((L[i] for i in hs),default=-99); n=len(hs)*.0025
-    lim=(4,.24) if s0[0]=='s' else (0,.14) if s0[0] in 'tj' and s0!='th' or s0 in('ch','sh') else (-9,.14) if s0[0] in 'fthkcpqg' else (-17,.03)
+    lim=(4,.24) if s0[0]=='s' else (1.6,.14) if s0[0] in 'tj' and s0!='th' or s0 in('ch','sh') else (-9,.14) if s0[0] in 'fthkcpqg' else (-17,.03)
     return float(t[st]),('hiss %.0f dB for %.0f ms'%(lo,n*1000) if lo>lim[0] or n>lim[1] else '')

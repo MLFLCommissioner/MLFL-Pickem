@@ -43,6 +43,7 @@ def judge(a,text,name,mood,T):
         if fin:   # a finished sentence has to come down at the end, not stay level (a word that ends without his voice, like "six", can only show part of it)
             if re.search(r'(six|eight|it|up|out|back|short|left|right|snap|flag|kick|stop)[.!]$',text.strip(),re.I): p3=min(3,.75*max(0,x+1.2)+.35*max(0,2.8-z['fall']))
             else: p3=min(3.5,.75*max(0,x+(2.9,3.2,3.9)[mood])+.35*max(0,4.5-z['fall']))
+            p3+=.32*max(0,-x-(7.5,8.5,9.)[mood])+.2*max(0,z['fall']-(11.,12.,13.)[mood])   # and not drop like a stone either
         elif text.endswith(','): p3=.25*max(0,x-2.5)+.25*max(0,-x-4.5)
         else: p3=.2*max(0,abs(x)-4)
     else: d['mid']=None; p2=.6
