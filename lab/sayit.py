@@ -8,7 +8,7 @@ def level(a,sr=SR,w=.015): n=int(w*sr); h=int(.005*sr); c=np.cumsum(np.concatena
 def span(a):   # where he starts and stops
     t,L=level(a); top=np.percentile(L,96); k=np.where(L>top-32)[0]; return (max(0,t[k[0]]-.02),min(len(a)/SR,t[k[-1]]+.05)) if len(k) else (0,len(a)/SR)
 sim=lambda a,b:difflib.SequenceMatcher(None,a,b).ratio()
-JOIN=(('hand off','handoff'),('touch down','touchdown'),('touch back','touchback'),('kick off','kickoff'),('mid field','midfield'),('first and gold','first and goal'),('line of',"line of"))
+JOIN=(('hand off','handoff'),('touch down','touchdown'),('touch back','touchback'),('kick off','kickoff'),('mid field','midfield'),('first and gold','first and goal'),('line of',"line of"),('to nothing','nothing'))
 def words(t):
     x=' '.join(vc.norm(t))
     for a,b in JOIN: x=x.replace(a,b)
