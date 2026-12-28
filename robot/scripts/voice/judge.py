@@ -36,7 +36,7 @@ def judge(a,text,name,mood,T):
     t,L=level(c); q=L<np.percentile(L,96)-30; r=np.flatnonzero(np.diff(np.concatenate([[0],q.astype(int),[0]]))).reshape(-1,2); r=[(v-u)*.005 for u,v in r if u>8 and v<len(L)-8]; g=max(r or [0]); d['hole']=round(g,2); p5=5*max(0,g-(.34 if re.search(r'[,.!?].*\w',text) else .2))
     z=swf.land(c)
     if z:
-        x=z['end']-z['mid']; d.update(mid=round(z['mid'],1),end=round(x,1),fall=round(z['fall'],1)); p2=(2.2 if mood==0 else .6)*max(0,abs(z['mid']-(5.,8.8,14.6)[mood])-(1.2 if mood==0 else 2.2));   # the calm lines all sit at the same level: a score shouldn't suddenly sound excited
+        x=z['end']-z['mid']; d.update(mid=round(z['mid'],1),end=round(x,1),fall=round(z['fall'],1)); p2=(2.2 if mood==0 else .6)*max(0,abs(z['mid']-(5.,8.8,14.6)[mood])-(1.6 if mood==0 else 2.2));   # (up to that much gets evened out afterwards) the calm lines all sit at the same level: a score shouldn't suddenly sound excited
         fin=text.rstrip()[-1] in '.!' and not text.endswith('...')
         if fin:   # a finished sentence has to come down at the end, not stay level (a word that ends without his voice, like "six", can only show part of it)
             if re.search(r'(six|eight|it|up|out|back|short|left|right|snap|flag|kick|stop)[.!]$',text.strip(),re.I): p3=min(3,.75*max(0,x+1.2)+.35*max(0,2.8-z['fall']))
@@ -44,7 +44,7 @@ def judge(a,text,name,mood,T):
             p3+=.32*max(0,-x-(7.5,8.5,9.)[mood])+.2*max(0,z['fall']-(11.,12.,13.)[mood])   # and not drop like a stone either
         elif text.endswith(','): p3=.25*max(0,x-2.5)+.25*max(0,-x-4.5)
         else: p3=.2*max(0,abs(x)-4)
-    else: d['mid']=None; p2=.6
+    else: d['mid']=None; p2=1.3   # no clear pitch anywhere: not a take to keep if there's a better one
     p6=0.
     if re.search(r'(twenty|thirty|forty|seventy|eighty|ninety)',text,re.I): d['tee']=tee.tee(c,[(w,x-.35) for w,x in W]); p6=.7*max(0,d['tee']-.7)   # "thirdy", not "thir-tee"
     p7=0.
