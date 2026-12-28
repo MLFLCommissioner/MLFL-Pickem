@@ -47,9 +47,9 @@ def finish(x,text):   # how a phrase ends: a last "t", "p" or "k" is barely let 
             if len(hs)>4: a=hs[0]; pk=float(L[a:].max()); k=10**(min(0.,-20-pk)/20); i0=at(a)-60; m=int(.006*SR); g[i0:]=k; q=max(0,i0-m); g[q:i0]=np.linspace(1,k,i0-q)
     return x*g
 LVL=(4.9,9.,14.7)
-def even(x,mood,mid):   # one tone from line to line: a line he said higher or lower than usual is moved a good half of the way back
+def even(x,mood,mid):   # one tone from line to line: a line he said higher or lower than usual is moved a little toward it (more than half a step makes his whole voice sound bigger or smaller; those are recorded again instead)
     if mid is None: return x,1.
-    d=max(-1.7,min(1.7,(LVL[mood]-mid)*.6))
+    d=max(-.5,min(.5,(LVL[mood]-mid)*.35))
     if abs(d)<.12: return x,1.
     f=Fraction(2**(-d/12)).limit_denominator(240); return ss.resample_poly(x,f.numerator,f.denominator),float(f)
 def tidy(x,text):
