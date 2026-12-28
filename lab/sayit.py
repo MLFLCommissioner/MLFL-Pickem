@@ -87,5 +87,6 @@ def go(run,v):
             if ok>=need: break
         if best is None: continue
         s,w,d,take=best; f='%05d'%k; sf.write('out/%s.flac'%f,w*min(1.,.97/max(1e-6,float(np.abs(w).max()))),sr,subtype='PCM_16'); R.append(dict(d,k=key,i=k,y=y,s=round(s,2),take=take,n=tk))
-        if q%10==9 or q==len(mine)-1: json.dump(R,open('out/say-%s-%03d.json'%(ls,i),'w')); print('%d/%d  %d takes, %.0f s of audio, %.0f min, good %.0f%%'%(q+1,len(mine),tk,au,(time.time()-t0)/60,100*np.mean([r['s']<=C['ok'] for r in R])),flush=True)
+        json.dump(R,open('out/say-%s-%03d.json'%(ls,i),'w'))
+        if q%10==9 or q==len(mine)-1: print('%d/%d  %d takes, %.0f s of audio, %.0f min, good %.0f%%'%(q+1,len(mine),tk,au,(time.time()-t0)/60,100*np.mean([r['s']<=C['ok'] for r in R])),flush=True)
         if time.time()-t0>LIM: print('out of time',flush=True); break
