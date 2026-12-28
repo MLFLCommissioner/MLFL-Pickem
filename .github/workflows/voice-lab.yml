@@ -8,7 +8,7 @@ permissions:
   contents: write
 concurrency:
   group: voice-lab
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   plan:
     runs-on: ubuntu-latest
