@@ -16,7 +16,7 @@ def save(L,X):
     if not X: return
     P=L.get('+',[]); old=[]
     if len(P)>=5:
-        for f in P: X=dict(read(A+f),**X)
+        for f in reversed(P): X=dict(read(A+f),**X)   # the newest one has the last word
         old=P; P=[]
     d=pack(X); f='x-%s.bin'%hashlib.sha256(d).hexdigest()[:10]; open(A+f,'wb').write(d); L['+']=P+[f]; json.dump(L,open(A+'list.json','w'),separators=(',',':'))
     keep={v for w in L.values() for v in (w if isinstance(w,list) else [w])}|set(old)
