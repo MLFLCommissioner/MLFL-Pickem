@@ -14,6 +14,11 @@ for d in IN:
             r['f']=p[0]
             if r['id'] not in R or r['s']<R[r['id']]['s']: R[r['id']]=r
 print(len(R),'calls recorded')
+V2={}
+for f in glob.glob(H+'/../out/*/graded2.json'):   # graded again earlier
+    for r in json.load(open(f)): V2[r['id'],r.get('take')]=r
+for i,r in R.items():
+    if r.get('v')!=2 and (i,r.get('take')) in V2: r.update({k:v for k,v in V2[i,r.get('take')].items() if k!='f'})
 def again(i):   # the first ones were cut in the wrong places: find the sentences once more
     import grade as G
     x,sr=sf.read(R[i]['f']); r=G.grade(x.astype(np.float32),T[i]['seg'],T[i]['mood']); return i,{k:v for k,v in r.items() if k not in('take','gain')}
@@ -24,6 +29,7 @@ if OLD:
         for n,(i,r) in enumerate(P.imap_unordered(again,OLD,chunksize=8)):
             R[i].update(r)
             if n%500==499: print(n+1,'of',len(OLD),'found again',flush=True)
+if OLD: json.dump([{k:v for k,v in R[i].items() if k not in('f','said','holes')} for i in OLD],open(OUT+'/graded2.json','w'),default=float,separators=(',',':'))
 LEV={0:.135,1:.142,2:.168}
 def rms(x): e=np.sqrt(np.convolve(x*x,np.ones(720)/720,'same')); return np.sqrt((x*x)[e>np.percentile(e,95)*.3].mean())
 def enc(x):
@@ -37,6 +43,7 @@ for i,r in sorted(R.items()):
     if len(P)!=len(t['seg']) or any(p[0] is None or p[1] is None for p in P): bad['no clear stops']+=1; continue
     U.append((i,r,t))
 print(len(U),'good enough;',dict(bad))
+GOT=collections.Counter(p[0] for i,r,t in U for p,c in zip(t['seg'],r['cut']) if c); json.dump(dict(GOT),open(OUT+'/have.json','w'),separators=(',',':'))
 # the files themselves, about 12 MB each
 FILES=[]; cur=[]; size=0; IDX=[]
 def flush():
