@@ -1,1 +1,1 @@
-{"name": "whole1", "runs": ["cast-whole_1of12@arm", "cast-whole_2of12@arm", "cast-whole_3of12@arm", "cast-whole_4of12@arm", "cast-whole_5of12@arm", "cast-whole_6of12@arm", "cast-whole_7of12@arm", "cast-whole_8of12@arm", "cast-whole_9of12@arm", "cast-whole_10of12@arm", "cast-whole_11of12@arm", "cast-whole_12of12@arm"]}
+{"name": "ph2", "runs": ["ph-2"]}

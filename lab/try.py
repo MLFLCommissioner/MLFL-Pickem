@@ -1,5 +1,6 @@
 import sys,os,time,json,subprocess
 run=sys.argv[1]; eng,v=run.split('-',1); sys.path.insert(0,'lab')
+if eng=='ph' and v=='2': import ph2; ph2.go(run,v); sys.exit()
 if eng=='ph': import ph; ph.go(run,v); sys.exit()
 if eng=='nm2': import nm2; nm2.go(run,v); sys.exit()
 if eng=='vo': import vo; vo.go(run,v); sys.exit()
