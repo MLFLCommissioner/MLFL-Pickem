@@ -18,7 +18,46 @@ SAME={'st':'saint','balls':"ball's",'hand':'handoff','off':'','ok':'okay','gonna
 def near(a,b):   # 0 the same, 1.3 something else
     if a==b: return 0.
     p,q=bones(a),bones(b); k=max(sim(a,b),.97*sim(p,q) if len(p)>1 and len(q)>1 else 0); return .15 if k>.8 else .35 if k>.64 else .8 if k>.5 else 1.3
-def cut(x,seg,names=()):
+def use(P,q,z): a,b,d=z; g=b-a; P[q-1][1]=a+min(.07,g*.5); P[q-1][2]=round(g,3); P[q-1][3]=round(d,1); P[q][0]=b-min(.05,g*.5)
+# ---- does each sentence still have all of its words, and nothing of the one next to it? ----
+ONE={'st':'saint',"ball's":'ball','balls':'ball','gonna':'going'}; START=set("he he'll that's that'll and second third fourth first so just only good no loss ball from they're throws fires goes quick incomplete in the it's there's here's a an his now then to at of is it".split())
+def heard(x,a,b):
+    z=np.zeros(int(.35*SR),np.float32); s=vc.hear(np.concatenate([z,x[int(a*SR):int(b*SR)],z]))[0]; o=[]
+    for h in re.findall(r"[A-Za-z0-9'’.-]+",s):
+        for w in vc.norm(h):
+            if w=='off' and o and o[-1] in('hand','and','ann'): o[-1]='handoff'
+            else: o.append(ONE.get(w,w))
+    return o
+def edge(want,got,end):
+    """0: right at this end of the sentence. 1 or more: a word is missing there, or there's one too many"""
+    if end: want,got=want[::-1],got[::-1]
+    if not got: return 2.
+    best=9.; c=lambda w,g:.1 if w=='*' else near(w,g)
+    for skip in range(min(3,len(got))):
+        for drop in range(min(2,len(want))): best=min(best,sum(1. if g in START or want[drop]!='*' else .15 for g in got[:skip])+drop+.6*c(want[drop],got[skip])+.4*(min(1.,c(want[drop+1],got[skip+1])) if drop+1<len(want) and skip+1<len(got) else 0.))
+    return best
+def words(k,t):
+    n=k.split('|')[1] if '|' in k else ''; return ['*' if w=='*' or n.isalpha() and len(n)>2 and re.sub('[^a-z]','',w)==n else ONE.get(w,w) for w,_ in toks([(k,t)])]
+def ears(x,seg,P,ALT):
+    """where one sentence ends and the next starts, checked by ear; another silence close by is tried when a word got cut"""
+    if any(p[0] is None or p[1] is None for p in P): return
+    A=[words(k,t) for k,t in seg]; H={}
+    def e(i,a,b):
+        k=(i,round(a,3),round(b,3))
+        if k not in H: g=heard(x,a,b); H[k]=(edge(A[i],g,0),edge(A[i],g,1))
+        return H[k]
+    for q in range(1,len(P)):
+        if not P[q-1][2]: continue   # he ran right on
+        f=lambda:max(e(q-1,P[q-1][0],P[q-1][1])[1],e(q,P[q][0],P[q][1])[0]); b0=f(); keep=(P[q-1][1:],P[q][0])
+        if b0>.55:
+            for z in sorted(ALT.get(q,[]),key=lambda z:z[0]-z[1])[:5]:
+                if z[1]<=P[q-1][0]+.1 or z[0]>=P[q][1]-.1: continue
+                use(P,q,z); b=f()
+                if b<b0: b0=b; keep=([*P[q-1][1:]],P[q][0])
+                if b<=.55: break
+            P[q-1][1:]=keep[0]; P[q][0]=keep[1]
+            if b0>.55: P[q-1][3]=0.   # never quite right: these two only go together
+def cut(x,seg,listen=True):
     """-> dict(ok, said, bad: words that weren't right, parts: [[start,end,gap,depth],...])"""
     x=np.asarray(x,np.float32); pad=np.zeros(int(.3*SR),np.float32); said,W0=vc.hear(np.concatenate([pad,x,pad])); W=[(w,max(0,t-.3)) for w,t in W0]; want=toks(seg); V=[]; Wend=[]
     for i,(w,t) in enumerate(W):   # one spelling for what sounds the same
@@ -47,14 +86,17 @@ def cut(x,seg,names=()):
     for a,b,d in Q:
         if Z and a-Z[-1][1]<.045 and L[(t>=Z[-1][1])&(t<=a)].max(initial=-99)<top-13: Z[-1][1]=b; Z[-1][2]=min(Z[-1][2],d)
         else: Z.append([a,b,d])
-    on=np.flatnonzero(L>top-30); s0=float(t[on[0]]) if len(on) else 0.; e0=float(t[on[-1]]) if len(on) else len(x)/SR; P=[[max(0.,s0-.05),None,None,None]]; E=[e-.3 for e in Wend]
+    on=np.flatnonzero(L>top-30); s0=float(t[on[0]]) if len(on) else 0.; e0=float(t[on[-1]]) if len(on) else len(x)/SR; P=[[max(0.,s0-.05),None,None,None]]; E=[e-.3 for e in Wend]; ALT={}
     for q in range(1,len(seg)):
         i=next(k for k,(w,p) in enumerate(want) if p==q); l=next((M[k] for k in range(i-1,-1,-1) if k in M),None); r=next((M[k] for k in range(i,len(want)) if k in M),None)
         if l is None or r is None: P[-1][1]=P[-1][1] or None; P.append([None]*4); continue
         u,v=E[l]-.03,W[r][1]+.02; C=[z for z in Z if u<=z[0]<=v and z[1]<=W[r][1]+.34]
+        ALT[q]=[z for z in Z if u-.22<=z[0]<=v+.10 and z[1]<=W[r][1]+.45]
         if not C: c=(E[l]+W[r][1])/2+.12; P[-1][1]=c; P[-1][2]=0.; P[-1][3]=0.; P.append([c,None,None,None]); continue   # he ran right on: these two only go together
-        a,b,d=max(C,key=lambda z:(z[1]-z[0])+.004*max(-60,-z[2])*-1 if False else (z[1]-z[0])-.002*z[2]); g=b-a; P[-1][1]=a+min(.07,g*.5); P[-1][2]=round(g,3); P[-1][3]=round(d,1); P.append([b-min(.05,g*.5),None,None,None])
-    P[-1][1]=min(len(x)/SR,e0+.10); return dict(said=said,bad=round(bad,2),parts=[[None if v is None else round(v,3) for v in p] for p in P],len=round(float(e0-s0),2))
+        P.append([0.,None,None,None]); use(P,q,max(C,key=lambda z:(z[1]-z[0])-.002*z[2]))
+    P[-1][1]=min(len(x)/SR,e0+.10)
+    if listen: ears(x,seg,P,ALT)
+    return dict(said=said,bad=round(bad,2),parts=[[None if v is None else round(v,3) for v in p] for p in P],len=round(float(e0-s0),2))
 def tone(x,s,e):
     """his pitch in this stretch: (level, where it starts, where it ends), in semitones"""
     c=x[int(max(0,s)*SR):int(e*SR)]; t,f,q=swf.f0(c); n=int(.02*SR); E=np.sqrt(np.convolve(np.asarray(c,float)**2,np.ones(n)/n,'same')); E=E[(t*SR).astype(int).clip(0,len(E)-1)]; ok=(q>.55)&(E>E.max()*.04)

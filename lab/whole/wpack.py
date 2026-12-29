@@ -1,7 +1,7 @@
 # Puts the whole calls into the files the site plays.   wpack.py <out folder> <folder with recordings> [...]     (lists: takes_*.json next to this or in lab/)
 # Recordings go into big files (wa-*.bin, a call is fetched by its place in the file). What's in them goes into small lists: one for every game (w-c-*.json) and one for each team.
 import os,sys,json,glob,re,hashlib,collections,numpy as np,soundfile as sf,lameenc
-SR=24000; OUT=sys.argv[1]; IN=sys.argv[2:]; H=os.path.dirname(os.path.abspath(__file__)); KB=int(os.environ.get('KB','48')); WORST=float(os.environ.get('WORST','2.0')); os.makedirs(OUT,exist_ok=True)
+SR=24000; OUT=sys.argv[1]; IN=sys.argv[2:]; H=os.path.dirname(os.path.abspath(__file__)); KB=int(os.environ.get('KB','40')); WORST=float(os.environ.get('WORST','2.0')); os.makedirs(OUT,exist_ok=True)
 T={}
 for f in sorted(glob.glob(H+'/takes_*.json')+glob.glob(H+'/../takes_*.json')+glob.glob(H+'/pilot*.json')):
     for t in json.load(open(f)): T.setdefault(t['id'],t)
@@ -15,21 +15,21 @@ for d in IN:
             if r['id'] not in R or r['s']<R[r['id']]['s']: R[r['id']]=r
 print(len(R),'calls recorded')
 V2={}
-for f in glob.glob(H+'/../out/*/graded2.json'):   # graded again earlier
+for f in glob.glob(H+'/../out/*/graded3.json'):   # graded again earlier
     for r in json.load(open(f)): V2[r['id'],r.get('take')]=r
 for i,r in R.items():
-    if r.get('v')!=2 and (i,r.get('take')) in V2: r.update({k:v for k,v in V2[i,r.get('take')].items() if k!='f'})
+    if r.get('v')!=3 and (i,r.get('take')) in V2: r.update({k:v for k,v in V2[i,r.get('take')].items() if k!='f'})
 def again(i):   # the first ones were cut in the wrong places: find the sentences once more
     import grade as G
     x,sr=sf.read(R[i]['f']); r=G.grade(x.astype(np.float32),T[i]['seg'],T[i]['mood']); return i,{k:v for k,v in r.items() if k not in('take','gain')}
-OLD=[i for i,r in R.items() if r.get('v')!=2]
+OLD=[i for i,r in R.items() if r.get('v')!=3]
 if OLD:
     import multiprocessing as mp
     with mp.Pool(int(os.environ.get('PROCS',os.cpu_count() or 2))) as P:
         for n,(i,r) in enumerate(P.imap_unordered(again,OLD,chunksize=8)):
             R[i].update(r)
             if n%500==499: print(n+1,'of',len(OLD),'found again',flush=True)
-if OLD: json.dump([{k:v for k,v in R[i].items() if k not in('f','said','holes')} for i in OLD],open(OUT+'/graded2.json','w'),default=float,separators=(',',':'))
+if OLD: json.dump([{k:v for k,v in R[i].items() if k not in('f','said','holes')} for i in OLD],open(OUT+'/graded3.json','w'),default=float,separators=(',',':'))
 LEV={0:.135,1:.142,2:.168}
 def rms(x): e=np.sqrt(np.convolve(x*x,np.ones(720)/720,'same')); return np.sqrt((x*x)[e>np.percentile(e,95)*.3].mean())
 def enc(x):
