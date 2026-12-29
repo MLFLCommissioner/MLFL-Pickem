@@ -44,6 +44,20 @@ for i,r in sorted(R.items()):
     U.append((i,r,t))
 print(len(U),'good enough;',dict(bad))
 GOT=collections.Counter(p[0] for i,r,t in U for p,c in zip(t['seg'],r['cut']) if c); json.dump(dict(GOT),open(OUT+'/have.json','w'),separators=(',',':'))
+# does each sentence come down at its end, the way one does when it's finished? (0: yes)
+def closes(i):
+    import swf; from mark import close
+    x=sf.read(R[i]['f'])[0]; o=[]
+    for (k,w),p in zip(T[i]['seg'],R[i]['parts']): z=swf.land(x[int(p[0]*SR):int(p[1]*SR)]) if p[1]-p[0]>.2 else None; o.append(2. if not z else round(min(3.5,close(w,T[i]['mood'],z['end']-z['mid'],z['fall'])),2))
+    return i,o
+CL={}
+for f in glob.glob(H+'/../out/*/closes.json'): CL.update(json.load(open(f)))
+key=lambda i:'%s#%s'%(i,R[i].get('take')); need=[i for i,r,t in U if key(i) not in CL]
+if need:
+    import multiprocessing as mp
+    with mp.Pool(int(os.environ.get('PROCS',os.cpu_count() or 2))) as P: new={key(i):o for i,o in P.imap_unordered(closes,need,chunksize=16)}
+    CL.update(new); json.dump(new,open(OUT+'/closes.json','w'),separators=(',',':'))
+print('endings measured')
 # the files themselves, about 12 MB each
 FILES=[]; cur=[]; size=0; IDX=[]
 def flush():
@@ -56,8 +70,8 @@ for i,r,t in U:
     pk=np.abs(x).max(); on=int(np.argmax(np.abs(x)>=pk*.02)); m=enc(x); sec+=len(x)/SR
     if size+len(m)>12e6: flush()
     parts=[]
-    for q,((k,w),p,tn,c) in enumerate(zip(t['seg'],P,r['tone'],r['cut'])):
-        tn=tn or [r['mid'] or 6.,r['mid'] or 6.,r['mid'] or 6.,5.]; parts.append([k,round((p[0]-a)*1000),round((p[1]-a)*1000),round(tn[1]*10),round(tn[2]*10),round(tn[0]*10),int(c),round((p[2] or 0)*1000),pattern(k,w)])
+    for q,((k,w),p,tn,c,e) in enumerate(zip(t['seg'],P,r['tone'],r['cut'],CL[key(i)])):
+        tn=tn or [r['mid'] or 6.,r['mid'] or 6.,r['mid'] or 6.,5.]; parts.append([k,round((p[0]-a)*1000),round((p[1]-a)*1000),round(tn[1]*10),round(tn[2]*10),round(tn[0]*10),int(c),round((p[2] or 0)*1000),pattern(k,w),round(e*10)])
     IDX.append([len(FILES),size,len(m),round(on/SR*1000),t['mood'],round(r['s']*10),parts,i]); cur.append(m); size+=len(m)
 flush(); print('%.0f minutes, %d files, %.0f MB'%(sec/60,len(FILES),sum(os.path.getsize(OUT+'/'+f) for f in FILES)/1e6))
 # ---- who needs which ----
@@ -89,7 +103,7 @@ for n,e in enumerate(IDX):
     for q,(o,p) in enumerate(zip(own,e[6])):
         if o=='' and p[0]: COM[p[0]].append((n,q))
 PAT={}
-def pack(p): return [p[1],p[2],p[3],p[4],p[5],p[6],p[7],PAT.setdefault(p[8],len(PAT))]
+def pack(p): return [p[1],p[2],p[3],p[4],p[5],p[6],p[7],PAT.setdefault(p[8],len(PAT)),p[9]]
 def entry(n,full=None):
     e=IDX[n]; return e[:6]+[[[KI.setdefault(p[0],len(KI))]+pack(p) for p in e[6]]]
 names={}
