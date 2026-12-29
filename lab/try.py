@@ -21,6 +21,7 @@ if eng=='one': import one; one.go(run,v.split('@')[0]); sys.exit()
 if eng=='bur': import bur; bur.go(run,v.split('@')[0]); sys.exit()
 if eng=='b1': import b1; b1.go(run,v.split('@')[0]); sys.exit()
 if eng=='pbp': import pbp; pbp.go(run,v.split('@')[0]); sys.exit()
+if eng=='cast' and v.startswith('whole'): import whole; whole.go(run,v.split('@')[0]); sys.exit()
 if eng=='cast': import cast; cast.go(run,v.split('@')[0]); sys.exit()
 # Made-up announcers, described in words. None of them is a real person.
 D={'a':'A veteran American football play-by-play announcer calling a game live on the radio. A man in his late forties with a big, warm baritone with a little gravel in it. He talks fast and naturally, like a real person reacting to what he sees, and his voice climbs into a thrilled shout when a big play happens.',
