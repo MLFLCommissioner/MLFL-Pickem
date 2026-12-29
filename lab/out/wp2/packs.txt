@@ -1,0 +1,33 @@
+2973 calls recorded
+100 of 2973 found again, 2 min
+200 of 2973 found again, 3 min
+300 of 2973 found again, 4 min
+400 of 2973 found again, 5 min
+500 of 2973 found again, 6 min
+600 of 2973 found again, 7 min
+700 of 2973 found again, 9 min
+800 of 2973 found again, 10 min
+900 of 2973 found again, 11 min
+1000 of 2973 found again, 12 min
+1100 of 2973 found again, 14 min
+1200 of 2973 found again, 15 min
+1300 of 2973 found again, 16 min
+1400 of 2973 found again, 17 min
+1500 of 2973 found again, 19 min
+1600 of 2973 found again, 20 min
+1700 of 2973 found again, 21 min
+1800 of 2973 found again, 22 min
+1900 of 2973 found again, 23 min
+2000 of 2973 found again, 24 min
+2100 of 2973 found again, 26 min
+2200 of 2973 found again, 27 min
+2300 of 2973 found again, 28 min
+2400 of 2973 found again, 29 min
+2500 of 2973 found again, 31 min
+2600 of 2973 found again, 32 min
+2700 of 2973 found again, 33 min
+2800 of 2973 found again, 34 min
+2900 of 2973 found again, 35 min
+2895 good enough; {'not good enough': 78}
+305 minutes, 8 files, 92 MB
+lists: 32 teams, 36 KB each on average; every game: 695 calls, 174 KB
