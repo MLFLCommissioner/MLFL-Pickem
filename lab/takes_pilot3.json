@@ -1,0 +1,1156 @@
+[
+{
+"id": "E0pl0",
+"seg": [
+[
+"q|goff",
+"Goff takes the snap."
+],
+[
+"t|laporta|l",
+"Throws it out to the left, and it's caught by {L AH0 P AO1 R T AH0}."
+],
+[
+"y|1",
+"Only a yard."
+],
+[
+"d2|9",
+"Second and nine."
+],
+[
+"s|Giants|21",
+"Ball's at the Giants twenty-one."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 0
+},
+{
+"id": "E0pl7",
+"seg": [
+[
+"q|goff",
+"Goff, back to pass."
+],
+[
+"t|gibbs|r",
+"Quick throw to the right, caught by Gibbs."
+],
+[
+"y|5",
+"He picks up five."
+],
+[
+"d2|5",
+"Second and five now."
+],
+[
+"s|own|46",
+"From their own forty-six."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 0
+},
+{
+"id": "E0p1_1",
+"seg": [
+[
+"q|mahomes",
+"Mahomes, back to pass."
+],
+[
+"t|kelce|m",
+"Goes over the middle, and {K EH1 L S IY0} has it."
+],
+[
+"y|8",
+"That's a gain of eight."
+],
+[
+"d2|2",
+"So it's second and two."
+],
+[
+"s|Broncos|24",
+"They're at the Broncos twenty-four."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 0
+},
+{
+"id": "E0p4_0",
+"seg": [
+[
+"q|love",
+"Love looks to throw."
+],
+[
+"t|golden|l",
+"Throws it out to the left, and it's caught by Golden."
+],
+[
+"y|7",
+"He'll get about seven."
+],
+[
+"d2|3",
+"Second and three."
+],
+[
+"s|Bears|18",
+"From the Bears eighteen."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 0
+},
+{
+"id": "E0p5_1",
+"seg": [
+[
+"q|allen",
+"Allen drops back."
+],
+[
+"t|moore|r",
+"Goes to the right side, and Moore has it."
+],
+[
+"y|5",
+"That's a gain of five."
+],
+[
+"d2|5",
+"So it's second and five."
+],
+[
+"s|Jets|40",
+"Ball's at the Jets forty."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 0
+},
+{
+"id": "E0p7_1",
+"seg": [
+[
+"q|richardson",
+"Richardson, out of the shotgun."
+],
+[
+"t|taylor|m",
+"Throws it over the middle, and it's caught by Taylor."
+],
+[
+"y|22",
+"He picks up twenty-two."
+],
+[
+"f",
+"That's enough for the first down."
+],
+[
+"d1|10",
+"First and ten."
+],
+[
+"s|Texans|41",
+"They're at the Texans forty-one."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 0
+},
+{
+"id": "E0p8_0",
+"seg": [
+[
+"q|stafford",
+"Stafford, out of the shotgun."
+],
+[
+"t|williams|m",
+"Throws it over the middle, and it's caught by Williams."
+],
+[
+"y|8",
+"He'll get about eight."
+],
+[
+"d2|2",
+"Second and two."
+],
+[
+"s|Cardinals|27",
+"They're at the Cardinals twenty-seven."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 0
+},
+{
+"id": "E0p9_0",
+"seg": [
+[
+"q|brissett",
+"{B R IH0 S EH1 T} looks to throw."
+],
+[
+"t|flowers|r",
+"Fires right side, complete to Flowers."
+],
+[
+"y|22",
+"And that's good for twenty-two."
+],
+[
+"f",
+"And that's a first down."
+],
+[
+"d1|10",
+"First and ten."
+],
+[
+"s|own|16",
+"Ball's at their own sixteen."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 0
+},
+{
+"id": "E3pl0",
+"seg": [
+[
+"q|goff",
+"Goff takes the snap."
+],
+[
+"t|laporta|l",
+"Throws it out to the left, and it's caught by {L AH0 P AO1 R T AH0}."
+],
+[
+"y|1",
+"Only a yard."
+],
+[
+"d2|9",
+"Second and nine."
+],
+[
+"s|Giants|21",
+"Ball's at the Giants twenty-one."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 3
+},
+{
+"id": "E3pl7",
+"seg": [
+[
+"q|goff",
+"Goff, back to pass."
+],
+[
+"t|gibbs|r",
+"Quick throw to the right, caught by Gibbs."
+],
+[
+"y|5",
+"He picks up five."
+],
+[
+"d2|5",
+"Second and five now."
+],
+[
+"s|own|46",
+"From their own forty-six."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 3
+},
+{
+"id": "E3p1_1",
+"seg": [
+[
+"q|mahomes",
+"Mahomes, back to pass."
+],
+[
+"t|kelce|m",
+"Goes over the middle, and {K EH1 L S IY0} has it."
+],
+[
+"y|8",
+"That's a gain of eight."
+],
+[
+"d2|2",
+"So it's second and two."
+],
+[
+"s|Broncos|24",
+"They're at the Broncos twenty-four."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 3
+},
+{
+"id": "E3p4_0",
+"seg": [
+[
+"q|love",
+"Love looks to throw."
+],
+[
+"t|golden|l",
+"Throws it out to the left, and it's caught by Golden."
+],
+[
+"y|7",
+"He'll get about seven."
+],
+[
+"d2|3",
+"Second and three."
+],
+[
+"s|Bears|18",
+"From the Bears eighteen."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 3
+},
+{
+"id": "E3p5_1",
+"seg": [
+[
+"q|allen",
+"Allen drops back."
+],
+[
+"t|moore|r",
+"Goes to the right side, and Moore has it."
+],
+[
+"y|5",
+"That's a gain of five."
+],
+[
+"d2|5",
+"So it's second and five."
+],
+[
+"s|Jets|40",
+"Ball's at the Jets forty."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 3
+},
+{
+"id": "E3p7_1",
+"seg": [
+[
+"q|richardson",
+"Richardson, out of the shotgun."
+],
+[
+"t|taylor|m",
+"Throws it over the middle, and it's caught by Taylor."
+],
+[
+"y|22",
+"He picks up twenty-two."
+],
+[
+"f",
+"That's enough for the first down."
+],
+[
+"d1|10",
+"First and ten."
+],
+[
+"s|Texans|41",
+"They're at the Texans forty-one."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 3
+},
+{
+"id": "E3p8_0",
+"seg": [
+[
+"q|stafford",
+"Stafford, out of the shotgun."
+],
+[
+"t|williams|m",
+"Throws it over the middle, and it's caught by Williams."
+],
+[
+"y|8",
+"He'll get about eight."
+],
+[
+"d2|2",
+"Second and two."
+],
+[
+"s|Cardinals|27",
+"They're at the Cardinals twenty-seven."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 3
+},
+{
+"id": "E3p9_0",
+"seg": [
+[
+"q|brissett",
+"{B R IH0 S EH1 T} looks to throw."
+],
+[
+"t|flowers|r",
+"Fires right side, complete to Flowers."
+],
+[
+"y|22",
+"And that's good for twenty-two."
+],
+[
+"f",
+"And that's a first down."
+],
+[
+"d1|10",
+"First and ten."
+],
+[
+"s|own|16",
+"Ball's at their own sixteen."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 3
+},
+{
+"id": "E4pl0",
+"seg": [
+[
+"q|goff",
+"Goff takes the snap."
+],
+[
+"t|laporta|l",
+"Throws it out to the left, and it's caught by {L AH0 P AO1 R T AH0}."
+],
+[
+"y|1",
+"Only a yard."
+],
+[
+"d2|9",
+"Second and nine."
+],
+[
+"s|Giants|21",
+"Ball's at the Giants twenty-one."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 4
+},
+{
+"id": "E4pl7",
+"seg": [
+[
+"q|goff",
+"Goff, back to pass."
+],
+[
+"t|gibbs|r",
+"Quick throw to the right, caught by Gibbs."
+],
+[
+"y|5",
+"He picks up five."
+],
+[
+"d2|5",
+"Second and five now."
+],
+[
+"s|own|46",
+"From their own forty-six."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 4
+},
+{
+"id": "E4p1_1",
+"seg": [
+[
+"q|mahomes",
+"Mahomes, back to pass."
+],
+[
+"t|kelce|m",
+"Goes over the middle, and {K EH1 L S IY0} has it."
+],
+[
+"y|8",
+"That's a gain of eight."
+],
+[
+"d2|2",
+"So it's second and two."
+],
+[
+"s|Broncos|24",
+"They're at the Broncos twenty-four."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 4
+},
+{
+"id": "E4p4_0",
+"seg": [
+[
+"q|love",
+"Love looks to throw."
+],
+[
+"t|golden|l",
+"Throws it out to the left, and it's caught by Golden."
+],
+[
+"y|7",
+"He'll get about seven."
+],
+[
+"d2|3",
+"Second and three."
+],
+[
+"s|Bears|18",
+"From the Bears eighteen."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 4
+},
+{
+"id": "E4p5_1",
+"seg": [
+[
+"q|allen",
+"Allen drops back."
+],
+[
+"t|moore|r",
+"Goes to the right side, and Moore has it."
+],
+[
+"y|5",
+"That's a gain of five."
+],
+[
+"d2|5",
+"So it's second and five."
+],
+[
+"s|Jets|40",
+"Ball's at the Jets forty."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 4
+},
+{
+"id": "E4p7_1",
+"seg": [
+[
+"q|richardson",
+"Richardson, out of the shotgun."
+],
+[
+"t|taylor|m",
+"Throws it over the middle, and it's caught by Taylor."
+],
+[
+"y|22",
+"He picks up twenty-two."
+],
+[
+"f",
+"That's enough for the first down."
+],
+[
+"d1|10",
+"First and ten."
+],
+[
+"s|Texans|41",
+"They're at the Texans forty-one."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 4
+},
+{
+"id": "E4p8_0",
+"seg": [
+[
+"q|stafford",
+"Stafford, out of the shotgun."
+],
+[
+"t|williams|m",
+"Throws it over the middle, and it's caught by Williams."
+],
+[
+"y|8",
+"He'll get about eight."
+],
+[
+"d2|2",
+"Second and two."
+],
+[
+"s|Cardinals|27",
+"They're at the Cardinals twenty-seven."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 4
+},
+{
+"id": "E4p9_0",
+"seg": [
+[
+"q|brissett",
+"{B R IH0 S EH1 T} looks to throw."
+],
+[
+"t|flowers|r",
+"Fires right side, complete to Flowers."
+],
+[
+"y|22",
+"And that's good for twenty-two."
+],
+[
+"f",
+"And that's a first down."
+],
+[
+"d1|10",
+"First and ten."
+],
+[
+"s|own|16",
+"Ball's at their own sixteen."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 4
+},
+{
+"id": "E0dp0",
+"seg": [
+[
+"a",
+"Goff, back to pass."
+],
+[
+"b",
+"Throws it deep, down the right side! It's caught by Williams!"
+],
+[
+"c",
+"He's brought down at the Giants thirty-one."
+],
+[
+"y|38",
+"That's a gain of thirty-eight!"
+]
+],
+"tag": "(live radio play-by-play, calm at the snap, then more and more excited as he breaks free, thrilled at the touchdown)",
+"mood": 2,
+"how": "C",
+"cfg": 2.0,
+"pr": 0
+},
+{
+"id": "E0fg",
+"seg": [
+[
+"a",
+"Bates is on to try the field goal."
+],
+[
+"b",
+"It's a forty-two yarder."
+],
+[
+"c",
+"The kick is up, and it's good!"
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 0
+},
+{
+"id": "E0td1",
+"seg": [
+[
+"a",
+"Handoff to Gibbs, up the middle, and he's in!"
+],
+[
+"e",
+"Touchdown, Lions!"
+],
+[
+"g",
+"Gibbs scores."
+]
+],
+"tag": "(live radio play-by-play, calm at the snap, then more and more excited as he breaks free, thrilled at the touchdown)",
+"mood": 2,
+"how": "C",
+"cfg": 2.0,
+"pr": 0
+},
+{
+"id": "E0k0",
+"seg": [
+[
+"q",
+"Goff drops back."
+],
+[
+"z",
+"He's in trouble. And he's sacked by Carter!"
+],
+[
+"l",
+"Loss of seven."
+],
+[
+"d3|17",
+"So it's third and seventeen."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 0
+},
+{
+"id": "E2dp0",
+"seg": [
+[
+"a",
+"Goff, back to pass."
+],
+[
+"b",
+"Throws it deep, down the right side! It's caught by Williams!"
+],
+[
+"c",
+"He's brought down at the Giants thirty-one."
+],
+[
+"y|38",
+"That's a gain of thirty-eight!"
+]
+],
+"tag": "(live radio play-by-play, calm at the snap, then more and more excited as he breaks free, thrilled at the touchdown)",
+"mood": 2,
+"how": "C",
+"cfg": 2.0,
+"pr": 2
+},
+{
+"id": "E2fg",
+"seg": [
+[
+"a",
+"Bates is on to try the field goal."
+],
+[
+"b",
+"It's a forty-two yarder."
+],
+[
+"c",
+"The kick is up, and it's good!"
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 2
+},
+{
+"id": "E2td1",
+"seg": [
+[
+"a",
+"Handoff to Gibbs, up the middle, and he's in!"
+],
+[
+"e",
+"Touchdown, Lions!"
+],
+[
+"g",
+"Gibbs scores."
+]
+],
+"tag": "(live radio play-by-play, calm at the snap, then more and more excited as he breaks free, thrilled at the touchdown)",
+"mood": 2,
+"how": "C",
+"cfg": 2.0,
+"pr": 2
+},
+{
+"id": "E2k0",
+"seg": [
+[
+"q",
+"Goff drops back."
+],
+[
+"z",
+"He's in trouble. And he's sacked by Carter!"
+],
+[
+"l",
+"Loss of seven."
+],
+[
+"d3|17",
+"So it's third and seventeen."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 2
+},
+{
+"id": "E3dp0",
+"seg": [
+[
+"a",
+"Goff, back to pass."
+],
+[
+"b",
+"Throws it deep, down the right side! It's caught by Williams!"
+],
+[
+"c",
+"He's brought down at the Giants thirty-one."
+],
+[
+"y|38",
+"That's a gain of thirty-eight!"
+]
+],
+"tag": "(live radio play-by-play, calm at the snap, then more and more excited as he breaks free, thrilled at the touchdown)",
+"mood": 2,
+"how": "C",
+"cfg": 2.0,
+"pr": 3
+},
+{
+"id": "E3fg",
+"seg": [
+[
+"a",
+"Bates is on to try the field goal."
+],
+[
+"b",
+"It's a forty-two yarder."
+],
+[
+"c",
+"The kick is up, and it's good!"
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 3
+},
+{
+"id": "E3td1",
+"seg": [
+[
+"a",
+"Handoff to Gibbs, up the middle, and he's in!"
+],
+[
+"e",
+"Touchdown, Lions!"
+],
+[
+"g",
+"Gibbs scores."
+]
+],
+"tag": "(live radio play-by-play, calm at the snap, then more and more excited as he breaks free, thrilled at the touchdown)",
+"mood": 2,
+"how": "C",
+"cfg": 2.0,
+"pr": 3
+},
+{
+"id": "E3k0",
+"seg": [
+[
+"q",
+"Goff drops back."
+],
+[
+"z",
+"He's in trouble. And he's sacked by Carter!"
+],
+[
+"l",
+"Loss of seven."
+],
+[
+"d3|17",
+"So it's third and seventeen."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 1,
+"how": "C",
+"cfg": 2.0,
+"pr": 3
+},
+{
+"id": "E3rg0l",
+"seg": [
+[
+"h|gibbs|l",
+"Handoff to Gibbs, off the left side."
+],
+[
+"y|4",
+"He picks up four."
+],
+[
+"d2|6",
+"Second and six."
+],
+[
+"s|Giants|49",
+"Ball's at the Giants forty-nine."
+]
+],
+"tag": "(live radio play-by-play, relaxed and conversational, warm)",
+"mood": 0,
+"how": "C",
+"cfg": 2.0,
+"pr": 3
+},
+{
+"id": "E3r4_1",
+"seg": [
+[
+"h|brooks|r",
+"Handoff to Brooks, off the right side."
+],
+[
+"y|0",
+"No gain on the play."
+],
+[
+"d2|10",
+"That'll bring up second and ten."
+],
+[
+"s|own|17",
+"They're at their own seventeen."
+]
+],
+"tag": "(live radio play-by-play, relaxed and conversational, warm)",
+"mood": 0,
+"how": "C",
+"cfg": 2.0,
+"pr": 3
+},
+{
+"id": "E3r7_0",
+"seg": [
+[
+"h|taylor|m",
+"They give it to Taylor, up the gut."
+],
+[
+"y|3",
+"That's a gain of three."
+],
+[
+"d2|7",
+"Second and seven now."
+],
+[
+"s|Texans|49",
+"From the Texans forty-nine."
+]
+],
+"tag": "(live radio play-by-play, relaxed and conversational, warm)",
+"mood": 0,
+"how": "C",
+"cfg": 2.0,
+"pr": 3
+},
+{
+"id": "E3k1",
+"seg": [
+[
+"h",
+"Handoff to Gibbs, off the right side."
+],
+[
+"y|4",
+"He picks up four."
+],
+[
+"tk|mcfadden",
+"McFadden makes the stop."
+],
+[
+"d2|6",
+"Second and six."
+]
+],
+"tag": "(live radio play-by-play, relaxed and conversational, warm)",
+"mood": 0,
+"how": "C",
+"cfg": 2.0,
+"pr": 3
+},
+{
+"id": "E3xp",
+"seg": [
+[
+"a",
+"And the extra point is good."
+],
+[
+"b",
+"So the Lions lead it, seventeen to ten."
+]
+],
+"tag": "(live radio play-by-play, natural and conversational, picking up a little as the play develops)",
+"mood": 0,
+"how": "C",
+"cfg": 2.0,
+"pr": 3
+}
+]
