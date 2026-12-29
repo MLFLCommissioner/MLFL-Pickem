@@ -1,5 +1,5 @@
 # Listens to a whole call: were the words right, and where does each sentence start and stop?
-import re,difflib,numpy as np; import vc,swf
+import re,difflib,numpy as np,scipy.signal as ss; import vc,swf
 SR=24000; ST=120   # 5 ms steps
 plain=lambda t:re.sub(r'\{[^}]*\}','Xname',t)
 def toks(seg):
@@ -40,6 +40,22 @@ def heard(x,a,b):
             else: o.append(ONE.get(w,w))
     return o
 NUM=set(vc.ONES[1:]+vc.TENS[2:]); ALIKE={'two':'to too','four':'for fore fourth','eight':'ate eighth','ten':'tenth','six':'sixth','seven':'seventh','nine':'ninth','eleven':'eleventh','twelve':'twelfth','twenty':'twentieth','thirty':'thirtieth','forty':'fortieth','one':'won','five':'fifth'}
+ENDS=re.compile(r"(s|x|ce|se|ze|z|ch|sh|f|st|sts|th)['’]?[.!?,]*$",re.I); HISS=re.compile(r"(s|z|c|f|th|t|j|k|p|sh|v)",re.I)
+def behind_s(x):
+    """A last "s" often stands a little apart ("Commander|s"), and the silence before it isn't the end of the sentence. -> f(z): where the sentence really ends and the next one starts, if there's a hiss right after z"""
+    h=ss.sosfilt(ss.butter(4,3500,'high',fs=SR,output='sos'),x.astype(float)); n=int(.01*SR); A=np.sqrt(np.convolve(x.astype(float)**2,np.ones(n)/n,'same')+1e-12); H=np.sqrt(np.convolve(h*h,np.ones(n)/n,'same')+1e-12); top=np.percentile(A,95); st=int(.005*SR); T=np.arange(0,len(x),st); LA=20*np.log10(A[T]/top); hs=(20*np.log10(H[T]/top)>-26)&(H[T]/A[T]>.6)
+    def f(z):
+        i=int(round(z*SR/st)); a=[j for j in range(max(0,i-2),min(len(hs),i+10)) if hs[j]]
+        if not a or hs[max(0,i-16):max(0,i-1)].sum()>=4: return None
+        j=k=a[0]
+        while k+1<len(hs) and (hs[k+1] or (k+2<len(hs) and hs[k+2])): k+=1
+        if k-j<4: return None
+        k=min(k,j+25); b=(k+1)*st/SR+.006; m=k+2
+        while m<len(LA) and LA[m]>-28 and m<k+12: m+=1
+        m2=m
+        while m2<len(LA) and LA[m2]<=-28: m2+=1
+        g=(m2-m)*st/SR if m<k+12 else 0; return (m*st/SR+min(.07,g*.5),m2*st/SR-min(.05,g*.5),g,float(LA[m:m2].min())) if g>=.02 else (b,b,0.,0.)
+    return f
 def edge(want,got,end):
     """0: right at this end of the sentence. 1 or more: a word is missing there, or there's one too many"""
     if end: want,got=want[::-1],got[::-1]
@@ -123,7 +139,13 @@ def cut(x,seg,listen=True):
     for k in range(n):   # what each name sounded like
         p=max((M[q] for q in M if q<k),default=-1); z=min((M[q] for q in M if q>k),default=m)
         if 0<z-p-1<=4: NM[k]=got[p+1:z]
-    if listen: ears(x,seg,P,ALT,NM,ON,SURE)
+    if listen:
+        F=behind_s(x); say=lambda t:re.sub(r'\{[^}]*?([A-Z]+)\d?\}',lambda m:'es' if m[1] in('S','Z','SH','CH','F','TH') else 'a',t).strip()
+        for q in range(1,len(seg)):
+            if P[q][0] is None or P[q-1][1] is None or not ENDS.search(say(seg[q-1][1])) or HISS.match(plain(seg[q][1]).strip()): continue
+            h=F(P[q-1][1])
+            if h: P[q-1][1],P[q][0],P[q-1][2],P[q-1][3]=h; SURE.discard(q)
+        ears(x,seg,P,ALT,NM,ON,SURE)
     return dict(said=said,bad=round(bad,2),parts=[[None if v is None else round(v,3) for v in p] for p in P],len=round(float(e0-s0),2))
 def tone(x,s,e):
     """his pitch in this stretch: (level, where it starts, where it ends), in semitones"""
