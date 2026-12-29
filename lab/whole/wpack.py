@@ -15,12 +15,12 @@ for d in IN:
             r['f']=p[0]
             if r['id'] not in R or r['s']<R[r['id']]['s']: R[r['id']]=r
 print(len(R),'calls recorded')
-again_=lambda i,r:(r.get('v') or 0)<6
+again_=lambda i,r:(r.get('v') or 0)<6 or r['v']<7 and 'hundred' in str(T[i]['seg'])
 V2={}
-for f in glob.glob(H+'/../out/gr6/*.json')+glob.glob(H+'/../out/*/graded6.json'):   # graded again earlier
-    for r in json.load(open(f)): V2[r['id'],r.get('take')]=r
+for f in glob.glob(H+'/../out/gr6/*.json')+glob.glob(H+'/../out/*/graded7.json'):   # graded again earlier
+    for r in json.load(open(f)): V2[r['id'],r.get('take')]=r if r.get('v',0)>=V2.get((r['id'],r.get('take')),{}).get('v',0) else V2[r['id'],r.get('take')]
 for i,r in R.items():
-    if again_(i,r) and (i,r.get('take')) in V2: r.update({k:v for k,v in V2[i,r.get('take')].items() if k!='f'})
+    if again_(i,r) and V2.get((i,r.get('take')),{}).get('v',0)>(r.get('v') or 0): r.update({k:v for k,v in V2[i,r.get('take')].items() if k!='f'})
 def again(i):   # the first ones were cut in the wrong places: find the sentences once more
     import grade as G
     x,sr=sf.read(R[i]['f']); r=G.grade(x.astype(np.float32),T[i]['seg'],T[i]['mood']); return i,{k:v for k,v in r.items() if k not in('take','gain')}
@@ -31,7 +31,7 @@ if OLD:
         for n,(i,r) in enumerate(P.imap_unordered(again,OLD,chunksize=8)):
             R[i].update(r)
             if n%100==99: print(n+1,'of',len(OLD),'found again, %.0f min'%((time.time()-t0)/60),flush=True)
-if OLD: json.dump([{k:v for k,v in R[i].items() if k not in('f','said','holes')} for i in OLD],open(OUT+'/graded6.json','w'),default=float,separators=(',',':'))
+if OLD: json.dump([{k:v for k,v in R[i].items() if k not in('f','said','holes')} for i in OLD],open(OUT+'/graded7.json','w'),default=float,separators=(',',':'))
 json.dump([{k:R[i].get(k) for k in('id','take','s','v','cut','why','parts','ends','mid','pace','like')} for i in R],open(OUT+'/all.json','w'),default=float,separators=(',',':'))   # (to plan what's said once more)
 LEV={0:.135,1:.142,2:.168}
 def rms(x): e=np.sqrt(np.convolve(x*x,np.ones(720)/720,'same')); return np.sqrt((x*x)[e>np.percentile(e,95)*.3].mean())

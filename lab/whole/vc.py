@@ -27,8 +27,9 @@ def hear(a,sr=SR,d=os.environ.get('EARS','/home/claude/voice/m/sherpa-onnx-nemo-
         n=norm(w)
         for i,y in enumerate(n): o.append((y,x+(z-x)*i/max(1,len(n)) if len(n)>1 else x)); o.end.append(z if i==len(n)-1 else o[-1][1])
     return r.text,o
+def big(n): return num(n) if n<100 else str(n) if n>999 else ('a' if n<200 else num(n//100))+' hundred'+(' and '+num(n%100) if n%100 else '')   # (150: "a hundred and fifty")
 def norm(t):
-    t=t.lower().replace('49ers','forty niners'); t=re.sub(r"\b([1-4])(?:st|nd|rd|th)\b",lambda m:{'1':'first','2':'second','3':'third','4':'fourth'}[m[1]],t); t=re.sub(r"(\d+)\s*-\s*0\b",r"\1 to nothing",t); t=re.sub(r"(\d+)\s*-\s*(\d+)",r"\1 to \2",t); t=re.sub(r"\d+(?:st|nd|rd|th)?",lambda m:' '+(num(int(re.match(r'\d+',m[0])[0])) if int(re.match(r'\d+',m[0])[0])<100 else m[0])+' ',t.lower()); return re.sub(r"[^a-z' ]",' ',t.replace('-',' ').replace('’',"'")).split()
+    t=t.lower().replace('49ers','forty niners'); t=re.sub(r"\b([1-4])(?:st|nd|rd|th)\b",lambda m:{'1':'first','2':'second','3':'third','4':'fourth'}[m[1]],t); t=re.sub(r"(\d+)\s*-\s*0\b",r"\1 to nothing",t); t=re.sub(r"(\d+)\s*-\s*(\d+)",r"\1 to \2",t); t=re.sub(r"\d+(?:st|nd|rd|th)?",lambda m:' '+big(int(re.match(r'\d+',m[0])[0]))+' ',t.lower()); t=re.sub(r'\bone hundred\b','a hundred',t); return re.sub(r"[^a-z' ]",' ',t.replace('-',' ').replace('’',"'")).split()
 def env(a,w=.012): n=int(w*SR); return np.sqrt(np.convolve(a*a,np.ones(n)/n,'same')+1e-12)
 def f0(a,lo=70,hi=450):   # pitch every 10 ms, in semitones above 100 Hz (nan where there is none)
     b=ss.resample_poly(np.asarray(a,float),1,3); sr=SR//3; b=ss.sosfilt(ss.butter(4,900,'low',fs=sr,output='sos'),b); n=int(.045*sr); h=int(.01*sr); L0,L1=int(sr/hi),int(sr/lo)+1; b=np.pad(b,(n//2,n+L1)); T=(len(a)//3)//h; I=np.arange(T)*h; F=np.stack([b[i:i+n+L1] for i in I]) if T else np.zeros((0,n+L1)); F=F-F[:,:n].mean(1,keepdims=True)
