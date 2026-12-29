@@ -34,27 +34,27 @@ jobs:
         with:
           sparse-checkout: |
             lab/whole
-            lab/out/gr5
+            lab/out/gr6
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          pip install -q numpy scipy soundfile swift-f0 onnxruntime sherpa-onnx; mkdir -p /tmp/ears; curl -sSL -o /tmp/print.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/wespeaker_en_voxceleb_resnet34_LM.onnx
+          pip install -q numpy scipy soundfile lameenc swift-f0 onnxruntime sherpa-onnx; mkdir -p /tmp/ears; curl -sSL -o /tmp/print.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/wespeaker_en_voxceleb_resnet34_LM.onnx
           M=sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8; curl -sSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$M.tar.bz2 | tar xj -C /tmp/ears
-          export EARS=/tmp/ears/$M VOICEPRINT=/tmp/print.onnx F0_THREADS=1 EAR_THREADS=1 OMP_NUM_THREADS=1 PROCS=4; mkdir -p lab/out/gr5
+          export EARS=/tmp/ears/$M VOICEPRINT=/tmp/print.onnx F0_THREADS=1 EAR_THREADS=1 OMP_NUM_THREADS=1 PROCS=4; mkdir -p lab/out/gr6
           R=$(python3 -c 'import json;print(json.load(open("lab/regrade.json"))["from"])')
           for a in $(python3 -c 'import json;c=json.load(open("lab/regrade.json"));A=[(l,i,n) for l,n in c["lists"] for i in range(1,n+1)];print(*["%s_%dof%d"%a for q,a in enumerate(A) if q%c["shards"]==${{ matrix.shard }}])'); do
             gh run download $R -R $GITHUB_REPOSITORY -n "out-say-w_$a@arm" -D /tmp/rec/$a || { echo "no $a"; continue; }
           done
-          python3 lab/whole/regrade.py lab/out/gr5/g-$(python3 -c 'import json;print("-".join(l for l,n in json.load(open("lab/regrade.json"))["lists"]))')-${{ matrix.shard }}.json /tmp/rec
+          python3 lab/whole/regrade.py lab/out/gr6/g-$(python3 -c 'import json;print("-".join(l for l,n in json.load(open("lab/regrade.json"))["lists"]))')-${{ matrix.shard }}.json /tmp/rec
           git config user.name "MLFL voice lab"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add --sparse lab/out/gr5; git commit -q -m "graded again" || exit 0
+          git add --sparse lab/out/gr6; git commit -q -m "graded again" || exit 0
           for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && exit 0; git rebase --abort 2>/dev/null || true; sleep $((i*5+${{ matrix.shard }}*3)); done; exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gr5-${{ matrix.shard }}
-          path: lab/out/gr5/
+          name: gr6-${{ matrix.shard }}
+          path: lab/out/gr6/
           if-no-files-found: ignore

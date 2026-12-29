@@ -38,4 +38,4 @@ def grade(x,seg,mood):
     r['like']=round(float(like(x)@him()),3); why['voice']=13*max(0,(.865 if mood<2 else .82)-r['like'])
     s0=int(max(0,(P[0][0] or 0)-.02)*SR); f,y=front(x[s0:].astype(float),seg[0][1]); why['start']=.5 if y else 0.
     t0,_,c0=swf.f0(x); k=int(.02*SR); e0=np.sqrt(np.convolve(x*x,np.ones(k)/k,'same')); e0=e0[(t0*SR).astype(int).clip(0,len(e0)-1)]; q0=e0>e0.max()*.06; r['clear']=round(float(c0[q0].mean()),3) if q0.any() else 0.
-    r['v']=5; r['why']={k:round(v,2) for k,v in why.items() if v>.02}; r['s']=round(float(sum(why.values())),2); return r
+    r['v']=6; r['why']={k:round(v,2) for k,v in why.items() if v>.02}; r['s']=round(float(sum(why.values())),2); return r

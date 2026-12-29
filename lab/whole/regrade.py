@@ -11,7 +11,7 @@ if __name__=='__main__':
     for f in glob.glob(sys.argv[2]+'/**/w-*.json',recursive=True):
         for r in json.load(open(f)):
             p=os.path.dirname(f)+'/%s.flac'%r['id']
-            if (r.get('v') or 0)<5 and r['id'] in T and os.path.exists(p): L.append((r['id'],r.get('take'),p))
+            if (r.get('v') or 0)<6 and r['id'] in T and os.path.exists(p): L.append((r['id'],r.get('take'),p))
     print(len(L),'to go',flush=True); R=[]
     with mp.Pool(int(os.environ.get('PROCS',os.cpu_count() or 2))) as P:
         for r in P.imap_unordered(one,L,chunksize=6):
