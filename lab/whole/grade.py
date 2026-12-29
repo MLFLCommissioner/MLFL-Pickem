@@ -1,8 +1,7 @@
 # How good is a whole call? Right words, a clean stop between sentences, no odd pause inside one, his own voice at his own level, an unhurried pace, and it comes down at the end.
-import os,re,numpy as np,scipy.signal as ss,difflib
-import vc,swf,cutter
+import os,re,numpy as np,scipy.signal as ss
+import swf,cutter
 from front import front
-from judge import bones
 SR=24000; _x=None
 def like(a):
     """how much it sounds like him, 0 to 1"""
@@ -24,7 +23,7 @@ def grade(x,seg,mood):
     why['words']=2.4*max(0,r['bad']-.45)
     b=0.; tones=[]; hs=[]; talk=0.
     for i,(s,e,g,d) in enumerate(P):
-        ok=i==n-1 or (g is not None and d<=-27 and g>=.012); r['cut'].append(1 if ok else 0); b+=0 if ok else .55
+        ok=i==n-1 or (g is not None and d<=-31 and g>=.018); r['cut'].append(1 if ok else 0); b+=0 if ok else .55
         if s is None or e is None or e-s<.15: tones.append(None); hs.append(0); continue
         tones.append(cutter.tone(x,s,e)); h=holes(x,s,e); hs.append(round(h,2)); talk+=e-s
         why['long stop']=why.get('long stop',0)+.8*max(0,(g or 0)-.8)
@@ -35,4 +34,4 @@ def grade(x,seg,mood):
     r['like']=round(float(like(x)@him()),3); why['voice']=13*max(0,(.865 if mood<2 else .82)-r['like'])
     s0=int(max(0,(P[0][0] or 0)-.02)*SR); f,y=front(x[s0:].astype(float),seg[0][1]); why['start']=.5 if y else 0.
     t0,_,c0=swf.f0(x); k=int(.02*SR); e0=np.sqrt(np.convolve(x*x,np.ones(k)/k,'same')); e0=e0[(t0*SR).astype(int).clip(0,len(e0)-1)]; q0=e0>e0.max()*.06; r['clear']=round(float(c0[q0].mean()),3) if q0.any() else 0.
-    r['why']={k:round(v,2) for k,v in why.items() if v>.02}; r['s']=round(float(sum(why.values())),2); return r
+    r['v']=2; r['why']={k:round(v,2) for k,v in why.items() if v>.02}; r['s']=round(float(sum(why.values())),2); return r
