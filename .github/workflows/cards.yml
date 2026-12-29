@@ -24,6 +24,11 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:   # everything but the announcer's recordings (big, and not needed here)
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/av/
       - uses: actions/setup-node@v4
         with:
           node-version: 20
