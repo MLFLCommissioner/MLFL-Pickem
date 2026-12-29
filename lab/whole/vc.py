@@ -10,7 +10,7 @@ NEAR,DEEP=6.,6.
 def hear(a,sr=SR,d=os.environ.get('EARS','/home/claude/voice/m/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8')):
     global _r
     import sherpa_onnx as so
-    if _r is None: _r=so.OfflineRecognizer.from_transducer(encoder=d+'/encoder.int8.onnx',decoder=d+'/decoder.int8.onnx',joiner=d+'/joiner.int8.onnx',tokens=d+'/tokens.txt',num_threads=max(1,os.cpu_count()),model_type='nemo_transducer')
+    if _r is None: _r=so.OfflineRecognizer.from_transducer(encoder=d+'/encoder.int8.onnx',decoder=d+'/decoder.int8.onnx',joiner=d+'/joiner.int8.onnx',tokens=d+'/tokens.txt',num_threads=int(os.environ.get('EAR_THREADS',os.cpu_count() or 1)),model_type='nemo_transducer')
     s=_r.create_stream(); s.accept_waveform(sr,np.asarray(a,np.float32)); _r.decode_stream(s); r=s.result; W=[]
     for t,x in zip(r.tokens,r.timestamps):
         if t[:1] in ' ▁' or not W: W.append([t.strip(' ▁'),float(x),float(x),[(t.strip(' ▁'),float(x))]])

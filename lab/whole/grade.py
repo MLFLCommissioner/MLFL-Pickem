@@ -7,7 +7,7 @@ def like(a):
     """how much it sounds like him, 0 to 1"""
     global _x
     import sherpa_onnx as so
-    if _x is None: _x=so.SpeakerEmbeddingExtractor(so.SpeakerEmbeddingExtractorConfig(model=os.environ.get('VOICEPRINT','/tmp/pt/spk/m.onnx'),num_threads=2))
+    if _x is None: _x=so.SpeakerEmbeddingExtractor(so.SpeakerEmbeddingExtractorConfig(model=os.environ.get('VOICEPRINT','/tmp/pt/spk/m.onnx'),num_threads=int(os.environ.get('EAR_THREADS','2'))))
     x=ss.resample_poly(a,2,3).astype(np.float32); s=_x.create_stream(); s.accept_waveform(16000,x); s.input_finished(); v=np.array(_x.compute(s)); return v/np.linalg.norm(v)
 HIM=None
 def him():

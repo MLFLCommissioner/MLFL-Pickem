@@ -29,7 +29,7 @@ jobs:
           N=$(python3 -c 'import json;print(json.load(open("lab/pack.json"))["name"])'); D=lab/out/$N; mkdir -p $D /tmp/ears
           pip install -q numpy scipy soundfile lameenc swift-f0 onnxruntime sherpa-onnx; curl -sSL -o /tmp/print.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/wespeaker_en_voxceleb_resnet34_LM.onnx
           M=sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8; curl -sSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$M.tar.bz2 | tar xj -C /tmp/ears
-          time EARS=/tmp/ears/$M VOICEPRINT=/tmp/print.onnx F0_THREADS=1 PROCS=4 WORST=$(python3 -c 'import json;print(json.load(open("lab/pack.json")).get("worst",2.0))') python lab/whole/wpack.py $D old | tee $D/packs.txt
+          time EARS=/tmp/ears/$M VOICEPRINT=/tmp/print.onnx F0_THREADS=1 EAR_THREADS=1 OMP_NUM_THREADS=1 PROCS=4 WORST=$(python3 -c 'import json;print(json.load(open("lab/pack.json")).get("worst",2.0))') python lab/whole/wpack.py $D old | tee $D/packs.txt
           git config user.name "MLFL voice lab"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add lab/out; git commit -q -m "voices" || exit 0; git pull -q --rebase; git push
       - if: "!contains(github.event.head_commit.message, 'whole calls')"
