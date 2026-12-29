@@ -26,6 +26,7 @@ def heard(x,a,b):
     for h in re.findall(r"[A-Za-z0-9'’.-]+",s):
         for w in vc.norm(h):
             if w=='off' and o and o[-1] in('hand','and','ann'): o[-1]='handoff'
+            elif w=='to' and o and o[-1]=='going': pass
             else: o.append(ONE.get(w,w))
     return o
 def edge(want,got,end):
@@ -62,6 +63,7 @@ def cut(x,seg,listen=True):
     x=np.asarray(x,np.float32); pad=np.zeros(int(.3*SR),np.float32); said,W0=vc.hear(np.concatenate([pad,x,pad])); W=[(w,max(0,t-.3)) for w,t in W0]; want=toks(seg); V=[]; Wend=[]
     for i,(w,t) in enumerate(W):   # one spelling for what sounds the same
         if w=='off' and i and W[i-1][0] in('hand','and','ann'): V[-1]=('handoff',V[-1][1]); Wend[-1]=W0.end[i]; continue
+        if w=='to' and i and W[i-1][0]=='going': continue   # ("gonna" is written "going to")
         V.append(({'st':'saint','balls':'ball','gonna':'going'}.get(w,w),t)); Wend.append(W0.end[i])
     W=V; want=[({'st':'saint',"ball's":'ball','gonna':'going'}.get(w,w),i) for w,i in want]; got=[w for w,_ in W]; a=[w for w,_ in want]
     # line the words up (dynamic programming, close words count as the same; a wildcard takes one to three words)

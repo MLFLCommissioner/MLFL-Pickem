@@ -14,22 +14,23 @@ for d in IN:
             r['f']=p[0]
             if r['id'] not in R or r['s']<R[r['id']]['s']: R[r['id']]=r
 print(len(R),'calls recorded')
+again_=lambda i,r:(r.get('v') or 0)<3 or r['v']==3 and any('gonna' in t for _,t in T[i]['seg'])
 V2={}
-for f in glob.glob(H+'/../out/*/graded3.json'):   # graded again earlier
+for f in sorted(glob.glob(H+'/../out/*/graded3.json')+glob.glob(H+'/../out/*/graded4.json'),key=lambda f:f[-6]):   # graded again earlier
     for r in json.load(open(f)): V2[r['id'],r.get('take')]=r
 for i,r in R.items():
-    if r.get('v')!=3 and (i,r.get('take')) in V2: r.update({k:v for k,v in V2[i,r.get('take')].items() if k!='f'})
+    if again_(i,r) and (i,r.get('take')) in V2: r.update({k:v for k,v in V2[i,r.get('take')].items() if k!='f'})
 def again(i):   # the first ones were cut in the wrong places: find the sentences once more
     import grade as G
     x,sr=sf.read(R[i]['f']); r=G.grade(x.astype(np.float32),T[i]['seg'],T[i]['mood']); return i,{k:v for k,v in r.items() if k not in('take','gain')}
-import time; t0=time.time(); OLD=[i for i,r in R.items() if r.get('v')!=3]
+import time; t0=time.time(); OLD=[i for i,r in R.items() if again_(i,r)]
 if OLD:
     import multiprocessing as mp
     with mp.Pool(int(os.environ.get('PROCS',os.cpu_count() or 2))) as P:
         for n,(i,r) in enumerate(P.imap_unordered(again,OLD,chunksize=8)):
             R[i].update(r)
             if n%100==99: print(n+1,'of',len(OLD),'found again, %.0f min'%((time.time()-t0)/60),flush=True)
-if OLD: json.dump([{k:v for k,v in R[i].items() if k not in('f','said','holes')} for i in OLD],open(OUT+'/graded3.json','w'),default=float,separators=(',',':'))
+if OLD: json.dump([{k:v for k,v in R[i].items() if k not in('f','said','holes')} for i in OLD],open(OUT+'/graded4.json','w'),default=float,separators=(',',':'))
 LEV={0:.135,1:.142,2:.168}
 def rms(x): e=np.sqrt(np.convolve(x*x,np.ones(720)/720,'same')); return np.sqrt((x*x)[e>np.percentile(e,95)*.3].mean())
 def enc(x):
