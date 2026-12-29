@@ -23,7 +23,8 @@ jobs:
       DNNL_DEFAULT_FPMATH_MODE: BF16
       THP_MEM_ALLOC_ENABLE: 1
       LRU_CACHE_CAPACITY: 1024
-      MAX_NEW: '14'
+      TQDM_DISABLE: 1
+      MAX_NEW: '3'
       MINUTES: '45'
       EARS: /tmp/ears/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8
       VOICEPRINT: /tmp/ears/print.onnx
@@ -36,6 +37,10 @@ jobs:
           ref: main
           path: site
           persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/av/*.bin
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -71,7 +76,8 @@ jobs:
         run: python scripts/voice/say.py /tmp/list.json /tmp/new 2>&1 | tee /tmp/say.log
       - name: File them
         working-directory: site
-        run: pip install -q numpy; python scripts/voice/add.py /tmp/list.json /tmp/new; git status --porcelain -- av | head -50
+        run: |
+          pip install -q numpy; python scripts/voice/add.py /tmp/list.json /tmp/new; git status --porcelain -- av | wc -l; ls -la av/*.bin; git config user.name x; git config user.email x@users.noreply.github.com; git add --sparse av; git commit -q -m "Announcer: new players"; git show --stat HEAD | tail -8; git ls-tree -r --name-only HEAD av | grep -c bin
       - name: Save them (on this branch only)
         working-directory: lab
         run: |
