@@ -47,7 +47,7 @@ def wants(p):
     if att>=10 or car>=20 or rec>=10: w('iw|'+k,1,.25); w('bk|'+k,1,.2)
     return N
 def main(out,before=None):
-    P=json.load(open('players.json'))['players']; B={p['id']:p for p in json.load(open(before))['players']} if before and os.path.exists(before) and os.path.getsize(before) else None; now=lambda p:1. if B is None or p['g']>B.get(p['id'],{'g':0})['g'] else .15
+    P=json.load(open('players.json'))['players']; B={p['id']:p for p in json.load(open(before))['players']} if before and os.path.exists(before) and os.path.getsize(before) else None; now=lambda p:1. if B is None or p['g']>B.get(p['id'],{'g':0})['g'] else .5 if p['pos']=='QB' else .15   # (a quarterback who's been out may be back any week, and he's named on every pass)
     lately=lambda p,s:stat(p,s)/max(1,p['g'])*.01+(stat(p,s)-(stat(B[p['id']],s) if p['id'] in B else 0) if B is not None else 0)
     L=lists(); C=have(L); T=collections.defaultdict(list); [T[p['t']].append(p) for p in P if p['t'] in C]; say=lambda p:spoken(last(p['n']),p['t']); key=lambda p:nz(last(p['n'])); need=[]; copy=collections.defaultdict(set)
     for t,Q in T.items():
