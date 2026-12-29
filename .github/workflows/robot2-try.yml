@@ -1,0 +1,82 @@
+# A try-out of the robot that teaches the announcer new players. It works on a copy; the site isn't touched. Temporary: this branch is deleted afterwards.
+name: Voice lab, new robot try-out
+
+on:
+  push:
+    branches: [voice-lab]
+    paths: ['robot2/try.json']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voice-robot2-try
+  cancel-in-progress: false
+
+jobs:
+  names:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 150
+    env:
+      PYTHONUNBUFFERED: 1
+      HF_HUB_DISABLE_PROGRESS_BARS: 1
+      DNNL_DEFAULT_FPMATH_MODE: BF16
+      THP_MEM_ALLOC_ENABLE: 1
+      LRU_CACHE_CAPACITY: 1024
+      MAX_NEW: '14'
+      MINUTES: '45'
+      EARS: /tmp/ears/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8
+      VOICEPRINT: /tmp/ears/print.onnx
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: lab
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Who's new?
+        id: look
+        working-directory: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp -r ../lab/robot2/scripts/voice/. scripts/voice/ && cp ../lab/lab/out/wp3/w-*.json ../lab/lab/out/wp3/w.json av/
+          C=$(gh api "repos/$GITHUB_REPOSITORY/commits?path=players.json&until=$(date -u -d '6 days ago' +%FT%TZ)&per_page=1" --jq '.[0].sha' || true)
+          [ -n "$C" ] && gh api "repos/$GITHUB_REPOSITORY/contents/players.json?ref=$C" -H 'Accept: application/vnd.github.raw' > /tmp/before.json || true
+          ls -la /tmp/before.json; python scripts/voice/plays.py /tmp/list.json /tmp/before.json
+      - uses: actions/cache@v4
+        if: steps.look.outputs.record != '0'
+        with:
+          path: |
+            /tmp/vox
+            /tmp/ears
+          key: announcer-v2
+      - name: Get the recording programs
+        if: steps.look.outputs.record != '0'
+        run: |
+          pip install -q uv
+          uv pip install --system -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          uv pip install --system -q --no-deps voxcpm==2.0.3
+          uv pip install --system -q 'transformers<5' einops inflect addict huggingface-hub pydantic tqdm simplejson sortedcontainers soundfile librosa safetensors 'modelscope>=1.22' wetext argbind 'numpy<2.3' scipy sherpa-onnx swift-f0 onnxruntime lameenc
+          mkdir -p /tmp/ears; [ -s $EARS/tokens.txt ] || curl -sSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$(basename $EARS).tar.bz2 | tar xj -C /tmp/ears
+          [ -s $VOICEPRINT ] || curl -sSL -o $VOICEPRINT https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/wespeaker_en_voxceleb_resnet34_LM.onnx
+      - name: Say them
+        if: steps.look.outputs.record != '0'
+        working-directory: site
+        run: python scripts/voice/say.py /tmp/list.json /tmp/new 2>&1 | tee /tmp/say.log
+      - name: File them
+        working-directory: site
+        run: pip install -q numpy; python scripts/voice/add.py /tmp/list.json /tmp/new; git status --porcelain -- av | head -50
+      - name: Save them (on this branch only)
+        working-directory: lab
+        run: |
+          rm -rf lab/out/robot2; mkdir -p lab/out/robot2/flac && cp /tmp/list.json lab/out/robot2/ && cp /tmp/new/done.json /tmp/say.log lab/out/robot2/ && cp /tmp/new/*.flac lab/out/robot2/flac/
+          cp ../site/av/w.json ../site/av/w-*.json lab/out/robot2/; for f in ../site/av/wa-*.bin; do [ -e lab/out/wp3/$(basename $f) ] || cp $f lab/out/robot2/; done
+          git config user.name "MLFL voice lab"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lab/out/robot2; git commit -q -m "new robot try-out"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; git rebase --abort 2>/dev/null || true; sleep $((i*7)); done; exit 1

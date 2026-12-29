@@ -1,0 +1,94 @@
+# Who can't the announcer say yet? Looks at who's on each team now and makes a list of plays to say for them: whole calls, each said in one breath
+# ("Rush drops back. Throws it out to the left, and it's caught by Metcalf. He picks up six. Second and four."). Every sentence in them can also be
+# used on its own. A name another team already has (a trade, or two players named Smith) isn't recorded again: the new team gets the same recordings.
+#   plays.py <list to write> [last week's players.json: whoever has played since then comes first]
+import json,os,re,sys,random,collections,time
+H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); from phrases import last,nz,spoken; from vc import num as _n
+A=os.environ.get('AV','av')+'/'; MAX=int(os.environ.get('MAX_NEW','80')); DAY=int(time.time()//86400); R=random.Random(DAY)
+num=lambda n:_n(n).replace(' ','-'); cap=lambda s:s[0].upper()+s[1:]; NICK={'49ers':'Niners'}; nick=lambda t:NICK.get(t,t); W={'l':'left','r':'right'}
+QS=['Q takes the snap.','Q drops back.','Q, back to pass.','Q, out of the shotgun.','Q looks to throw.']; QR=['Q takes off. He\'s gonna run with it.','Now Q tucks it and runs.','Q\'s gonna keep it himself.']
+HM=['Handoff to N, right up the middle.','N on the carry, up the middle.','They give it to N, up the gut.','N takes it, straight ahead.','Handoff to N, inside.']; HS=['Handoff to N, off the D side.','N on the carry, running D.','They give it to N, D side.','N takes it, out to the D.','Handoff to N, going D.']
+SIDE={'l':'out to the left','r':'out to the right','m':'over the middle'}; TS=['Throws it S, and it\'s caught by N.','Fires F, complete to N.','Goes G, and N has it.','Quick throw K, caught by N.']; FI={'l':'left side','r':'right side','m':'over the middle'}; GO={'l':'to the left side','r':'to the right side','m':'over the middle'}; KW={'l':'to the left','r':'to the right','m':'over the middle'}
+TD={'l':['Throws it deep, down the left side! It\'s caught by N!','Goes deep, down the left sideline, and N has it!'],'r':['Throws it deep, down the right side! It\'s caught by N!','Goes deep, down the right sideline, and N has it!']}
+TK=['N brings him down.','N makes the stop.','Brought down by N.','N on the tackle.']; IW=['It\'s N who\'s down.','That\'s N, down on the field.','And it\'s N.']; BK=['N is back in the game.','N is back on the field.']; INJ=['And there\'s an injury on the field.','We\'ve got an injury on the field.']; ORD={1:'First',2:'Second',3:'Third',4:'Fourth'}
+def yards(y,v): n=num(y); return ([['He gets just a yard.','Only a yard.'],['Just a couple.','He gets two.']][y-1][v%2] if y<3 else ['He picks up %s.'%n,'He\'ll get about %s.'%n,'That\'s a gain of %s.'%n][v%3] if y<10 else ['He picks up %s.'%n,'That\'s a gain of %s.'%n][v%2])
+def down(d,n,v): x='%s and %s'%(ORD[d],num(n)); y=x[0].lower()+x[1:]; return x+'.' if d==1 else [x+'.','That\'ll bring up %s.'%y,'So it\'s %s.'%y,x+' now.'][v%4]
+def stat(p,w): m=re.search(r'(-?[\d,.]+) '+w,p.get('line') or ''); return float(m[1].replace(',','')) if m else 0.
+def lists(): return json.load(open(A+'w.json'))
+def have(L):   # how often he has each sentence for each team
+    C={}
+    for t,f in L['w'].items():
+        j=json.load(open(A+f)); c=collections.Counter()
+        for e in j['t']:
+            for p in e[6]:
+                if p[0]>=0: c[j['k'][p[0]]]+=1
+        C[t]=c
+    return C
+def wants(p):
+    """the sentences someone like him needs, how many of each, and how much they matter"""
+    o=p['pos']; g=max(1,p['g']); k=nz(last(p['n'])); N={}; car=stat(p,'rush yds')/4.3; rec=stat(p,r'rec\b'); att=stat(p,'pass yds')/7.; tk=stat(p,'tackles'); sk=stat(p,'sacks'); it=stat(p,'INT'); ret=stat(p,'return yds'); td=stat(p,'TD')
+    def w(x,n,v): N[x]=(n,v)
+    if o=='QB' and att>=10: w('q|'+k,10,3.); w('g|'+k,2,1.); w('kn|'+k,1,.3); w('sc|'+k,1,.3)
+    if o!='QB' and car>=3:
+        for d in 'mlr': w('h|%s|%s'%(k,d),2 if car/g>=6 else 1,.5+car/g)
+        w('sc|'+k,1,.2+car/g*.1)
+    if o!='QB' and rec>=2:
+        for d in 'lrm': w('t|%s|%s'%(k,d),2 if rec/g>=3 else 1,.4+rec/g)
+        if rec>=5:
+            for d in 'lr': w('x|%s|%s'%(k,d),1,.2+.3*rec/g); o in('WR','TE') and w('T|%s|%s'%(k,d),1,.2+.2*rec/g)
+        if rec>=8 or td: w('tc|'+k,1,.2+.1*rec/g); w('sc|'+k,1,.2+.1*rec/g)
+    if tk>=6: w('k|'+k,1,.1+.12*tk/g)
+    if sk>=1: w('z|'+k,1,.2+sk/g)
+    if o in('CB','S') and (it or tk>=20): w('i|'+k,1,.15); w('bu|'+k,1,.15)
+    if ret>=40: w('r|'+k,1,.3)
+    if o=='PK': w('fk|'+k,3,1.5)
+    if o=='P': w('p|'+k,3,1.2)
+    if att>=10 or car>=20 or rec>=10: w('iw|'+k,1,.25); w('bk|'+k,1,.2)
+    return N
+def main(out,before=None):
+    P=json.load(open('players.json'))['players']; B={p['id']:p for p in json.load(open(before))['players']} if before and os.path.exists(before) and os.path.getsize(before) else None; now=lambda p:1. if B is None or p['g']>B.get(p['id'],{'g':0})['g'] else .15
+    lately=lambda p,s:stat(p,s)/max(1,p['g'])*.01+(stat(p,s)-(stat(B[p['id']],s) if p['id'] in B else 0) if B is not None else 0)
+    L=lists(); C=have(L); T=collections.defaultdict(list); [T[p['t']].append(p) for p in P if p['t'] in C]; say=lambda p:spoken(last(p['n']),p['t']); key=lambda p:nz(last(p['n'])); need=[]; copy=collections.defaultdict(set)
+    for t,Q in T.items():
+        for p in Q:
+            for k,(n,v) in wants(p).items():
+                if k[:2]=='x|': C[t][k]+=C[t]['xl'+k[1:]]
+                if C[t][k]>=n: continue
+                other=[u for u in C if u!=t and C[u][k]>=1 and spoken(last(p['n']),u)==spoken(last(p['n']),t)]   # said for someone else with that name
+                if other and not C[t][k]: copy[t].add((k,max(other,key=lambda u:C[u][k]))); C[t][k]+=min(n,C[max(other,key=lambda u:C[u][k])][k])
+                if C[t][k]<n: need.append((v*now(p)/(1+C[t][k]),t,p,k,n-C[t][k]))
+    need.sort(key=lambda z:-z[0]); O=[]; ct=collections.Counter()
+    def tak(id,seg,mood,own): O.append(dict(id='%s.%d.%d'%(id,DAY,len(O)),seg=seg,mood=mood,val=1,team=id,own=own))
+    v=lambda k:(ct.update([k]),ct[k]+DAY)[1]
+    best=lambda t,o,s:sorted([p for p in T[t] if p['pos'] in o and stat(p,s)>0],key=lambda p:-lately(p,s))[:4]
+    qb=lambda t:(lambda q:['q|'+key(q),QS[v('q')%5].replace('Q',say(q),1)] if q else ['q|','He drops back.'])((best(t,('QB',),'pass yds') or [None])[0])
+    ts=lambda p,d:['t|%s|%s'%(key(p),d),TS[v('t')%4].replace('S',SIDE[d],1).replace('F,',FI[d]+',',1).replace('G,',GO[d]+',',1).replace('K,',KW[d]+',',1).replace('N',say(p),1)]
+    hs=lambda p,d:['h|%s|%s'%(key(p),d),(HM if d=='m' else HS)[v('h')%5].replace('D',W.get(d,''),1 if d!='m' else 0).replace('N',say(p),1)]
+    def rest(y,s=0): s=s or R.choice([1,2,2]); n=10; return [['y|%d'%y,yards(y,v('y'))]]+([['f',R.choice(['That\'s enough for the first down.','That\'ll move the chains.'])],['d|1|10','First and ten.']] if y>=10 else [['d|%d|%d'%(s+1,n-y),down(s+1,n-y,v('d'))]])
+    own=lambda t,*Q:{key(q):t for q in Q if q}
+    for val,t,p,k,n in need:
+        if len(O)>=MAX: break
+        a=k.split('|'); f=a[0]; N=say(p); d=a[2] if len(a)>2 else R.choice('lr'); td=['TD|'+t,'Touchdown, %s!'%nick(t)]; sc=['sc|'+a[1],R.choice(['%s scores!','It\'s %s, with the touchdown!'])%N]
+        for i in range(min(n,5)):
+            y=R.randint(3,14); b=R.randint(8,46); g=['b|%d'%b,'He\'s brought down at the %s.'%num(b)]
+            if f=='q': r=best(t,('WR','TE','RB'),r'rec\b'); tak(t,[['q|'+a[1],QS[v('q'+a[1])%5].replace('Q',N,1)]]+([ts(R.choice(r),R.choice('lrm'))] if r else [['t||l','Throws it out to the left, and it\'s caught.']])+rest(y),0,own(t,p,*r))
+            elif f=='g': tak(t,[['g|'+a[1],QR[v('g')%3].replace('Q',N,1)]]+rest(y),0,own(t,p))
+            elif f=='kn': tak(t,[['kn|'+a[1],N+' takes a knee.'],['d|2|11','Second and eleven.']],0,own(t,p))
+            elif f=='h': tak(t,[hs(p,d)]+rest(R.randint(1,12)),0,own(t,p))
+            elif f=='t': tak(t,[qb(t),ts(p,d)]+rest(y),0,own(t,p,*best(t,('QB',),'pass yds')[:1]))
+            elif f=='x': tak(t,[qb(t),['xl|%s|%s'%(a[1],d),'Throws it %s, looking for %s.'%(SIDE[d],N)],['inc','Incomplete.'],['d|2|10','Second and ten.']],0,own(t,p,*best(t,('QB',),'pass yds')[:1]))
+            elif f=='T': y=R.randint(21,44); tak(t,[qb(t),['T|%s|%s'%(a[1],d),TD[d][v('T')%2].replace('N',N,1)],g,['Y|%d'%y,'That\'s a gain of %s!'%num(y)]],2,own(t,p,*best(t,('QB',),'pass yds')[:1]))
+            elif f=='tc' or f=='sc' and p['pos'] in('WR','TE'): tak(t,[qb(t),['tt|'+d,'Throws it %s side!'%W[d]],['tc|'+a[1],R.choice(['%s has it!','Caught by %s!'])%N],td,sc],2,own(t,p,*best(t,('QB',),'pass yds')[:1]))
+            elif f=='sc': tak(t,[hs(p,d) if p['pos']!='QB' else ['g|'+a[1],QR[0].replace('Q',N,1)],['in','And he\'s in!'],td,sc],2,own(t,p))
+            elif f=='k': y=R.randint(1,7); tak(t,[['h||m','They hand it off, up the middle.'],['y|%d'%y,yards(y,v('y'))],['k|'+a[1],TK[v('k')%4].replace('N',N,1)],['d|2|%d'%(10-y),down(2,10-y,v('d'))]],0,own(t,p))
+            elif f=='z': y=R.randint(4,10); tak(t,[['q|','He drops back.'],['prs','He\'s in trouble.'],['z|'+a[1],'And he\'s sacked by %s!'%N],['zl|%d'%y,'Loss of %s.'%num(y)],['d|2|%d'%(10+y),down(2,10+y,v('d'))]],1,own(t,p))
+            elif f=='i': tak(t,[['q|','He drops back.'],['xl||'+d,'Throws it out to the %s.'%W[d]],['i|'+a[1],R.choice(['And it\'s picked off by %s!','And it\'s intercepted by %s!'])%N],g,['hv|'+t,'The %s have it!'%nick(t)]],2,own(t,p))
+            elif f=='bu': tak(t,[['q|','He drops back.'],['xl||'+d,'Throws it out to the %s.'%W[d]],['bu|'+a[1],R.choice(['It\'s broken up by %s.','%s knocks it down.'])%N],['d|2|10','Second and ten.']],0,own(t,p))
+            elif f=='r': tak(t,[['ko','And the kick is away.'],['r|'+a[1],R.choice(['%s brings it back.','%s on the return.'])%N],['br|%d'%b,'He\'s brought down at the %s.'%num(b)],['d|1|10','First and ten.']],0,own(t,p))
+            elif f=='fk': m=R.randint(24,54); tak(t,[['fk|'+a[1],['%s is on to try the field goal.','Here\'s %s, to try the field goal.','%s will try it.'][v('fk')%3]%N],['fd|%d'%m,'It\'s a %s yarder.'%num(m)],['up','The kick is up.'],['ok','And it\'s good!']],1,own(t,p))
+            elif f=='p': tak(t,[['p|'+a[1],['%s punts it away.','%s gets the punt off.','Here\'s the punt, from %s.'][v('p')%3]%N],['fc|%d'%b,'Fair catch, at the %s.'%num(b)],['d|1|10','First and ten.']],0,own(t,p))
+            elif f=='iw' or f=='bk': tak(t,[['inj',R.choice(INJ)],['iw|'+a[1],IW[v('iw')%3].replace('N',N,1)],['bk|'+a[1],BK[v('bk')%2].replace('N',N,1)],['d|2|%d'%(m:=R.randint(4,10)),down(2,m,v('d'))]],0,own(t,p))
+    seen=set(); O=[o for o in O if not (o['own'] and len(o['own'])<1) and not (lambda s:s in seen or seen.add(s))(' '.join(b for _,b in o['seg']))]
+    json.dump({'say':O,'copy':{t:sorted(map(list,c)) for t,c in copy.items()}},open(out,'w'),ensure_ascii=False,indent=0); print('%d plays to say (of %d sentences missing), %d copied from other teams'%(len(O),sum(z[4] for z in need),sum(map(len,copy.values())))); [print('  ',o['team'],'|',' '.join(b for _,b in o['seg'])) for o in O[:12]]
+    if os.environ.get('GITHUB_OUTPUT'): open(os.environ['GITHUB_OUTPUT'],'a').write('record=%d\n'%len(O))
+if __name__=='__main__': main(*sys.argv[1:3])
