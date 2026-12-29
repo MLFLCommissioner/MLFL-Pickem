@@ -14,9 +14,9 @@ for d in IN:
             r['f']=p[0]
             if r['id'] not in R or r['s']<R[r['id']]['s']: R[r['id']]=r
 print(len(R),'calls recorded')
-again_=lambda i,r:(r.get('v') or 0)<3 or r['v']==3 and any('gonna' in t for _,t in T[i]['seg'])
+again_=lambda i,r:(r.get('v') or 0)<5
 V2={}
-for f in sorted(glob.glob(H+'/../out/*/graded3.json')+glob.glob(H+'/../out/*/graded4.json'),key=lambda f:f[-6]):   # graded again earlier
+for f in glob.glob(H+'/../out/gr5/*.json')+glob.glob(H+'/../out/*/graded5.json'):   # graded again earlier
     for r in json.load(open(f)): V2[r['id'],r.get('take')]=r
 for i,r in R.items():
     if again_(i,r) and (i,r.get('take')) in V2: r.update({k:v for k,v in V2[i,r.get('take')].items() if k!='f'})
@@ -30,7 +30,7 @@ if OLD:
         for n,(i,r) in enumerate(P.imap_unordered(again,OLD,chunksize=8)):
             R[i].update(r)
             if n%100==99: print(n+1,'of',len(OLD),'found again, %.0f min'%((time.time()-t0)/60),flush=True)
-if OLD: json.dump([{k:v for k,v in R[i].items() if k not in('f','said','holes')} for i in OLD],open(OUT+'/graded4.json','w'),default=float,separators=(',',':'))
+if OLD: json.dump([{k:v for k,v in R[i].items() if k not in('f','said','holes')} for i in OLD],open(OUT+'/graded5.json','w'),default=float,separators=(',',':'))
 LEV={0:.135,1:.142,2:.168}
 def rms(x): e=np.sqrt(np.convolve(x*x,np.ones(720)/720,'same')); return np.sqrt((x*x)[e>np.percentile(e,95)*.3].mean())
 def enc(x):
@@ -45,20 +45,6 @@ for i,r in sorted(R.items()):
     U.append((i,r,t))
 print(len(U),'good enough;',dict(bad))
 GOT=collections.Counter(p[0] for i,r,t in U for p,c in zip(t['seg'],r['cut']) if c); json.dump(dict(GOT),open(OUT+'/have.json','w'),separators=(',',':'))
-# does each sentence come down at its end, the way one does when it's finished? (0: yes)
-def closes(i):
-    import swf; from mark import close
-    x=sf.read(R[i]['f'])[0]; o=[]
-    for (k,w),p in zip(T[i]['seg'],R[i]['parts']): z=swf.land(x[int(p[0]*SR):int(p[1]*SR)]) if p[1]-p[0]>.2 else None; o.append(2. if not z else round(min(3.5,close(w,T[i]['mood'],z['end']-z['mid'],z['fall'])),2))
-    return i,o
-CL={}
-for f in glob.glob(H+'/../out/*/closes.json'): CL.update(json.load(open(f)))
-key=lambda i:'%s#%s'%(i,R[i].get('take')); need=[i for i,r,t in U if key(i) not in CL]
-if need:
-    import multiprocessing as mp
-    with mp.Pool(int(os.environ.get('PROCS',os.cpu_count() or 2))) as P: new={key(i):o for i,o in P.imap_unordered(closes,need,chunksize=16)}
-    CL.update(new); json.dump(new,open(OUT+'/closes.json','w'),separators=(',',':'))
-print('endings measured')
 # the files themselves, about 12 MB each
 FILES=[]; cur=[]; size=0; IDX=[]
 def flush():
@@ -71,7 +57,7 @@ for i,r,t in U:
     pk=np.abs(x).max(); on=int(np.argmax(np.abs(x)>=pk*.02)); m=enc(x); sec+=len(x)/SR
     if size+len(m)>12e6: flush()
     parts=[]
-    for q,((k,w),p,tn,c,e) in enumerate(zip(t['seg'],P,r['tone'],r['cut'],CL[key(i)])):
+    for q,((k,w),p,tn,c,e) in enumerate(zip(t['seg'],P,r['tone'],r['cut'],r['ends'])):
         tn=tn or [r['mid'] or 6.,r['mid'] or 6.,r['mid'] or 6.,5.]; parts.append([k,round((p[0]-a)*1000),round((p[1]-a)*1000),round(tn[1]*10),round(tn[2]*10),round(tn[0]*10),int(c),round((p[2] or 0)*1000),pattern(k,w),round(e*10)])
     IDX.append([len(FILES),size,len(m),round(on/SR*1000),t['mood'],round(r['s']*10),parts,i]); cur.append(m); size+=len(m)
 flush(); print('%.0f minutes, %d files, %.0f MB'%(sec/60,len(FILES),sum(os.path.getsize(OUT+'/'+f) for f in FILES)/1e6))

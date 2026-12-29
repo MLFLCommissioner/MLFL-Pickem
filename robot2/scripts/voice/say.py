@@ -24,7 +24,7 @@ if __name__=='__main__':
             if best is None or r['s']<best[0]['s']: best=(r,a)
             if r['s']<=.8: break
         if best:
-            r,a=best; f='%s/%03d.flac'%(out,q); sf.write(f,a*min(1.,.97/max(1e-6,float(np.abs(a).max()))),24000,subtype='PCM_16'); R.append(dict(t,file=f,**{k:r[k] for k in('s','parts','tone','cut','mid','why','said')})); json.dump(R,open(out+'/done.json','w'),ensure_ascii=False,default=float)
+            r,a=best; f='%s/%03d.flac'%(out,q); sf.write(f,a*min(1.,.97/max(1e-6,float(np.abs(a).max()))),24000,subtype='PCM_16'); R.append(dict(t,file=f,**{k:r[k] for k in('s','parts','tone','cut','ends','mid','why','said')})); json.dump(R,open(out+'/done.json','w'),ensure_ascii=False,default=float)
             if r['s']>2: print('not right:',x,'|',r['said'],r['why'],flush=True)
         if q%10==9: print('%d of %d, %.0f min'%(q+1,len(L),(time.time()-t0)/60),flush=True)
         if time.time()-t0>LIM: print('out of time; the rest next time',flush=True); break

@@ -3,7 +3,8 @@
 # used on its own. A name another team already has (a trade, or two players named Smith) isn't recorded again: the new team gets the same recordings.
 #   plays.py <list to write> [last week's players.json: whoever has played since then comes first]
 import json,os,re,sys,random,collections,time
-H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); from phrases import last,nz,spoken; from vc import num as _n
+H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); from phrases import last,nz,spoken
+ONES='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(); TENS='x x twenty thirty forty fifty sixty seventy eighty ninety'.split(); _n=lambda n:ONES[n] if n<20 else TENS[n//10]+(' '+ONES[n%10] if n%10 else '')
 A=os.environ.get('AV','av')+'/'; MAX=int(os.environ.get('MAX_NEW','80')); DAY=int(time.time()//86400); R=random.Random(DAY)
 num=lambda n:_n(n).replace(' ','-'); cap=lambda s:s[0].upper()+s[1:]; NICK={'49ers':'Niners'}; nick=lambda t:NICK.get(t,t); W={'l':'left','r':'right'}
 QS=['Q takes the snap.','Q drops back.','Q, back to pass.','Q, out of the shotgun.','Q looks to throw.']; QR=['Q takes off. He\'s gonna run with it.','Now Q tucks it and runs.','Q\'s gonna keep it himself.']

@@ -5,9 +5,6 @@ H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); A=os.environ
 def rms(x): e=np.sqrt(np.convolve(x*x,np.ones(720)/720,'same')); return np.sqrt((x*x)[e>np.percentile(e,95)*.3].mean())
 def enc(x):
     import lameenc; e=lameenc.Encoder(); e.set_bit_rate(40); e.set_in_sample_rate(SR); e.set_channels(1); e.set_quality(2); e.silence(); return bytes(e.encode((np.clip(x,-1,1)*32767).astype('<i2').tobytes()))+bytes(e.flush())
-def ends(x,p,w,mood):   # does it come down at the end, the way a sentence does when it's finished? (0: yes)
-    import swf; from mark import close
-    z=swf.land(x[int(p[0]*SR):int(p[1]*SR)]) if p[1]-p[0]>.2 else None; return 20 if not z else round(10*min(3.5,close(w,mood,z['end']-z['mid'],z['fall'])))
 def pattern(k,t): x=re.sub(r'\{[^}]*\}','N',t); return k.split('|')[0]+':'+' '.join(w for w in re.findall(r"[a-z']+",x.lower()) if len(w)>1)[:60]
 def main(lst,folder=None):
     J=json.load(open(lst)); L=json.load(open(A+'w.json')); T={}; team=lambda t:T.setdefault(t,json.load(open(A+L['w'][t]))) if t in L['w'] else None; old=set(L['w'].values()); n=0
@@ -24,8 +21,8 @@ def main(lst,folder=None):
         for r in json.load(open(folder+'/done.json')):
             P=r['parts']; j=team(r['team'])
             if not j or r['s']>2 or r['why'].get('words',0)>1.2 or r['why'].get('voice',0)>.9 or len(P)!=len(r['seg']) or any(p[0] is None or p[1] is None for p in P): continue
-            x0=sf.read(r['file'])[0].astype(float); x=x0; a=max(0,P[0][0]); x=x[int(a*SR):int(min(len(x)/SR,P[-1][1])*SR)].copy(); x*=min(LEV[r['mood']]/max(1e-4,rms(x)),.98/max(1e-4,np.abs(x).max())); q=int(.010*SR); x[:q]*=np.linspace(0,1,q); q=int(.05*SR); x[-q:]*=np.linspace(1,0,q); on=int(np.argmax(np.abs(x)>=np.abs(x).max()*.02)); b=enc(x); W=[]
-            for (k,w),p,tn,c in zip(r['seg'],P,r['tone'],r['cut']): tn=tn or [r['mid'] or 6.]*3; W.append([ix(j,'k',k),round((p[0]-a)*1000),round((p[1]-a)*1000),round(tn[1]*10),round(tn[2]*10),round(tn[0]*10),int(c),round((p[2] or 0)*1000),ix(j,'p',pattern(k,w)),ends(x0,p,w,r['mood'])])
+            x=sf.read(r['file'])[0].astype(float); a=max(0,P[0][0]); x=x[int(a*SR):int(min(len(x)/SR,P[-1][1])*SR)].copy(); x*=min(LEV[r['mood']]/max(1e-4,rms(x)),.98/max(1e-4,np.abs(x).max())); q=int(.010*SR); x[:q]*=np.linspace(0,1,q); q=int(.05*SR); x[-q:]*=np.linspace(1,0,q); on=int(np.argmax(np.abs(x)>=np.abs(x).max()*.02)); b=enc(x); W=[]
+            for (k,w),p,tn,c,en in zip(r['seg'],P,r['tone'],r['cut'],r['ends']): tn=tn or [r['mid'] or 6.]*3; W.append([ix(j,'k',k),round((p[0]-a)*1000),round((p[1]-a)*1000),round(tn[1]*10),round(tn[2]*10),round(tn[0]*10),int(c),round((p[2] or 0)*1000),ix(j,'p',pattern(k,w)),round(10*en)])
             j['t'].append([len(L['f']),size,len(b),round(on/SR*1000),r['mood'],round(r['s']*10),W]); blob.append(b); size+=len(b); m+=1
     if blob: b=b''.join(blob); f='wa-%s.bin'%hashlib.sha256(b).hexdigest()[:10]; open(A+f,'wb').write(b); L['f'].append(f)
     for t,j in T.items(): b=json.dumps(j,separators=(',',':'),ensure_ascii=False).encode(); f='w-%s-%s.json'%(re.sub('[^A-Za-z0-9]','',t),hashlib.sha256(b).hexdigest()[:10]); open(A+f,'wb').write(b); L['w'][t]=f

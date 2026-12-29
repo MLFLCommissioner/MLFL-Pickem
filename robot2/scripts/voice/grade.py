@@ -1,6 +1,7 @@
 # How good is a whole call? Right words, a clean stop between sentences, no odd pause inside one, his own voice at his own level, an unhurried pace, and it comes down at the end.
 import os,re,numpy as np,scipy.signal as ss
 import swf,cutter
+from mark import close
 from front import front
 SR=24000; _x=None
 def like(a):
@@ -27,6 +28,9 @@ def grade(x,seg,mood):
         if s is None or e is None or e-s<.15: tones.append(None); hs.append(0); continue
         tones.append(cutter.tone(x,s,e)); h=holes(x,s,e); hs.append(round(h,2)); talk+=e-s
         why['long stop']=why.get('long stop',0)+.8*max(0,(g or 0)-.8)
+    # does each sentence come down at its end, the way one does when it's finished? (0: yes)
+    r['ends']=[]
+    for (k,w),(s,e,_,_) in zip(seg,P): z=swf.land(x[int(s*SR):int(e*SR)].astype(float)) if s is not None and e is not None and e-s>.2 else None; r['ends'].append(2. if not z else round(float(min(3.5,close(w,mood,z['end']-z['mid'],z['fall']))),2))
     r['tone']=tones; r['holes']=hs; why['stops']=b; why['pause']=3.5*max(0,max(hs or [0])-.27); a=cutter.tone(x,P[0][0] or 0,P[-1][1] or len(x)/SR); r['mid']=a and a[0]
     m,w=LIM[mood]; why['level']=.75*max(0,abs(a[0]-m)-w) if a else 1.5
     z=tones[-1]; why['end']=.22*max(0,z[2]-z[0]-.6) if z else .3
@@ -34,4 +38,4 @@ def grade(x,seg,mood):
     r['like']=round(float(like(x)@him()),3); why['voice']=13*max(0,(.865 if mood<2 else .82)-r['like'])
     s0=int(max(0,(P[0][0] or 0)-.02)*SR); f,y=front(x[s0:].astype(float),seg[0][1]); why['start']=.5 if y else 0.
     t0,_,c0=swf.f0(x); k=int(.02*SR); e0=np.sqrt(np.convolve(x*x,np.ones(k)/k,'same')); e0=e0[(t0*SR).astype(int).clip(0,len(e0)-1)]; q0=e0>e0.max()*.06; r['clear']=round(float(c0[q0].mean()),3) if q0.any() else 0.
-    r['v']=4; r['why']={k:round(v,2) for k,v in why.items() if v>.02}; r['s']=round(float(sum(why.values())),2); return r
+    r['v']=5; r['why']={k:round(v,2) for k,v in why.items() if v>.02}; r['s']=round(float(sum(why.values())),2); return r

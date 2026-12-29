@@ -33,16 +33,20 @@ def edge(want,got,end):
     """0: right at this end of the sentence. 1 or more: a word is missing there, or there's one too many"""
     if end: want,got=want[::-1],got[::-1]
     if not got: return 2.
-    best=9.; c=lambda w,g:.1 if w=='*' else near(w,g)
+    best=9.; c=lambda w,g:(.9 if g in START else .1) if w=='*' else near(w,g)
     for skip in range(min(3,len(got))):
-        for drop in range(min(2,len(want))): best=min(best,sum(1. if g in START or want[drop]!='*' else .15 for g in got[:skip])+drop+.6*c(want[drop],got[skip])+.4*(min(1.,c(want[drop+1],got[skip+1])) if drop+1<len(want) and skip+1<len(got) else 0.))
+        for drop in range(min(2,len(want))): best=min(best,sum(1. if g in START or want[min(drop,len(want)-1)]!='*' else .15 for g in got[:skip])+drop+.6*c(want[drop],got[skip])+.4*(min(1.,c(want[drop+1],got[skip+1])) if drop+1<len(want) and skip+1<len(got) else 0.))
     return best
 def words(k,t):
     n=k.split('|')[1] if '|' in k else ''; return ['*' if w=='*' or n.isalpha() and len(n)>2 and re.sub('[^a-z]','',w)==n else ONE.get(w,w) for w,_ in toks([(k,t)])]
-def ears(x,seg,P,ALT):
+def ears(x,seg,P,ALT,NM={}):
     """where one sentence ends and the next starts, checked by ear; another silence close by is tried when a word got cut"""
     if any(p[0] is None or p[1] is None for p in P): return
-    A=[words(k,t) for k,t in seg]; H={}
+    A=[]; j=0; H={}
+    for k,t in seg:   # a name is what it sounded like in the whole call ("complete to Fannin that" isn't right: that's the start of the next sentence)
+        o=[]
+        for w in words(k,t): o+=(NM.get(j) or ['*']) if w=='*' else [w]; j+=1
+        A.append(o)
     def e(i,a,b):
         k=(i,round(a,3),round(b,3))
         if k not in H: g=heard(x,a,b); H[k]=(edge(A[i],g,0),edge(A[i],g,1))
@@ -97,7 +101,11 @@ def cut(x,seg,listen=True):
         if not C: c=(E[l]+W[r][1])/2+.12; P[-1][1]=c; P[-1][2]=0.; P[-1][3]=0.; P.append([c,None,None,None]); continue   # he ran right on: these two only go together
         P.append([0.,None,None,None]); use(P,q,max(C,key=lambda z:(z[1]-z[0])-.002*z[2]))
     P[-1][1]=min(len(x)/SR,e0+.10)
-    if listen: ears(x,seg,P,ALT)
+    NM={}
+    for k in range(n):   # what each name sounded like
+        p=max((M[q] for q in M if q<k),default=-1); z=min((M[q] for q in M if q>k),default=m)
+        if 0<z-p-1<=4: NM[k]=got[p+1:z]
+    if listen: ears(x,seg,P,ALT,NM)
     return dict(said=said,bad=round(bad,2),parts=[[None if v is None else round(v,3) for v in p] for p in P],len=round(float(e0-s0),2))
 def tone(x,s,e):
     """his pitch in this stretch: (level, where it starts, where it ends), in semitones"""
