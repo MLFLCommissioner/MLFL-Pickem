@@ -1,1 +1,1 @@
-{"name": "pilot3", "runs": ["cast-w_pilot3_1of14@arm", "cast-w_pilot3_2of14@arm", "cast-w_pilot3_3of14@arm", "cast-w_pilot3_4of14@arm", "cast-w_pilot3_5of14@arm", "cast-w_pilot3_6of14@arm", "cast-w_pilot3_7of14@arm", "cast-w_pilot3_8of14@arm", "cast-w_pilot3_9of14@arm", "cast-w_pilot3_10of14@arm", "cast-w_pilot3_11of14@arm", "cast-w_pilot3_12of14@arm", "cast-w_pilot3_13of14@arm", "cast-w_pilot3_14of14@arm"]}
+{"name": "whole-try", "runs": ["say-w_W1a_1of900@arm", "say-w_W1a_2of900@arm", "say-w_W1a_3of900@arm"]}
