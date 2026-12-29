@@ -1,0 +1,5 @@
+2973 calls recorded
+2895 good enough; {'not good enough': 78}
+endings measured
+305 minutes, 8 files, 92 MB
+lists: 32 teams, 37 KB each on average; every game: 695 calls, 181 KB
