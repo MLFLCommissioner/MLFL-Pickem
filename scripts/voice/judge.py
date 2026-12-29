@@ -33,7 +33,7 @@ def judge(a,text,name,mood,T):
     if p0 and not name and sim(' '.join(want),' '.join(got))>.93: p0=.5
     let=len(re.sub('[^a-z]','',(name and text.replace('@',name) or text).lower())); rate=(e-s-.05)/max(5,let+1.5); d['rate']=round(rate,3); lo,hi=T['rate'][mood]; p1=12*max(0,np.log(lo/rate))+5*max(0,np.log(rate/hi)); p2=p3=p5=0.
     # a hole in the middle of a phrase (a comma may breathe a little)
-    t,L=level(c); q=L<np.percentile(L,96)-30; r=np.flatnonzero(np.diff(np.concatenate([[0],q.astype(int),[0]]))).reshape(-1,2); r=[(v-u)*.005 for u,v in r if u>8 and v<len(L)-8]; g=max(r or [0]); d['hole']=round(g,2); p5=5*max(0,g-(.34 if re.search(r'[,.!?].*\w',text) else .2))
+    t,L=level(c); q=L<np.percentile(L,96)-30; r=np.flatnonzero(np.diff(np.concatenate([[0],q.astype(int),[0]]))).reshape(-1,2); r=[(v-u)*.005 for u,v in r if u>8 and v<len(L)-8]; g=max(r or [0]); d['hole']=round(g,2); co=re.search(r'[,.!?].*\w',text); p5=(6 if co else 12)*max(0,g-(.34 if co else .17))+(6*max(0,W[0][1]-.35-.2) if len(W) else 0)   # (and nothing in front: "fr… from their own thirteen")
     z=swf.land(c)
     if z:
         x=z['end']-z['mid']; d.update(mid=round(z['mid'],1),end=round(x,1),fall=round(z['fall'],1)); p2=(2.2 if mood==0 else .6)*max(0,abs(z['mid']-(5.,8.8,14.6)[mood])-(1.6 if mood==0 else 2.2));   # (up to that much gets evened out afterwards) the calm lines all sit at the same level: a score shouldn't suddenly sound excited

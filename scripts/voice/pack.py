@@ -1,6 +1,6 @@
 # Evens out the new recordings and puts them in a small file of their own, next to the teams' files.   pack.py <folder from record.py>
 import os,sys,json,re,numpy as np,soundfile as sf,scipy.signal as ss,lameenc
-H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); from new import listed,save; from mark import close; import swf; from pitch import move
+H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); from new import listed,save; from mark import close; import swf; from pitch import move; from mend import mend
 SR=24000; LEV={0:.135,1:.15,2:.17}
 def level(x,w=.015): n=int(w*SR); h=int(.005*SR); c=np.cumsum(np.concatenate([[0],x**2])); i=np.arange(0,len(x)-n,h); return i/SR+w/2,10*np.log10((c[i+n]-c[i])/n+1e-12)
 def pace(x,k):   # k<1 slower, k>1 faster, same pitch (small steps only): pieces of the voice are overlapped where they match best
@@ -87,10 +87,22 @@ def tidy(x,text,mood=0):
             if len(y)>len(x)*.4 and np.isfinite(y).all(): x=y
         except Exception as e: print('!!',text,repr(e)[:80])
     return x
+_ear=[None,0]
+def ear():   # the listener, where there is one
+    if not _ear[1]:
+        _ear[1]=1
+        if os.path.exists(os.environ.get('EARS','/home/claude/voice/m/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8')+'/tokens.txt'):
+            import vc; z=np.zeros(8400,np.float32); _ear[0]=lambda x:[w for w,_ in vc.hear(np.concatenate([z,np.asarray(x,np.float32),z]))[1]]
+    return _ear[0]
+def fix(x,text):   # a false start, or a pause in the wrong place
+    try: y,did=mend(x,text,ear())
+    except Exception as e: print('!!',text,repr(e)[:80]); return x
+    if did: print('mended:',text,'|',', '.join(did),flush=True)
+    return y
 def one(j):
     p,mood,kb,rate,text,mid=(tuple(j)+(None,))[:6]; a,sr=sf.read(p,dtype='float64'); x=ss.sosfilt(ss.butter(2,58,'high',fs=sr,output='sos'),a); x=ss.resample_poly(x,1,2) if sr==48000 else ss.resample_poly(x,SR,sr); t,L=level(x); top=np.percentile(L,96); k=np.where(L>top-36)[0]
     if len(k)<4: return b'',0,None
-    s=max(0,int((t[k[0]]-.018)*SR)); e=min(len(x),int((t[k[-1]]+.07)*SR)); x=x[s:e].copy(); x=even(x,text,mood); lo=.0605; x=pace(x,max(.87,rate/lo) if rate and rate<lo else 1.); x=tidy(x,text,mood); n=int(.03*SR); en=np.sqrt(np.convolve(x*x,np.ones(n)/n,'same')); r=np.sqrt((x*x)[en>np.percentile(en,95)*.3].mean()); x*=LEV[mood]/r
+    s=max(0,int((t[k[0]]-.018)*SR)); e=min(len(x),int((t[k[-1]]+.07)*SR)); x=fix(x[s:e].copy(),text); x=even(x,text,mood); lo=.0605; x=pace(x,max(.87,rate/lo) if rate and rate<lo else 1.); x=tidy(x,text,mood); n=int(.03*SR); en=np.sqrt(np.convolve(x*x,np.ones(n)/n,'same')); r=np.sqrt((x*x)[en>np.percentile(en,95)*.3].mean()); x*=LEV[mood]/r
     z=swf.land(x); x=ride(x,mood); en=np.sqrt(np.convolve(x*x,np.ones(n)/n,'same')); r=np.sqrt((x*x)[en>np.percentile(en,95)*.3].mean()); x*=LEV[mood]/r
     # the loud parts held in a little, the way a broadcast booth does
     g=np.sqrt(ss.lfilter(*ss.butter(1,14/(SR/2)),x*x).clip(1e-10)); x*=np.minimum(1,(LEV[mood]*1.1/g))**.3; f=int(.005*SR); q=min(len(x)//4,int(.045*SR)); x[:f]*=np.linspace(0,1,f); x[-q:]*=np.cos(np.linspace(0,np.pi/2,q))**2; x=np.tanh(x*1.15)/1.15
