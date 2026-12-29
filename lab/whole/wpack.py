@@ -63,6 +63,8 @@ def owner(tid,k):
     a=k.split('|'); t=tid.split('.')[0]
     if len(a)>1 and a[-1] in TEAMS: return a[-1]
     if a[0]=='s' and a[1] in TEAMS: return a[1]
+    o=T[tid].get('own') or {}
+    if len(a)>1 and a[1] in o: return o[a[1]]
     if len(a)<2 or a[1]=='' or t not in TEAMS: return '' if len(a)<2 or a[1]=='' or a[0] in('y','d','s','f','b','Y','zl','br','fc','dw','pb','fd','yl','ys','tt','n','tie','ck','py','pn','cd','ovr','drv','dy','jp','eq','tdc','skc','bo') else None
     s=tid.split('.')[1]; kind=re.match('[A-Za-z]+',s)[0]
     if a[0] in('y','d','s','f','b','Y','zl','br','fc','dw','pb','fd','yl','ys','tt','n','tie','ck','py','pn','cd','ovr','drv','dy','jp','eq','tdc','skc','bo'): return ''
