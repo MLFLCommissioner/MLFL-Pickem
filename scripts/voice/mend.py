@@ -16,6 +16,9 @@ def closed(x,a,b,left):   # takes the middle out of a silence
     y=np.concatenate([x[:i],x[j:]]); w=np.linspace(0,1,f); y[i-f:i]=x[i-f:i]*(1-w)+x[j-f:j]*w; return y
 plain=lambda t:re.sub(r'\{[^}]*\}','n',t)
 def pauses(text): return len(re.findall(r'[,.!?;:]\s+\S',plain(text)))
+def line(text):   # its own words, when there's no name in it
+    if '{' in text: return None
+    import vc; return vc.norm(text)
 EXTRA=('uh','um','oh','a','the','and','but','mm','hm','h','f','th')
 def mend(x,text,words=None,most=.15,left=.1):
     """words(x) -> the words he's heard saying (without it only what's quiet or plainly empty is touched). -> (x, what was done)"""
@@ -26,7 +29,7 @@ def mend(x,text,words=None,most=.15,left=.1):
         y=x[max(0,int((S[1][0]-.03)*SR)):].copy(); f=int(.006*SR); y[:f]*=np.linspace(0,1,f)
         if words:
             want=want or words(x); g=words(y)
-            if not (g==want or (g and len(want)>len(g) and want[-len(g):]==g and want[0] in EXTRA and not plain(text).lower().startswith(want[0]))): break
+            if not (g==want or (g and (g==line(text) or (len(want)>len(g) and want[-len(g):]==g and want[0] in EXTRA and not plain(text).lower().startswith(want[0]))))): break
             want=g
         elif S[0][2]>-18: break
         did.append('%.2f s of something in front'%(S[1][0]-S[0][0])); x=y; S=pieces(x)
