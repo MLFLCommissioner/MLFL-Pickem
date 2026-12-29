@@ -1,0 +1,56 @@
+# A few more recordings next to the big run. Temporary: this branch is deleted afterwards.
+name: Voice extra
+on:
+  push:
+    branches: [voice-lab]
+    paths: ['lab/extra.json']
+permissions:
+  contents: write
+concurrency:
+  group: voice-extra
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      runs: ${{ steps.p.outputs.runs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "runs=$(python3 -c 'import json;print(json.dumps(json.load(open("lab/extra.json"))["runs"]))')" >> "$GITHUB_OUTPUT"
+  try:
+    needs: plan
+    if: needs.plan.outputs.runs != '[]'
+    runs-on: ${{ contains(matrix.run, '@arm') && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    timeout-minutes: 350
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 17
+      matrix:
+        run: ${{ fromJson(needs.plan.outputs.runs) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg sox libsox-fmt-all > /dev/null && pip install -q uv
+      - uses: actions/cache@v4
+        if: startsWith(matrix.run, 'rec-') || startsWith(matrix.run, 'say-') || startsWith(matrix.run, 'en-')
+        with:
+          path: |
+            /tmp/vox
+            /tmp/ears
+          key: voices-v1
+      - name: Record
+        run: bash lab/go.sh ${{ matrix.run }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out-${{ matrix.run }}
+          path: out/
+          if-no-files-found: ignore
