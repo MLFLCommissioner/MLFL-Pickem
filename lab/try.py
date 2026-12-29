@@ -22,6 +22,7 @@ if eng=='one': import one; one.go(run,v.split('@')[0]); sys.exit()
 if eng=='bur': import bur; bur.go(run,v.split('@')[0]); sys.exit()
 if eng=='b1': import b1; b1.go(run,v.split('@')[0]); sys.exit()
 if eng=='pbp': import pbp; pbp.go(run,v.split('@')[0]); sys.exit()
+if eng=='cast' and v.startswith('w_'): import wh; wh.go(run,v.split('@')[0]); sys.exit()
 if eng=='cast' and v.startswith('whole'): import whole; whole.go(run,v.split('@')[0]); sys.exit()
 if eng=='cast': import cast; cast.go(run,v.split('@')[0]); sys.exit()
 # Made-up announcers, described in words. None of them is a real person.
