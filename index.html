@@ -1691,6 +1691,8 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 #tokpop.tk2 .tkt b{transform-origin:0 60%;font-variant-numeric:tabular-nums;display:block;will-change:transform}#tokpop.tk2 .tkt small.in{animation:tkl .26s cubic-bezier(.2,1.3,.4,1)}@keyframes tkl{from{opacity:0;transform:translateY(8px)}}
 #tokpop.tk2::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,246,214,.55) 50%,transparent 62%);transform:translateX(-110%);pointer-events:none}#tokpop.tk2.gl::after{animation:tkgl .7s .06s cubic-bezier(.3,.1,.3,1) both}@keyframes tkgl{to{transform:translateX(110%)}}
 #tokpop .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* waiting for the first tap */
+.cxon #tokpop.tk2.tkw{pointer-events:auto;cursor:pointer;opacity:1;transform:translate(-50%,0);animation:tkwin .46s cubic-bezier(.2,1.3,.4,1) both}@keyframes tkwin{from{transform:translate(-50%,110px) scale(.6);opacity:0}}.cxon #tokpop.tk2.tkw .mlt{visibility:visible;animation:tkwc 3s infinite}@keyframes tkwc{0%{background-position:0 0;animation-timing-function:steps(23)}36%,100%{background-position:100% 0}}#tokpop.tkw .tkt small{animation:tkwt .8s ease-in-out infinite alternate}@keyframes tkwt{from{opacity:.6}to{opacity:1}}
 /* The field in motion */
 .efld.fm{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:31px 21px auto;align-items:center;column-gap:10px;padding:13px 0 0;background:linear-gradient(180deg,rgba(6,7,10,.50),rgba(6,7,10,.12) 34%,rgba(6,7,10,.72) 82%),repeating-linear-gradient(118deg,rgba(255,255,255,.028) 0 9px,rgba(255,255,255,0) 9px 26px),radial-gradient(82% 120% at 0% 30%,var(--ca),transparent 73%),radial-gradient(82% 120% at 100% 30%,var(--ch),transparent 73%),#0a0b0e;background-origin:border-box;border-color:rgba(255,255,255,.1)}
 .efld.fm .efhd{grid-column:1;grid-row:1/3;justify-content:flex-start;margin:0 0 0 14px;min-width:0;position:relative;z-index:7}.efld.fm .efdr .logo{width:36px;height:36px}.efld.fm .efdr b{font:italic 900 1.32rem/1 MLFX,'Barlow Condensed',sans-serif;letter-spacing:.01em;text-transform:uppercase;color:#fff}.efld.fm .efdr,.efld.fm .efdr>span{min-width:0}.efld.fm .efdr b,.efld.fm .efdr small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.efld.fm .efdr b{display:block;padding:1px 3px 1px 0}.efld.fm .efdr small{display:block;margin-top:3px;font-size:.86rem;opacity:1;color:#eceff3;font-weight:600;text-shadow:0 1px 2px #000}
@@ -4706,7 +4708,7 @@ function tokNew(k,st){try{const key='mlfl.tokSeen.'+k,seen=Number(ls.get(key)||0
   const tk=tkOk(),ax=achNew()?achSeenGet(k):null,L=(st.led||[]).filter(r=>{const f=String(r.ref),a=ax&&/^ach_.:a\|/.test(f)?f.split('a|').pop():null;return r.amt>0&&!/^sell:/.test(f)&&!(tk&&/^(pcsell|tcsell|pcday|tcday):/.test(f))&&r.at>Math.max(seen||now-600e3,now-3*3600e3)&&!(a&&((S.axPaid&&S.axPaid.has(a))||!ax.includes(a)));});
   const top=Math.max(seen,...(st.led||[]).map(r=>Number(r.at)||0));if(top)ls.set(key,String(top));
   if(!L.length)return;const sum=L.reduce((a,r)=>a+Number(r.amt||0),0),pay=L.every(r=>/^(pc|tc):/.test(r.ref)),first=pay?(L.length>1?'Your player and team cards earned':cdLedLabel(L[0].ref)[0].replace(/^Player card: /,'')+' earned you'):cdLedLabel(L[0].ref)[0];
-  if(tk){if(!popsOff())tkIn(sum,pay?first:'',L);return;}
+  if(tk){if(!popsOff())tkIn(sum,pay?first:'',L,{key,back:Math.min(...L.map(r=>Number(r.at)||now))-1,top});return;}
   if(pay)return tokPop(sum,first);
   tokPop(sum,L.length>1?first+' + '+(L.length-1)+' more':first);}catch(e){}}
 function tokPop(n,why){if(popsOff())return;if(tokPop.p&&tokPop.p.why!==why){n+=tokPop.p.n;why=tokPop.p.why.replace(/ \+ \d+ more$/,'')+' + more';}tokPop.p=null;
@@ -4835,7 +4837,7 @@ function cardOld(c,o){o=o||{};if(!c)return '<div class="mlc mlc-load'+(o.sz?' '+
   return '<div class="mlc t'+t+(o.sz?' '+o.sz:'')+'"'+(o.u?' data-act="cdview" data-u="'+o.u+'" role="button" tabindex="0"':'')+'>'+(t==='u'?'<i class="mlc-stars" aria-hidden="true"></i>':'')+'<div class="mlc-top"><span>'+esc(o.sz==='xs'?({Touchdown:'TD',Performance:'Game','Field goal':'FG'}[c.ty]||c.ty):c.ty)+'</span><i><span><b class="mlstar">★</b>'+esc(c.r)+'</span></i></div><span class="mlc-rar">'+T[0]+'</span>'+hero+body+(o.sz==='xl'&&c.k!=='p'?'':sit)+info+
     '<div class="mlc-ft"><span>'+esc(teamAbbr(c.tm))+' · '+(c.rd?esc(c.rd):'WK '+c.w)+'</span><span>'+ser+'</span></div>'+(o.dup?'<span class="mlc-dup">×'+o.dup+'</span>':'')+(o.fav?'<span class="mlc-fav">★</span>':'')+'</div>';}
 function teamAbbr(t){const g=Object.values((S.weeks[S.cfg&&S.cfg.currentWeek]||{}).games||{}).length;const m={'49ers':'SF',Bears:'CHI',Bengals:'CIN',Bills:'BUF',Broncos:'DEN',Browns:'CLE',Buccaneers:'TB',Cardinals:'ARI',Chargers:'LAC',Chiefs:'KC',Colts:'IND',Commanders:'WAS',Cowboys:'DAL',Dolphins:'MIA',Eagles:'PHI',Falcons:'ATL',Giants:'NYG',Jaguars:'JAX',Jets:'NYJ',Lions:'DET',Packers:'GB',Panthers:'CAR',Patriots:'NE',Raiders:'LV',Rams:'LAR',Ravens:'BAL',Saints:'NO',Seahawks:'SEA',Steelers:'PIT',Texans:'HOU',Titans:'TEN',Vikings:'MIN'};return m[t]||String(t||'').slice(0,3).toUpperCase();}
-const PFX_V='7',PFX_ON=true; // the pack show's version (packs.js and everything in fx/), and whether everybody gets it or only the Commissioner's test shelf
+const PFX_V='8',PFX_ON=true; // the pack show's version (packs.js and everything in fx/), and whether everybody gets it or only the Commissioner's test shelf
 function cardBack(t){return '<div class="mlc-back t'+t+'"><img src="icon-192.png" alt=""></div>';}
 function packShot(kind){if(kind==='gdx')kind='gd';if(!PACK_INFO[kind])kind='reg';return '<div class="mlp shot '+kind+'"><img src="fx/shot-'+kind+'.webp?v='+PFX_V+'" width="176" height="270" alt="" draggable="false"><span class="mlp-yr">'+esc(curSeasonLabel())+'</span></div>';}
 const packHtml=packShot;
@@ -4925,19 +4927,26 @@ function tkSnd(){const c=soundOff()?null:achAudio();if(!c)return Promise.resolve
   return tkSndP=tkSndP||fetch('fx/tok.bin?v='+TK_V).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(async b=>{const n=new DataView(b).getUint32(0,true),L=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),B={};let o=4+n;
     await Promise.all(L.map(([k,len])=>{const s=b.slice(o,o+len);o+=len;return new Promise((ok,no)=>c.decodeAudioData(s,ok,no)).then(a=>{const d=a.getChannelData(0);let m=0,i=0;for(let j=0;j<d.length;j++){const v=Math.abs(d[j]);if(v>m)m=v;}while(i<d.length&&Math.abs(d[i])<m*.06)i++;B[k]={a,o:Math.max(0,i/a.sampleRate-.002)};});}));return tkB=B;}).catch(()=>{tkSndP=null;return null;});}
 // A phone only lets sound start from a finished tap, so each one turns it back on if it's off.
-['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{const c=S.achAC;if(c&&c.state!=='running'&&c.state!=='closed')c.resume().catch(()=>{});},{passive:true}));
+['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{const c=S.achAC;if(c&&c.state!=='running'&&c.state!=='closed')c.resume().then(()=>{if(tkIn.q)tkTry();}).catch(()=>{});},{passive:true}));
 function tkReady(){if(tkOk()){tkArt();tkSnd();}}
 // Is your balance on screen, with nothing over it?
 function tkBal(){const m=document.querySelector('.mlbal');if(!m)return false;const r=m.getBoundingClientRect();if(!r.width||r.top<4||r.bottom>innerHeight-4)return false;const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!e&&m.contains(e);}
 // From something you tapped: n tokens out of that spot (box). say: the words for it when the coins go to your balance, which doesn't say why.
-function tokGo(n,why,box,say){if(!(n>0)||!tkOk()){if(say)toast(say);return;}// something you tapped for is heard like a pack is, even with the phone's switch on silent. What comes in on its own stays quiet then.
+function tokGo(n,why,box,say){if(!(n>0)||!tkOk()){if(say)toast(say);return;}// (heard like a pack is, even with the phone's switch on silent)
   if(!soundOff())axAudio().used(5);// if the counter is already up they go there, so nothing you tap has to wait
   const bal=!(TKS&&TKS.open&&!TKS.bal)&&tkBal();if(bal){S.tokPend=(S.tokPend||0)+n;if(say)toast(say);}tkShow({n,why,box,bal});}
-// Tokens that came in on their own. They wait for anything bigger that's on screen, and a moment for the first tap (a phone plays no sound before one).
-// Opening a game is a tap too, so its tokens are heard like a pack is, even with the phone's switch on silent.
-function tkIn(n,why,rows){const q=tkIn.q,tap=rows.some(r=>/^live:/.test(r.ref));tkIn.q=q?{n:q.n+n,rows:q.rows.concat(rows),at:q.at,tap:q.tap||tap}:{n,why,rows,at:performance.now(),tap};clearTimeout(tkIn.w);tkIn.w=setTimeout(tkTry,60);tkReady();}
-function tkTry(){const q=tkIn.q;if(!q)return;if(document.visibilityState==='hidden'||document.querySelector('#achpop,.mlopen,#mlbig,#welpop,#stevef')||(TKS&&TKS.bal)||(!S.achOk&&!soundOff()&&performance.now()-q.at<2400)){clearTimeout(tkIn.w);tkIn.w=setTimeout(tkTry,300);return;}
-  tkIn.q=null;const R=tkRows(q.rows);tkShow({n:q.n,why:R.length>1?tkSum(q.rows,R):q.why||R[0][0],rows:R,tap:q.tap});}
+// Tokens that came in on their own. They wait for anything bigger that's on screen. A phone lets a page make no sound until you've tapped on it, and opening
+// the site from a notification isn't a tap: then the counter comes up and waits ("Tap to collect"), and the coins drop with the first tap anywhere.
+// They're heard like a pack is, even with the phone's switch on silent.
+const tkHear=()=>{if(soundOff())return true;const c=achAudio();return !c||c.state==='running';};
+function tkIn(n,why,rows,k){const q=tkIn.q;tkIn.q=q?{n:q.n+n,rows:q.rows.concat(rows),at:q.at}:{n,why,rows,at:performance.now()};if(k)tkIn.k=tkIn.k?Object.assign({},k,{back:Math.min(k.back,tkIn.k.back)}):k;clearTimeout(tkIn.w);tkIn.w=setTimeout(tkTry,60);tkReady();}
+function tkTry(){const q=tkIn.q;clearTimeout(tkIn.w);if(!q)return;const busy=document.visibilityState==='hidden'||!!document.querySelector('#achpop,.mlopen,#mlbig,#welpop,#stevef')||!!(TKS&&TKS.bal);
+  if(busy||!tkHear()){if(busy||performance.now()-q.at>900)tkWait(busy?null:q);tkIn.w=setTimeout(tkTry,300);return;}
+  tkIn.q=tkIn.k=null;const R=tkRows(q.rows),up=!!document.querySelector('#tokpop.tkw');tkShow({n:q.n,why:R.length>1?tkSum(q.rows,R):q.why||R[0][0],rows:R,up});}
+// The counter while it waits for that first tap.
+function tkWait(q){let e=document.querySelector('#tokpop.tkw');if(!q){if(e)e.remove();return;}const t='+'+tokFmt(q.n)+' MLT';if(!e){if(document.getElementById('tokpop'))return;e=document.createElement('div');e.id='tokpop';e.className='tokpop tk2 tkw';e.setAttribute('role','button');e.innerHTML=TOK_ICON+'<span class="tkt"><b></b><small>Tap to collect</small></span>';document.body.appendChild(e);}const b=e.querySelector('b');if(b.textContent!==t){b.textContent=t;e.setAttribute('aria-label',tokFmt(q.n)+' Mole Lake Tokens. Tap to collect');}}
+// Left before that tap? Then they're waiting again the next time you open the site.
+document.addEventListener('visibilitychange',()=>{const k=tkIn.q&&tkIn.k;if(k)try{ls.set(k.key,String(document.visibilityState==='hidden'?k.back:k.top));}catch(e){}});
 // What it was for, one line each: the same kind added together, smallest news first and the big one last.
 const TK_ORD=['daily','live','pick','combo','mvp','lone','parlay','wp','w3','w2','w1','win','pc','tc'],TK_WK=/^(pick|combo|mvp|lone|parlay|wp|w1|w2|w3|win):/;
 function tkLab(ref){const [a,b]=cdLedLabel(ref);return ref.startsWith('daily:')?b:a.replace(/^Player card: /,'');}
@@ -4947,20 +4956,20 @@ function tkSum(L,R){const w=new Set(L.map(r=>TK_WK.test(r.ref)?String(r.ref).spl
 async function tkShow(o){
   if(TKS){if(TKS.open&&TKS.bal===!!o.bal)return TKS.add(o);const e=TKS.end;await e;return tkShow(o);}
   const me=TKS={open:true,bal:!!o.bal,todo:[o]};let fin;me.end=new Promise(r=>fin=r);me.add=q=>me.todo.push(q);
-  if(o.tap&&!soundOff())axAudio().used(10);
+  if(!soundOff())axAudio().used(10);
   const late=ms=>new Promise(r=>setTimeout(r,ms,null)),[A]=await Promise.all([tkArt(),Promise.race([tkSnd(),late(o.box?650:4500)])]);
   const ac=S.achAC;if(ac&&S.achOk&&ac.state!=='running')await Promise.race([ac.resume().catch(()=>{}),late(250)]);
   // a page that's still busy would swallow the first coins, so give it a moment to settle
   await new Promise(ok=>{let n=0,l=0;const t0=performance.now(),f=t=>{n=t-l<40?n+1:0;l=t;if(n>2||t-t0>800)ok();else requestAnimationFrame(f);};requestAnimationFrame(f);setTimeout(ok,1200);});
   const over=()=>{TKS=null;fin();};
-  if(!A||document.visibilityState==='hidden'){S.tokPend=0;tkBalSet();if(A||!me.todo.length)return over();me.todo.forEach(q=>toast('+'+tokFmt(q.n)+' Mole Lake Tokens. '+q.why));return over();}
+  if(!A||document.visibilityState==='hidden'){S.tokPend=0;tkBalSet();tkWait(null);if(A||!me.todo.length)return over();me.todo.forEach(q=>toast('+'+tokFmt(q.n)+' Mole Lake Tokens. '+q.why));return over();}
   const W=innerWidth,H=innerHeight,D=Math.min(3,window.devicePixelRatio||1),pi=Math.PI,rnd=Math.random,sat=v=>v<0?0:v>1?1:v,top=!me.bal&&!!document.querySelector('.mlopen');
   const cv=document.createElement('canvas');cv.id='tkfx';cv.setAttribute('aria-hidden','true');cv.width=Math.round(W*D);cv.height=Math.round(H*D);cv.style.width=W+'px';cv.style.height=H+'px';const x=cv.getContext('2d');
-  let el=null,num=null,lab=null;
-  if(!me.bal){const old=document.getElementById('tokpop');if(old)old.remove();el=document.createElement('div');el.id='tokpop';el.className='tokpop tk2'+(top?' tktop':'');el.innerHTML=TOK_ICON+'<span class="tkt" aria-hidden="true"><b>+0 MLT</b><small></small></span><span class="sr" role="status"></span>';el.style.opacity=0;document.body.appendChild(el);num=el.querySelector('b');lab=el.querySelector('small');}
+  let el=null,num=null,lab=null;const up=!me.bal&&!!o.up;
+  if(!me.bal){const old=document.getElementById('tokpop');if(old)old.remove();el=document.createElement('div');el.id='tokpop';el.className='tokpop tk2'+(top?' tktop':'');el.innerHTML=TOK_ICON+'<span class="tkt" aria-hidden="true"><b>+0 MLT</b><small></small></span><span class="sr" role="status"></span>';el.style.opacity=up?1:0;if(up)el.style.transform='translate(-50%,0)';document.body.appendChild(el);num=el.querySelector('b');lab=el.querySelector('small');}
   document.body.appendChild(cv);
   const spr=(v,k,c)=>({x:v,v:0,t:v,go(d){for(let q=0;q<4;q++){this.v+=(-k*(this.x-this.t)-c*this.v)*d/4;this.x+=this.v*d/4;}}});
-  const p0=performance.now()+70,py=spr(top?-110:110,300,22),ps=spr(.55,330,17),hit=spr(1,560,17);py.t=0;ps.t=1;
+  const p0=performance.now()+(up?0:70),py=spr(up?0:top?-110:110,300,22),ps=spr(up?1:.55,330,17),hit=spr(1,560,17);if(up)hit.v=5;py.t=0;ps.t=1;
   let raf=0,last=0,dead=false,coins=[],bits=[],rings=[],stars=[],cues=[],goal=0,shown=0,tot=0,lastL=0,bye=0,sf=0,sv=me.bal?0:58,flash=0,box=null,ib=null,plus=null,wide=0,hand=0,took=0,srcs=[];
   const now=()=>(performance.now()-p0)/1000,at=(t,f)=>cues.push({t,f});
   const pill=()=>me.bal?document.querySelector('.mlbal'):el,set=()=>{if(me.bal){S.tokPend=Math.max(0,tot-Math.round(shown))+me.todo.reduce((a,q)=>a+q.n,0);tkBalSet();}else{const t='+'+tokFmt(Math.round(shown))+' MLT';if(num.textContent!==t)num.textContent=t;}};
@@ -5001,7 +5010,7 @@ async function tkShow(o){
     const out=!me.bal&&t>bye;if(out){py.t=top?-120:120;me.open=false;}py.go(dt);ps.go(dt);hit.go(dt);
     // the counter: it springs in, kicks with every coin, and its own coin turns
     const m=pill();if(!m)return stop();const kick=hit.x-1;
-    if(el){el.style.opacity=out?sat(1-(t-bye)/.22):sat(t/.12);el.style.transform='translate(-50%,'+py.x.toFixed(2)+'px) scale('+(ps.x*(1+kick*.22)).toFixed(4)+')';num.style.transform='scale('+(1+kick*.55).toFixed(4)+')';}else m.style.transform='scale('+(1+kick*.3).toFixed(4)+')';
+    if(el){el.style.opacity=out?sat(1-(t-bye)/.22):up?1:sat(t/.12);el.style.transform='translate(-50%,'+py.x.toFixed(2)+'px) scale('+(ps.x*(1+kick*.22)).toFixed(4)+')';num.style.transform='scale('+(1+kick*.55).toFixed(4)+')';}else m.style.transform='scale('+(1+kick*.3).toFixed(4)+')';
     box=m.getBoundingClientRect();const i0=m.querySelector('.mlt').getBoundingClientRect();ib=[i0.left+i0.width/2,i0.top+i0.height/2,i0.width];
     sf+=sv*dt;sv*=Math.exp(-2.2*dt);if(sv<16){const e=Math.ceil(sf/24-.02)*24;sf+=(e-sf)*(1-Math.exp(-8*dt));sv=Math.min(sv,16);if(e-sf<.4){sf=e;sv=0;}}
     if(shown<goal){shown=Math.min(goal,shown+Math.max(1,(goal-shown)*(1-Math.exp(-26*dt))));set();}
@@ -5392,6 +5401,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[940,'2026-12-29','Packs: a pack with nothing but Commons now glows green instead of gold. Tokens that come in while you\'re away now wait for a tap, so you can hear the coins'],
 [939,'2026-12-28','On the field: kickoffs and punts now fly as high as real ones, and the kick close-up shows fog, wind and snow on the grass'],
 [938,'2026-12-28','On the field: field goals and extra points now zoom in on the uprights, and indoor games look like they\'re played indoors'],
 [937,'2026-12-28','Small fixes behind the scenes.'],
@@ -10078,7 +10088,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=939,SITE_UPDATED='2026-12-28',SITE_NOTE='On the field: kickoffs and punts now fly as high as real ones, and the kick close-up shows fog, wind and snow on the grass';
+const SITE_VERSION=940,SITE_UPDATED='2026-12-29',SITE_NOTE='Packs: a pack with nothing but Commons now glows green instead of gold. Tokens that come in while you\'re away now wait for a tap, so you can hear the coins';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
