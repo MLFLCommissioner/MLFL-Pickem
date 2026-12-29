@@ -1,0 +1,5 @@
+11562 calls recorded
+11166 good enough; {'not good enough': 396}
+7119 already in 19 files
+7119 kept where they were; 321 new minutes, 9 new files, 97 MB
+lists: 32 teams, 114 KB each on average; every game: 3109 calls, 691 KB
