@@ -1718,7 +1718,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 .fmrow.fmban{justify-content:center}.fmban b{font:italic 900 1.5rem/1 MLFX,'Barlow Condensed',sans-serif;text-transform:uppercase;color:#ffd75e;letter-spacing:.02em}.fmban.miss b{color:#ff8a7d}.fmrow.fmban.miss{justify-content:space-between}.fmbl{display:inline-flex;align-items:center;gap:8px}.fmban .fmat b{font:800 .95rem/1.2 Barlow,sans-serif;color:#fff;text-transform:none;letter-spacing:0}.fmban .logo{width:26px;height:26px}.fmlast .tdwho{margin:0}#rply .efld.fm .efhd:not(.td){display:none}#rply .efld.fm .efdd{grid-column:1/-1;grid-row:1;margin:-3px auto 0;flex-direction:row;align-items:center;gap:8px}
 .fmfd.y b{background:linear-gradient(180deg,#fff27a,#ffd92e 60%,#f0bf12)}.fmfd.r b{color:#fff;background:linear-gradient(180deg,#ff7a6a,#e0382c 60%,#b8231a);text-shadow:0 1px 1px rgba(0,0,0,.35)}
 .fmq{display:inline-flex;align-items:center;gap:7px;line-height:inherit;vertical-align:top;color:#cfc8ba;animation:fmqin .6s ease both}.fmq i{flex:none;width:7px;height:7px;border-radius:50%;background:#f4c430;animation:fmqp 1.5s ease-in-out infinite}.efld.fm>.fmq{position:absolute;left:0;right:0;top:69px;margin:0 auto;width:max-content;max-width:92%;z-index:6;padding:3px 11px 4px 10px;border-radius:999px;background:rgba(10,9,8,.74);border:1px solid rgba(255,255,255,.13);font-weight:600;font-size:.78rem}
-@keyframes fmqin{from{opacity:0}}@keyframes fmqp{0%,100%{opacity:.25;transform:scale(.75)}50%{opacity:1;transform:none}}
+@keyframes fmqin{from{opacity:0}}.fmq.ch i{background:#ff6a55}.pbp-d li.chg{color:#ffc2b8;font-weight:600}.pbp-d li.chg>i{animation:chgf 1.5s ease-in-out infinite;transform-origin:30% 90%}@keyframes chgf{0%,100%{transform:none}50%{transform:rotate(-13deg)}}@keyframes fmqp{0%,100%{opacity:.25;transform:scale(.75)}50%{opacity:1;transform:none}}
 /* the demo */
 #fmdemo{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.72);overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;place-items:start center;padding:calc(env(safe-area-inset-top,0px) + 10px) 8px calc(env(safe-area-inset-bottom,0px) + 14px)}.fmdw{width:100%;max-width:440px;background:#0d0c0a;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:12px 10px 14px;position:relative;color:#f3ede4}.fmdh{display:flex;align-items:center;justify-content:center;min-height:34px}.fmdh b{font:italic 900 1.4rem/1 MLFX,'Barlow Condensed',sans-serif;text-transform:uppercase}.fmdx{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font:700 1.3rem/1 Barlow,sans-serif;cursor:pointer}.fmdl{margin:8px 6px 6px;font-size:.78rem;font-weight:700;color:#a9a39a;text-transform:uppercase;letter-spacing:.06em}.fmdb .efld{margin:0}.fmdw .card.game{margin:0;padding:0;background:none;border:0;box-shadow:none}.fmdw .field.fmf{margin:0}.fmdq{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:14px}.fmdq .pill{padding:8px 12px;font-size:.86rem;font-weight:800;background:#1b1917;color:#e9e2d2;border:1px solid rgba(255,255,255,.14)}.fmdq .pill.on{background:#f2c94c;color:#1d1600}
 .efld.fm .tdwho .pat{display:none}.fmpat{font-weight:800;font-size:.74rem;padding:2px 8px;border-radius:999px;background:rgba(76,194,122,.18);color:#6fdc97}.fmpat.bad{background:rgba(239,107,95,.18);color:#ff9a8f}
@@ -5386,6 +5386,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[932,'2026-12-28','The play-by-play says when a coach is challenging a play'],
 [931,'2026-12-28','Small fixes behind the scenes.'],
 [930,'2026-12-28','Ratings: small tune-ups to yards, interceptions and pass breakups, starting in Week 17'],
 [929,'2026-12-28','Player stats: a defender\'s fumble recoveries and forced fumbles now show in his line'],
@@ -7042,7 +7043,7 @@ function efHead(x,y,d){return 'M'+(x).toFixed(2)+' '+y+'L'+(x-d*1.6).toFixed(2)+
 // End zone names as big as fit (longer names get a little smaller).
 function ezFs(t){return Math.max(9,Math.min(15,Math.round(104/(String(t).length*0.72))));}
 function fieldESPN(g,L,R,lpX){
-  if(fmOn()&&!lpX){if(!S.fmMini)fmSync(g,L,R);const q=fmScore(L,R);if(q){L=q.L;lpX=q.lp;}else if(!S.fmMini&&fmWait(g,L,R)){const h=FMLAST.get('b'+fmKey(g));if(h)return h;L=Object.assign({},L,{td:null});}if(L&&!L.td&&!L.quiet&&!S.fmMini&&fmQuiet(g,L,R))L=Object.assign({},L,{quiet:true});}
+  if(fmOn()&&!lpX){if(!S.fmMini)fmSync(g,L,R);const q=fmScore(L,R);if(q){L=q.L;lpX=q.lp;}else if(!S.fmMini&&fmWait(g,L,R)){const h=FMLAST.get('b'+fmKey(g));if(h)return h;L=Object.assign({},L,{td:null});}const ch=L&&!L.td&&!S.fmMini?chNow(R):'';if(ch)L=Object.assign({},L,{quiet:chWho(R,ch)});else if(L&&!L.td&&!L.quiet&&!S.fmMini&&fmQuiet(g,L,R))L=Object.assign({},L,{quiet:true});}
   // On the play-by-play, show how the try went only once it's in the play list below (the scoreboard's score often
   // goes up a few seconds before the play shows), so the field and the list never disagree.
   try{if(R&&R.drives&&L&&L.td&&L.td.kind==='td'&&L.td.pat){const all=[];R.drives.forEach(d=>(d.plays||[]).forEach(p=>all.push(p)));
@@ -7236,7 +7237,7 @@ function fmField(o){const {g,L,R,lp,head,x,pt,fx,bands,paint,A,H,col,nick,rz,isT
     bands+''+FM_YL+'<i class="efhs"></i>'+(wx&&wx.p==='snow'?'<i class="efsn"></i>':'')+'<span class="efmlogo" style="left:'+efX(50)+'%" aria-hidden="true">'+(logo(H.name)||'')+'</span><i class="efmid" style="left:'+efX(50)+'%"></i><div class="efnum">'+paint+'</div>'+
     '<i class="efrz'+(rz?'':' off')+'" style="left:'+efX(rz==='l'?0:80)+'%;width:'+(20*10/12)+'%"></i><i class="eflos'+(los?'':' off')+'" style="left:'+efX(Math.max(0,Math.min(100,x)))+'%"></i><i class="effd'+(f1?'':' off')+'" style="left:'+efX(f1?fx:Math.max(0,Math.min(100,x)))+'%"></i>'+
     '<i class="eflt"></i></div></div>'+
-    fmWxPost(wx,post(0),0)+fmWxPost(wx,post(1),1)+'<canvas class="efcv" aria-hidden="true"></canvas><span class="efpin" style="left:'+efX(x)+'%;--tc:rgb('+fmHue(pt.name).o.join()+')"><span class="efpb">'+(logo(pt.name)||'')+'</span></span>'+st+'</div></div>'+(L.td&&!mini?tdWhoRow(L.td):'')+(L.quiet&&!mini?FM_Q:'')+'</div>';if(!mini&&pid!=='pre')FMLAST.set('b'+fmKey(g),html);return html;}
+    fmWxPost(wx,post(0),0)+fmWxPost(wx,post(1),1)+'<canvas class="efcv" aria-hidden="true"></canvas><span class="efpin" style="left:'+efX(x)+'%;--tc:rgb('+fmHue(pt.name).o.join()+')"><span class="efpb">'+(logo(pt.name)||'')+'</span></span>'+st+'</div></div>'+(L.td&&!mini?tdWhoRow(L.td):'')+(L.quiet&&!mini?L.quiet===true?FM_Q:'<span class="fmq ch" role="status"><i></i>The '+esc(L.quiet)+' are challenging the play</span>':'')+'</div>';if(!mini&&pid!=='pre')FMLAST.set('b'+fmKey(g),html);return html;}
 // The plays can have a score before the scoreboard does. The field goes by the plays: whose points went up, and how the try went.
 function fmScore(L,R){if(!L||L.state!=='in'||!R||!R.drives||!R.drives.length)return null;const A=[];R.drives.forEach(d=>(d.plays||[]).forEach(p=>{if(!p.small&&!/-2$/.test(p.id))A.push(p);}));let i=A.length-1;if(i<0)return null;let two=null;if(/^two/.test(A[i].kind||'')&&i>0){two=A[i];i--;}const p=A[i];if(!/^(td|fg|sf)$/.test(p.kind||''))return null;
   const w=A[i-1]||{sa:0,sh:0},da=(p.sa||0)-(w.sa||0),dh=(p.sh||0)-(w.sh||0),side=da>dh?'away':dh>da?'home':efSide(R,p.tid),m2=String(p.rx||'').match(/TWO-POINT CONVERSION ATTEMPT[^]*?ATTEMPT (SUCCEEDS|FAILS)/i),
@@ -7252,6 +7253,18 @@ function fmFresh(L,ps){const p=ps[ps.length-1];if(!p)return false;if((Number(L.s
 // ESPN can go a while without posting the next play (a flag, a review, an injury). After a minute of that the field says so, so it
 // doesn't look stuck. A break ESPN did post (a timeout, the end of a quarter) already says what it is.
 function fmQuiet(g,L,R){let p=null;((R&&R.drives)||[]).forEach(d=>(d.plays||[]).forEach(q=>{p=q;}));if(!p||!L||L.state!=='in'||L.td||!g.live||g.fin)return false;const k=fmKey(g),N=S.fmNew=S.fmNew||{},id=p.id+'|'+((g.live.lp&&g.live.lp.id)||'');if(!N[k]||N[k].id!==id)N[k]={id,t:Date.now()};return !p.small&&!(g.live.lp&&g.live.lp.endq)&&!/halftime|end of/i.test(String(g.live.detail||''))&&Date.now()-N[k].t>60000;}
+// ---- A coach's challenge while it's going on ----
+// ESPN doesn't say a play is being challenged until it's been decided. But the team's timeout comes off the scoreboard right away, so when a team
+// is a timeout short and the plays don't have a timeout for it, its coach has thrown the flag on the newest play. (A review from the booth costs
+// no timeout, so nothing tells it apart from an ordinary wait.)
+const CH_MS=12000;
+function chUsed(R,side,h){const full=String((side==='away'?R.g.awayFull:R.g.homeFull)||''),nick=(Object.values(R.teams).find(t=>t.side===side)||{}).name||'';let n=0;R.drives.forEach(d=>(d.plays||[]).forEach(p=>{if((p.q<=2?1:p.q<=4?2:3)!==h)return;let m;if(p.small){if((m=String(p.title||'').match(/^Timeout · (.+)$/))&&(efPenSide(R,m[1])===side||m[1]===nick||full.startsWith(m[1])))n++;return;}
+  if((m=String(p.rx||'').match(/(?:^|[.)\]]\s+)([A-Z0-9][A-Za-z0-9 .'-]*?) challenged\b[^]*?\(Timeout #\d/))){const w=m[1].split(/\.\s+/).pop();if(w===nick||full.startsWith(w))n++;}}));return n;}
+// Whose challenge the newest play is waiting on ('away', 'home'), or ''. A timeout shows up in the plays a few seconds after it's gone from the scoreboard, so it takes a moment to be sure.
+function chNow(R){try{const g=R&&R.g,L=g&&g.live;if(!L||L.state!=='in'||L.completed||g.fin||L.ato==null||L.hto==null)return '';const lp=fmLast(R);if(!lp)return '';const k=fmKey(g),W=S.chW=S.chW||{},now=Date.now(),q=Number(L.period)||lp.q,h=q<=2?1:q<=4?2:3,m=s=>(h===3?2:3)-chUsed(R,s,h)-(s==='away'?L.ato:L.hto),o=W[k];
+  const w=o&&o.id===lp.id&&o.h===h?o:(W[k]={id:lp.id,h,b:o&&o.h===h?{away:Math.max(0,m('away')),home:Math.max(0,m('home'))}:{away:0,home:0},t:now,s:''}),s=['away','home'].find(s=>m(s)>w.b[s])||'';if(s!==w.s){w.s=s;w.t=now;}
+  return !s||now-w.t<CH_MS||now-w.t>6e5||(lp.tags||[]).some(t=>t[0]==='rv')?'':s;}catch(e){return '';}}
+const chWho=(R,s)=>(Object.values(R.teams).find(t=>t.side===s)||{}).name||'';
 const FM_Q='<span class="fmq" role="status"><i></i>Waiting on ESPN for the next play</span>';
 // The points go by the plays too: when the scoreboard is ahead of them (or behind), the score on the page is what the newest
 // play says, for 30 seconds at most. A play being acted out runs its own score (S.fmRun).
@@ -7739,11 +7752,11 @@ function anStand(lp,TM,W,rnd){const a=Number(lp.sa)||0,h=Number(lp.sh)||0,s=anSe
 const anNums=(W,x,y)=>{const o=W('sc'+x+'-'+y);return o?[o]:[W('nc'+x),W('nf'+y)];},anLead=(W,TM,s,x,y,k)=>anAll([k&&TM(s,k)||TM(s,'lead'),...anNums(W,x,y)]);
 // the next down, and usually where
 function anNext(q,say,W,TM,at,fdS){const e=q.lp.end||{},R=q.R;if(!e.dd||!e.tid)return false;const m=String(e.dd).match(/^(\d)(?:st|nd|rd|th) & (\d+|Goal)/i),s=efSide(R,e.tid);if(!m)return false;const y=Number(e.ytez),r=fmRnd(q.lp.id+'nx')(),g=/goal/i.test(m[2]),dn=m[1]+'-'+(g?'g':Math.min(30,Number(m[2]))),sw=q.lp.beg&&String(q.lp.beg.tid)!==String(e.tid),tod=sw&&/^4/.test(String(q.lp.dd||''))&&!/punt|kick|field goal/i.test(q.lp.rx||'');
-  const sp=y===50?W('own50'):y>50?W('own'+(100-y)):y>0?W('opp'+y):null;if(tod)say(at+.05,[W('tod')],{gap:.35});
+  const sp=y===50?W('own50'):y>50?W('own'+(100-y)):y>0?TM(s==='away'?'home':'away','o'+y)||W('opp'+y):null;if(tod)say(at+.05,[W('tod')],{gap:.35});
   // a new team has it: who, where they start, and the down
   if((sw||q.P.k==='kick')&&sp){const f=!tod&&m[1]==='1'&&!g&&Number(m[2])===10&&r<.6?anAll([TM(s,'f10'),sp]):[];if(f.length)say(at+.1,f,{gap:.75,nx:1});else{say(at+.1,anAll([TM(s,'take'),sp]),{gap:.75});say(at+.12,[W('dd'+dn)],{gap:.45,nx:1});}return true;}
   // every other play ends with the down and how far they have to go, and often from where
-  const w=sp&&(fdS||r<.6)?anAll([W('dm'+dn),sp]):[];return say(at+.1,w.length?w:[W('dd'+dn)],{gap:fdS?.5:.75,nx:1});}
+  const w=sp&&(fdS||AN.rd||r<.6)?anAll([W('dm'+dn),sp]):[];return say(at+.1,w.length?w:[W('dd'+dn)],{gap:fdS?.5:.75,nx:1});}
 // the score after someone scores
 function anScore(q,say,W,TM,at){const st=anMem(q.g).st;anMem(q.g).sc=q.lp.wc||Date.now();if(st&&st[0]===anStId(q.g,q.lp)&&Date.now()-st[1]<45000)return;const a=Number(q.lp.sa)||0,h=Number(q.lp.sh)||0;if(!q.tryK&&q.P.k!=='fg')return;const s=a>h?'away':'home',x=Math.max(a,h),y=Math.min(a,h),me=q.tdSide||q.P.side;if(a===h)say(at+.1,[W('tie'+Math.min(48,a))],{gap:.7});else if(x<=70)say(at+.1,anLead(W,TM,s,x,y,s!==me&&'still'),{gap:.7});}
 const anPen=w=>{const k=String(w).toLowerCase(),M={'offensive holding':'holding','illegal block above the waist':'illegalblockintheback','illegal use of hands':'illegaluseofthehands','defensive offside':'offside','offensive offside':'offside','offside on free kick':'offside','defensive pass interference':'passinterference','offensive too many men on field':'toomanymenonthefield','defensive too many men on field':'toomanymenonthefield','too many men on field':'toomanymenonthefield','ineligible downfield pass':'ineligiblemandownfield','ineligible downfield kick':'ineligiblemandownfield','horse collar':'horsecollartackle','face mask':'facemask','illegal touch pass':'illegaltouching','illegal touch kick':'illegaltouching','illegal crackback':'illegalcrackbackblock','player out of bounds on kick':'playeroutofbounds','use of helmet':'useofthehelmet','disqualification':'personalfoul'},j='pn-'+(M[k]||k.replace(/[^a-z]/g,'')),c=anGet('c');return c&&c.w[j]?j:'pn-penalty';};
@@ -7767,9 +7780,9 @@ const anStId=(g,lp)=>fmKey(g)+'#'+lp.id+'#'+(lp.sa||0)+'-'+(lp.sh||0),anStTold=(
 // For the field: the slowed-down play and his lines, or nothing when he's off.
 function anFor(box,q,mini){if(mini||!AN.on||AN.st!=='on'||!anOk()||!AN.ctx||box.id==='pbpfield'&&document.getElementById('rply')||!(box.id==='pbpfield'||box.closest('#rply')||box.closest('#fmdemo')))return null;try{const sg=box.id==='pbpfield'?anSig(q):'';if(sg&&anHeard(sg))return null;const inR=!!box.closest('#rply');const A=anCall(q);if(!A||!A.B.length)return null;A.B.forEach(b=>b.c.forEach(anBuf));const r=anTime(q,A);if(r)r.rp=inR;if(sg&&!q.tryK)AN.need=q.P.td||/^sf$/.test(q.P.k)||q.P.k==='fg'&&q.P.ok||q.lp.end&&q.lp.end.dd?null:[q.lp.id,q.P.k];if(r&&sg){const e=r.U.find(u=>u.c.some(x=>/^t\|td\.|\|sc$/.test(x[1])));r.sg=sg;const k=e||q.tryK&&r.U.find(u=>!u.c.some(x=>/^hi\./.test(x[1])))||q.P.k==='fg'&&r.U.find(u=>u.c.some(x=>/^(ok|no)\./.test(x[1])));r.key=k?k.t+k.D*.85:r.end*.6;if(q.tryK||q.P.k==='fg')r.st=[q.g,q.lp];}return r;}catch(e){console.warn('Announcer:',e&&e.message,e&&e.stack);return null;}}
 // ---- Sound ----
-function anHush(f){const c=AN.ctx;AN.tok=(AN.tok||0)+1;AN.end=0;if(!c)return;const n=c.currentTime;AN.q.forEach(x=>{try{if(x.e<n)return;x.g.gain.cancelScheduledValues(n);x.g.gain.setValueAtTime(x.g.gain.value,n);x.g.gain.linearRampToValueAtTime(0,n+(f||.09));x.s.stop(n+(f||.09)+.02);}catch(e){}});AN.q=[];}
+function anHush(f){const c=AN.ctx;if(AN.nh)return;AN.tok=(AN.tok||0)+1;AN.end=0;if(!c)return;const n=c.currentTime;AN.q.forEach(x=>{try{if(x.e<n)return;x.g.gain.cancelScheduledValues(n);x.g.gain.setValueAtTime(x.g.gain.value,n);x.g.gain.linearRampToValueAtTime(0,n+(f||.09));x.s.stop(n+(f||.09)+.02);}catch(e){}});AN.q=[];}
 const anGap=(a,b)=>/^nc/.test(a[1])?.05:anRest1(a); // between two phrases of one line
-function anGo(U,A){const c=AN.ctx;if(!c)return;anHush(0);AN.sr=!!(A&&A.rp);const tok=AN.tok,base=c.currentTime+.04,lag=Math.min(.3,c.outputLatency||0);AN.end=base+Math.max(0,...U.map(u=>u.t+u.D));AN.say=U;AN.t0=base;if(A&&A.sg)setTimeout(()=>{if(AN.tok===tok&&AN.on&&!document.hidden){anHeard(A.sg,1);if(A.st)anStTold(A.st[0],A.st[1],1);}},A.key*1000);
+function anGo(U,A){const c=AN.ctx;if(!c)return;anHush(0);AN.sr=!!(A&&A.rp);const tok=AN.tok,base=c.currentTime+.04,lag=Math.min(.3,c.outputLatency||0);AN.end=base+Math.max(0,...U.map(u=>u.t+u.D));AN.say=U;AN.t0=base;if(A&&A.sg)setTimeout(()=>{if(AN.tok===tok&&AN.on&&(!document.hidden||AN.rd)){anHeard(A.sg,1);if(A.st)anStTold(A.st[0],A.st[1],1);}},A.key*1000);
   U.forEach(u=>{Promise.all(u.c.map(anBuf)).then(L=>{if(AN.tok!==tok||!AN.on)return;const n=c.currentTime,w=base+u.t-lag,st=Math.max(n+.01,w);if(st-w>1.2)return;let o=0;L.forEach((b,i)=>{if(!b)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=AN_RATE;s.connect(g);g.connect(AN.vo);s.start(st+o,b._at||0);AN.q.push({s,g,e:st+o+b.duration/AN_RATE});o+=anDur(u.c[i])+(u.c[i+1]?anGap(u.c[i],u.c[i+1]):0);});});});}
 // Something short while nothing's happening (a timeout, the end of a quarter). It waits for him to finish.
 function anTell(groups,wait){const c=AN.ctx,G=(groups||[]).map(g=>(g||[]).filter(Boolean)).filter(g=>g.length);if(!AN.on||!c||!G.length)return;const late=AN.end-c.currentTime;if(late>0){const tok=AN.tok;if(wait&&late<25)setTimeout(()=>{if(AN.tok===tok)anTell(G);},late*1000+500);return;}
@@ -7782,11 +7795,11 @@ function anWake(){if(!AN.ctx){try{AN.ctx=new (window.AudioContext||window.webkit
   anSess(true);if(AN.ctx.state!=='running')AN.ctx.resume().catch(()=>{});return true;}
 const anSet=()=>ls.get('mlfl.announcerOn')==='1',anWant=()=>anOk()&&anSet()&&!AN.mute;
 async function anStart(g,tell){const k=fmKey(g);if(AN.on&&AN.g===k)return;AN.on=true;AN.g=k;AN.st='load';anUI();if(!anWake()){AN.on=false;AN.st='';anUI();return;}
-  const L=await Promise.all([anPack('c'),anPack(g.away),anPack(g.home)]);if(!AN.on||AN.g!==k)return;if(!L[0]||!L[1]&&!L[2]){anStop();AN.bad=Date.now();toast('The announcer didn\'t load. Try again in a bit.','warn');return;}
+  if(g.live&&!g.fin&&!g.live.completed)anKeep(true);const L=await Promise.all([anPack('c'),anPack(g.away),anPack(g.home)]);if(!AN.on||AN.g!==k)return;if(!L[0]||!L[1]&&!L[2]){anStop();AN.bad=Date.now();toast('The announcer didn\'t load. Try again in a bit.','warn');return;}
   AN.st='on';anUI();anAwake(true);AN.rp=!!document.getElementById('rply')&&!(g.live&&!g.fin&&!g.live.completed);if(!tell||document.getElementById('rply'))return;const tok=AN.tok;setTimeout(()=>{if(!AN.on||AN.g!==k||AN.tok!==tok)return;anStands(g);},document.getElementById('fmdemo')?0:450);}
-function anStop(){const was=AN.on;AN.on=false;AN.g=null;AN.st='';AN.sm=undefined;anHush(.2);anAwake(false);if(was)setTimeout(()=>{if(!AN.on){anSess(false);if(AN.ctx)AN.ctx.suspend().catch(()=>{});}},1000);anUI();}
+function anStop(){const was=AN.on;AN.on=false;AN.g=null;AN.st='';AN.sm=undefined;AN.rd=null;anHush(.2);anKeep(false);anNow(false);anAwake(false);if(was)setTimeout(()=>{if(!AN.on){anSess(false);if(AN.ctx)AN.ctx.suspend().catch(()=>{});}},1000);anUI();}
 const anGame=()=>{if(document.getElementById('fmdemo'))return S.anDemo||null;const R=S.pbpData;return $('#pbpbody')&&R&&R.g&&(!S.pbpKey||fmKey(R.g)===S.pbpKey)?R.g:null;};
-const anLive=g=>!!(document.getElementById('fmdemo')||document.getElementById('rply')||g&&g.live&&!g.fin&&!g.live.completed);
+const anLive=g=>!!(document.getElementById('fmdemo')||document.getElementById('rply')||g&&g.live&&!g.fin&&!g.live.completed&&!(S.pbpData&&S.pbpData.g===g&&anOver(S.pbpData)));
 // Profile > Settings turns him on or off, on this device. The speaker by "Live" only quiets him for now.
 function anToggle(){if(!anSet()){ls.set('mlfl.announcerOn','1');AN.mute=0;}else AN.mute=AN.mute?0:1;if(AN.mute){anStop();return;}AN.bad=0;anWake();const g=anGame();if(g&&anLive(g))anStart(g,2);anUI();}
 // Turned on in Settings: his voice gets loaded right there (and an iPhone lets sound start later, since this was a tap).
@@ -7796,12 +7809,45 @@ function anReady(){AN.op=Date.now();if(anWant())anWake();}
 function anHold(el){const g=S.pbpData&&S.pbpData.g;if(!g||el._fm||el._efPid||AN.st==='on'||!anWant()||!fmOn()||rmOn()||document.hidden||!anLive(g)||Date.now()-(AN.op||0)>2400||Date.now()-(AN.bad||0)<60000)return false;if(!AN.on)anStart(g,2);clearTimeout(AN.hT);AN.hT=setTimeout(()=>{try{pbpField();}catch(e){}},120);return true;}
 // A drive watched again waits for him too (four seconds at most), so its first play isn't half over when he's ready.
 function anWait(f,ms){if(anWant()&&fmOn()&&!rmOn())anWake();const t0=Date.now(),go=()=>{if(!document.getElementById('rply'))return;const g=S.pbpData&&S.pbpData.g;if(g&&anWant()&&fmOn()&&!rmOn()&&AN.st!=='on'&&Date.now()-t0<4000&&Date.now()-(AN.bad||0)>60000){if(!AN.on)anStart(g,2);S.rpT=setTimeout(go,100);return;}f();};S.rpT=setTimeout(go,ms);}
-// Leaving the app or locking the phone stops him right there: timers sleep in the background, but sound that's already lined up would play on.
-function anGone(){const c=AN.ctx;if(!c)return;AN.tok=(AN.tok||0)+1;AN.q.forEach(x=>{try{x.s.stop();}catch(e){}});AN.q=[];AN.end=0;AN.on=false;AN.g=null;AN.st='';AN.sm=undefined;c.suspend().catch(()=>{});anSess(false);anAwake(false);anUI();}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)anGone();});addEventListener('pagehide',anGone);
+// Everything off at once.
+function anGone(){const c=AN.ctx;AN.rd=null;if(!c)return;AN.tok=(AN.tok||0)+1;AN.q.forEach(x=>{try{x.s.stop();}catch(e){}});AN.q=[];AN.end=0;AN.on=false;AN.g=null;AN.st='';AN.sm=undefined;anKeep(false);anNow(false);c.suspend().catch(()=>{});anSess(false);anAwake(false);anUI();}
+// ---- Out of sight: the phone locked, or another app open ----
+// A live game goes on like a radio. The sound stays on (a hiss far below hearing, so an iPhone doesn't put the page to sleep between plays), and
+// he calls each new play without the field. The plays come in the cheap way: every few seconds ESPN is asked how many there are, and only a
+// new one gets them loaded. Anything else (a drive replay, a game that's over) stops right there.
+function anKeep(on){const c=AN.ctx;if(!c)return;if(on&&!AN.kp){const n=c.sampleRate*3,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let x=0;for(let i=0;i<n;i++){x=x*.97+(Math.random()*2-1)*.03;d[i]=x*.0009;}const s=c.createBufferSource();s.buffer=b;s.loop=true;s.connect(c.destination);s.start();AN.kp=s;}else if(!on&&AN.kp){try{AN.kp.stop();}catch(e){}AN.kp=null;}}
+const anRd=()=>!!(AN.rd&&AN.on&&document.hidden),anOver=R=>!!(((R&&R.st)||{}).type||{}).completed;
+// The plays one after another, a touchdown and its try apart, the way the field acts them out.
+function anUnits(R){const A=[],U=[];R.drives.forEach(d=>(d.plays||[]).forEach(p=>{if(!p.small&&!/-2$/.test(p.id))A.push(p);}));A.forEach((p,i)=>{if(/^two/.test(p.kind||'')&&i&&A[i-1].kind==='td')return;const w=A[i-1]||{sa:0,sh:0},da=(p.sa||0)-(w.sa||0),dh=(p.sh||0)-(w.sh||0),side=da>dh?'away':dh>da?'home':efSide(R,p.tid),td=p.kind==='td';U.push({pid:String(p.id),lp:p,side:td?side:'',big:/^(td|fg|sf|to)$/.test(p.kind||'')});if(!td)return;
+    const n=A[i+1],two=n&&/^two/.test(n.kind||'')?n:null,m=String(p.rx||'').match(/TWO-POINT CONVERSION ATTEMPT[^]*?ATTEMPT (SUCCEEDS|FAILS)/i),pat=two?{two:true,ok:two.kind==='two'}:m?{two:true,ok:/succ/i.test(m[1])}:p.pat?{two:false,ok:!!p.pat[0],blk:/blocked/i.test(p.pat[1]||''),ret:/returned by/i.test(p.pat[1]||'')}:null;
+    if(pat)U.push({pid:p.id+'-try'+(pat.two?2:1)+(pat.ok?'y':'n'),lp:p,side,tryK:pat.two?(pat.ok?'two':'twox'):(pat.ok?'xp':pat.ret?'xpr':pat.blk?'xpb':'xpx')});});return U;}
+function anOut(){const g=AN.on&&AN.ctx&&!document.getElementById('rply')&&!document.getElementById('fmdemo')?anGame():null,R=S.pbpData;if(!g||fmKey(g)!==AN.g||!anLive(g)||anOver(R)){anGone();return;}
+  // what the field was acting out goes on in words; what was waiting behind it is next
+  const b=document.getElementById('pbpfield'),C=b&&b._fm,was=C?C.pid:b&&b._efPid;AN.rd={pid:/^\d/.test(String(was||''))?String(was):'',at:[],n:null,t:Date.now()};if(C){AN.nh=1;try{C.stop();}catch(e){}AN.nh=0;}anKeep(true);anNow(true);anRdGo();}
+function anIn(){const D=AN.rd;AN.rd=null;if(!D)return;clearTimeout(D.w);if(D.sig&&!D.busy)anHeard(D.sig,1);if(D.mu&&AN.on)anStop();}
+// The next play he hasn't called yet, once he's done with the one before.
+function anRdGo(){const D=AN.rd,R=S.pbpData;if(!anRd()||D.mu)return;clearTimeout(D.w);const later=ms=>{clearTimeout(D.w);D.w=setTimeout(anRdGo,ms);};if(D.busy)return;if(AN.st!=='on'||!R||!R.g||fmKey(R.g)!==AN.g)return later(1000);const left=AN.end-AN.ctx.currentTime;if(left>.05)return later(left*1000+350);
+  const U=anUnits(R),id=D.pid.split('-')[0];let i=U.findIndex(u=>u.pid===D.pid);if(i<0)i=id?U.map(u=>String(u.lp.id)).lastIndexOf(id):U.length-2;if(i<0)i=U.length-2;let N=U.slice(i+1);
+  // far behind (the phone had put the page to sleep): only what counted, and the newest
+  if(N.length>3)N=N.filter((u,j)=>j===N.length-1||j>N.length-9&&(u.big||u.tryK)).slice(-3);
+  if(!N.length){anSmall(R);anNow(true);if(anOver(R)){if(D.over)return anGone();D.over=1;later(AN.end>AN.ctx.currentTime?(AN.end-AN.ctx.currentTime)*1000+5000:9000);}return;}
+  const u=N[0];D.pid=u.pid;let r=null;try{const P=u.tryK?fmTryPlan(u.side,u.tryK,u.pid):fmPlan(R,u.lp);if(P)r=anFor(document.getElementById('pbpfield'),{P,g:R.g,R,lp:u.lp,L:{state:'in'},fd:null,tdSide:u.side||'',tryK:u.tryK||''},false);}catch(e){console.warn('Announcer:',e&&e.message);}
+  if(!r)return later(60);D.busy=1;D.sig=r.sg||'';const tok=AN.tok,go=()=>{if(!D.busy)return;D.busy=0;if(AN.rd!==D||!AN.on||AN.tok!==tok)return;anGo(r.U,r);later((AN.end-AN.ctx.currentTime)*1000+400);};
+  // his words are here before he starts (three seconds at most)
+  Promise.all(r.U.flatMap(q=>q.c).map(anBuf)).then(go,go);setTimeout(go,3000);}
+// Is it time to get the plays? (Out of sight only: on the screen it's every 5 seconds.)
+function anDue(age){const D=AN.rd,R=S.pbpData,now=Date.now();if(!D||!R||D.mu)return false;if(D.at.length&&now>=D.at[0]){D.at=D.at.filter(t=>t>now);return true;}const ht=/half/i.test(String((((R.st||{}).type)||{}).shortDetail||''));if(age>(D.bad>1?5000:ht?60000:25000))return true;if(D.ask||now-(D.ta||0)<(ht?15000:3800))return false;D.ta=now;D.ask=1;
+  tfetch(FM_CT(encodeURIComponent(R.eid)),{cache:'no-store'},6000).then(r=>r.ok?r.json():null).then(j=>{const n=j?Number(j.count):NaN;if(!(n>0))throw 0;D.bad=0;const t=Date.now();if(D.n==null)D.at=[t];else if(n!==D.n)D.at=[t,t+4500,t+11000];D.n=n;}).catch(()=>{D.bad=(D.bad||0)+1;}).finally(()=>{D.ask=0;});return false;}
+// The lock screen: the score, the clock and the down, and a pause button that works.
+function anNow(on){const M=navigator.mediaSession;if(!M)return;try{if(!on){if(!AN.mi)return;AN.mi='';M.metadata=null;M.playbackState='none';['play','pause','stop'].forEach(a=>{try{M.setActionHandler(a,null);}catch(e){}});return;}const R=S.pbpData;if(!R||!R.g||!window.MediaMetadata)return;const lp=fmLast(R)||{},st=String((((R.st||{}).type)||{}).shortDetail||'').replace(/ - /,' · '),dd=String((lp.end||{}).dd||''),t=R.g.away+' '+(Number(lp.sa)||0)+', '+R.g.home+' '+(Number(lp.sh)||0),id=t+st+dd;if(AN.mi===id)return;
+    const first=!AN.mi;AN.mi=id;M.metadata=new MediaMetadata({title:t,artist:[st,dd].filter(Boolean).join(' · ')||'Play-by-play',album:'MLFL play-by-play',artwork:[192,512].map(n=>({src:new URL('icon-'+n+'.png',location.href).href,sizes:n+'x'+n,type:'image/png'}))});if(first){M.playbackState='playing';[['play',0],['pause',1],['stop',1]].forEach(([a,v])=>{try{M.setActionHandler(a,()=>anPause(v));}catch(e){}});}}catch(e){}}
+// Paused from the lock screen: quiet, and no more plays are loaded. The page stays awake ten minutes so "play" brings him right back.
+function anPause(v){const D=AN.rd;if(!document.hidden||!D){if(v){if(anWant())anToggle();}else if(AN.mute)anToggle();return;}clearTimeout(D.zz);if(v){D.mu=Date.now();AN.mute=1;anHush(.12);D.busy=0;D.zz=setTimeout(()=>{if(AN.rd===D&&D.mu)anGone();},6e5);}
+  else{D.mu=0;AN.mute=0;const U=S.pbpData?anUnits(S.pbpData):[];D.pid=U.length?U[U.length-1].pid:D.pid;D.at=[Date.now()];if(AN.ctx.state!=='running')AN.ctx.resume().catch(()=>{});anKeep(true);}try{navigator.mediaSession.playbackState=v?'paused':'playing';}catch(e){}}
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden)anOut();else anIn();}catch(e){console.warn('Announcer:',e&&e.message);anGone();}});addEventListener('pagehide',anGone);
 // Turned on: he says where the game stands (no hello). If the field is acting something out (a touchdown and its extra point, say), that comes first:
 // he waits until it's done, and if he called it himself, he leaves it at that.
-const anActing=()=>{const b=document.getElementById('pbpfield'),C=b&&b._fm;return !!(C&&!C.done&&(C.next||!C.settled()));};
+const anActing=()=>{if(AN.rd)return false;const b=document.getElementById('pbpfield'),C=b&&b._fm;return !!(C&&!C.done&&(C.next||!C.settled()));};
 function anStands(g){if(!anGet('c'))return;const W=k=>anAny('c',k),tok=AN.tok,here=()=>{const R=S.pbpData;return AN.on&&AN.g===fmKey(g)&&AN.tok===tok&&!document.getElementById('fmdemo')&&!document.getElementById('rply')&&R&&fmKey(R.g)===fmKey(g)?R:null;};
   const tell=n=>{const R=here();if(!R)return;if(anActing()&&n<70){setTimeout(()=>tell(n+1),400);return;}const lp=fmLast(R),l=lp&&anLatest(R),TM=anTm(R);if(!lp)return;anMem(g).sc=lp.wc||Date.now();if(anStTold(g,lp))return;anStTold(g,lp,1);anMem(g).st=[anStId(g,lp),Date.now()];
     anTell(g.fin||g.live&&g.live.completed?anFinal(lp,TM,W):anStand(Object.assign({},lp,{clock:l.clock||lp.clock,q:l.q||lp.q}),TM,W,Math.random),true);};
@@ -7815,11 +7861,15 @@ function anInj(R){const k=fmKey(R.g),L=[],first=AN.ik!==k;AN.ik=k;R.drives.forEa
   L.slice(-2).forEach((p,i,a)=>{const rx=String(p.rx||''),old=first&&(i<a.length-1||Date.now()-(p.wc||0)>240000),pid=k+'#inj#'+p.id,get=re=>[...rx.matchAll(re)].map(m=>({sd:efPenSide(R,m[1]),n:anLast(m[2]),id:pid+m[2]})),who=(z,f)=>{const t=Object.values(R.teams).find(q=>q.side===z.sd),c=t&&['n|'+z.n+'|'+f];return c&&anClip([t.name,c[0]])?[t.name,c[0]]:null;};
     const hurt=get(AN_HURT).filter(z=>!anHeard(z.id)),back=get(AN_BACK).filter(z=>!anHeard(z.id)&&who(z,'bk'));if(!hurt.length&&!back.length)return;if(old){hurt.concat(back).forEach(z=>anHeard(z.id,1));return;}
     anLater(k,()=>{const h=hurt.filter(z=>!anHeard(z.id)),b=back.filter(z=>!anHeard(z.id));if(!h.length&&!b.length)return;const G=[];if(h.length){if(!anHeard(pid))G.push([W('inj')]);h.slice(0,2).forEach(z=>G.push([who(z,'ij')||z.sd&&TM(z.sd,'inj')]));anHeard(pid,1);}b.slice(0,1).forEach(z=>G.push([who(z,'bk')]));h.concat(b).forEach(z=>anHeard(z.id,1));anTell(G);});});}
+// A challenge: whose it is while it's going on, and how it came out (only for a play he'd already called; a new spot gets its down again).
+function anRv(R){const p=fmLast(R);if(!p)return;const g=fmKey(R.g),k=g+'#rv#'+p.id,TM=anTm(R),W=x=>anAny('c',x),t=((p.tags||[]).find(t=>t[0]==='rv')||[])[1]||'',how=(t.match(/, (upheld|reversed)/)||[])[1]||'',X=AN.rv&&AN.rv.id===p.id?AN.rv:(AN.rv={id:p.id,had:how,dd:(p.end||{}).dd}),s=chNow(R),c=s&&TM(s,'chl');
+  if(c&&!anHeard(k)){anHeard(k,1);anLater(g,()=>{if((fmLast(S.pbpData)||{}).id===p.id&&chNow(S.pbpData))anTell([[c]]);});}
+  if(how&&!X.had&&!anHeard(k+how)){anHeard(k+how,1);const L=[[W(how==='upheld'?'uph':'rev')]];if(how==='reversed'){const out=[];anNext({P:{k:''},R,lp:p,g:R.g},(t,c)=>{const L=(c||[]).filter(Boolean);if(L.length)out.push(L);return L.length>0;},W,TM,0);if(L[0][0]&&(p.end||{}).dd!==X.dd)L.push(...out);}if(L[0][0])anLater(g,()=>{if((fmLast(S.pbpData)||{}).id===p.id)anTell(L);});}}
 // The down and distance, when ESPN sends it after the play itself.
 function anDown(R){const N=AN.need,p=N&&fmLast(R);if(!N||!p)return;if(p.id!==N[0]){AN.need=null;return;}if(!p.end||!p.end.dd||!p.end.tid)return;AN.need=null;const out=[];anNext({P:{k:N[1]},R,lp:p,g:R.g},(t,c)=>{const L=(c||[]).filter(Boolean);if(L.length)out.push(L);return L.length>0;},x=>anAny('c',x),anTm(R),0);if(out.length)anLater(fmKey(R.g),()=>{if(fmLast(S.pbpData)===p||(fmLast(S.pbpData)||{}).id===p.id)anTell(out);});}
 // Says something once the field and he are both quiet.
 function anLater(k,f){const go=n=>{if(!AN.on||AN.g!==k||document.getElementById('rply'))return;if(n<90&&(anActing()||AN.ctx&&AN.end>AN.ctx.currentTime+.05)){setTimeout(()=>go(n+1),400);return;}f();};setTimeout(()=>go(0),1500);}
-function anSmall(R){if(!AN.on||AN.st!=='on'||!R||!R.g||fmKey(R.g)!==AN.g||document.getElementById('rply'))return;const l=anLatest(R);if(!l)return;try{anDown(R);anInj(R);}catch(e){console.warn('Announcer:',e&&e.message);}if(AN.sm===undefined||AN.smk!==AN.g){AN.sm=l.id;AN.smk=AN.g;return;}if(l.id===AN.sm)return;AN.sm=l.id;if(!l.small)return;const W=x=>anAny('c',x),TM=anTm(R),t=String(l.title),tm=(t.match(/^Timeout · ([A-Z]{2,3})/)||[])[1],lp=fmLast(R),G=lp?anStand(Object.assign({},lp,{clock:l.clock||lp.clock,q:l.q||lp.q}),TM,W,Math.random):[],a=lp?Number(lp.sa)||0:0,h=lp?Number(lp.sh)||0:0,tv=/^TV/.test(t),br=/Q1|Q3|Half/i.test(t);const M=anMem(R.g),t1=l.wc||Date.now();if(tv&&G.length&&t1-(M.sc||0)<15e4)G.shift();if((tv||br)&&lp)M.sc=t1;
+function anSmall(R){if(!AN.on||AN.st!=='on'||!R||!R.g||fmKey(R.g)!==AN.g||document.getElementById('rply'))return;const l=anLatest(R);if(!l)return;try{anDown(R);anInj(R);anRv(R);}catch(e){console.warn('Announcer:',e&&e.message);}if(AN.sm===undefined||AN.smk!==AN.g){AN.sm=l.id;AN.smk=AN.g;return;}if(l.id===AN.sm)return;AN.sm=l.id;if(!l.small)return;const W=x=>anAny('c',x),TM=anTm(R),t=String(l.title),tm=(t.match(/^Timeout · ([A-Z]{2,3})/)||[])[1],lp=fmLast(R),G=lp?anStand(Object.assign({},lp,{clock:l.clock||lp.clock,q:l.q||lp.q}),TM,W,Math.random):[],a=lp?Number(lp.sa)||0:0,h=lp?Number(lp.sh)||0:0,tv=/^TV/.test(t),br=/Q1|Q3|Half/i.test(t);const M=anMem(R.g),t1=l.wc||Date.now();if(tv&&G.length&&t1-(M.sc||0)<15e4)G.shift();if((tv||br)&&lp)M.sc=t1;
   if(t==='Injury timeout'){const p=fmLast(R),id=p&&fmKey(R.g)+'#inj#'+p.id;if(id&&!anHeard(id))anLater(fmKey(R.g),()=>{if(!anHeard(id)){anHeard(id,1);anTell([[W('inj')]]);}});return;}
   anTell(/two-minute/i.test(t)?[[W('tmw')]]:tv?[[W('tvt')],...(S.adSound&&!adsOff()?[]:G)]:/Q1/.test(t)?[[W('eq1')],G[0]||[]]:/Half/i.test(t)?[[W('eq2')],G[0]||[]]:/Q3/.test(t)?[[W('eq3')],G[0]||[]]:/End of Q4/.test(t)?[[W('ot')]]:/Final/.test(t)?[[W('fin')],...anFinal(lp||l,TM,W)]:[[tm?TM(efPenSide(R,tm),'to'):null]],true);}
 // The speaker by "Live", there when he's on in Settings.
@@ -7829,7 +7879,7 @@ function anUI(){document.querySelectorAll('.anb').forEach(b=>{const on=anWant();
 // Leaving the play-by-play (or the app) stops him. If he was left on, he's back with the next live game.
 setInterval(()=>{const g=anGame(),rp=!!document.getElementById('rply');if(AN.on){if(!g||AN.rp&&!rp){anStop();return;}if(AN.sr&&!rp){AN.sr=false;anHush(.15);}
   if(fmKey(g)!==AN.g){AN.on=false;anHush(.15);AN.sm=undefined;anStart(g,2);}return;}if(g&&!document.hidden&&anWant()&&anLive(g)&&Date.now()-(AN.bad||0)>60000)anStart(g,2);},400);
-document.addEventListener('visibilitychange',()=>{if(!AN.on||!AN.ctx)return;if(document.hidden)anHush(.1);else{AN.ctx.resume().catch(()=>{});anAwake(true);}});
+document.addEventListener('visibilitychange',()=>{if(!AN.on||!AN.ctx)return;if(document.hidden){if(!AN.rd)anHush(.1);}else{AN.ctx.resume().catch(()=>{});anAwake(true);}});
 ['pointerup','touchend'].forEach(e=>document.addEventListener(e,()=>{if(AN.on&&AN.ctx&&AN.ctx.state!=='running')AN.ctx.resume().catch(()=>{});},{passive:true,capture:true}));
 
 // ===== The play bar: what's happening in the games, one thing at a time, along the bottom of the picks page. =====
@@ -7954,7 +8004,7 @@ function adTick(){const R=S.pbpData,fld=document.getElementById('pbpfield');
   // TV ads turned off in Profile > Settings: the field just stays up during breaks.
   if(adsOff()){if(S.ad)adKill();return;}
   if(!R||!R.g||!fld){if(S.ad)adKill();return;}
-  const g=R.g,p=adLatest(R),live=!!(g.live&&!g.fin)||S.adTest;
+  if(document.hidden&&!S.ad)return;const g=R.g,p=adLatest(R),live=!!(g.live&&!g.fin)||S.adTest;
   // A break: a TV timeout, or the end of the 1st or 3rd quarter (nothing at halftime).
   let end=0,b0=p;if(live&&p&&adIsBreak(p)){S.adSeen=S.adSeen||{};const t0=p.wc||(S.adSeen[p.id]=S.adSeen[p.id]||Date.now());end=t0+AD_LEN;
     // Two breaks back to back (a TV timeout, then the quarter ends): the first one keeps going, and the break runs to 2:20 after the second.
@@ -8565,7 +8615,7 @@ function pbpStrip(key){const el=document.getElementById('pbpstrip');if(!el)retur
   if(!same){const on=el.querySelector('.on');if(on){const x=Math.max(0,el.scrollLeft+on.getBoundingClientRect().left-el.getBoundingClientRect().left-(el.clientWidth-on.offsetWidth)/2);if(had)try{el.scrollTo({left:x,behavior:'smooth'});}catch(e){el.scrollLeft=x;}else el.scrollLeft=x;}}}
 async function pbpOpen(key){
   anReady();  let g=null;Object.values(S.weeks||{}).some(w=>Object.values(w.games||{}).some(x=>{if(x.away+'|'+x.home+'|'+x.kick===key){g=x;return true;}return false;}));if(!g)return;
-  S.pbpQ=S.pbpQ||'main';S.pbpKey=key;S.pbpData=null;
+  S.pbpQ=S.pbpQ||'main';S.pbpKey=key;S.pbpData=null;S.pbpStale=0;
   // Watch Party: opening a game's play-by-play while it's being played.
   if(g.live&&!g.fin&&!g.live.completed&&kicked(g)){try{achEvent('watch');}catch(e){}
     // 10 Mole Lake Tokens for each game you watch live.
@@ -8602,12 +8652,12 @@ async function pbpOpen(key){
     await Promise.all(tids.filter(t=>!S.rosC[t]).map(async t=>{try{const rj=await tfetch(ROSTER(t),{cache:'no-store'},8000).then(r=>r.ok?r.json():null);const L=[];
       ((rj&&rj.athletes)||[]).forEach(grp=>(grp.items||[grp]).forEach(a=>{if(a&&a.id)L.push({id:a.id,firstName:a.firstName,lastName:a.lastName,displayName:a.displayName||a.fullName});}));S.rosC[t]=L;}catch(e){S.rosC[t]=[];}}));
     const ros={};tids.forEach(t=>ros[t]=S.rosC[t]||[]);
-    const R=pbpBuild(j,ros);R.g=g;R.eid=String(eid);chatLoad(R.eid);if(S.watchMine!==R.eid)setTimeout(watchTick,300);R.st=(((j.header&&j.header.competitions)||[])[0]||{}).status||{};
+    const R=pbpBuild(j,ros);R.g=g;R.eid=String(eid);if(!document.hidden)chatLoad(R.eid);if(S.watchMine!==R.eid)setTimeout(watchTick,300);R.st=(((j.header&&j.header.competitions)||[])[0]||{}).status||{};
     // Only redraw when something changed, and keep your place if you've scrolled down.
     // ESPN often corrects a play a minute later (the spot, a replay, who made the tackle), so compare every play, not just the newest.
     const sig=x=>{let h='';x.drives.forEach(d=>d.plays.forEach(p=>{h+=p.id+p.title+p.val+(p.wp||'')+p.people.map(q=>q.name+q.line).join()+p.tags.map(t=>t[1]).join()+'|';}));return h+((x.st.type||{}).shortDetail||'');};
-    const same=S.pbpData&&S.pbpData.g===g&&sig(S.pbpData)===sig(R);S.pbpData=R;anSmall(R);R.ids=fmIds(j);(S.fdR=S.fdR||{})[key]=R;
-    if(!same&&S.pbpKey===key&&$('#pbpbody'))redraw(R);
+    const same=S.pbpData&&S.pbpData.g===g&&sig(S.pbpData)===sig(R);S.pbpData=R;R.ids=fmIds(j);(S.fdR=S.fdR||{})[key]=R;
+    if(!same&&S.pbpKey===key&&$('#pbpbody')){if(anRd())S.pbpStale=1;else redraw(R);}if(anRd())anRdGo();else anSmall(R);
     return S.pbpData;};
   try{await load();}catch(e){if(S.pbpKey===key){const f0=$('#pbpfield');if(f0){if(f0._fm)f0._fm.stop();f0._efPid='';f0.innerHTML='';}pbpSwapIn();shell('<p class="muted small">Couldn\'t load the plays from ESPN. Try again in a moment.</p>');}return;}
   if(sw&&S.pbpKey===key)pbpSwapIn();
@@ -8622,9 +8672,9 @@ async function pbpOpen(key){
     return !!lp&&(Number(L.sa)>lp.sa||Number(L.sh)>lp.sh);};
   S.pbpT=setInterval(()=>{if(!$('#pbpbody')||S.pbpKey!==key){clearInterval(S.pbpT);return;}
     const st=(S.pbpData&&S.pbpData.st&&S.pbpData.st.type)||{};if(st.completed){clearInterval(S.pbpT);return;}
-    if(!document.hidden&&S.pbpData){const pl=pbpPend(S.pbpData),pk=pl?pl.lp.id:'';if(pk!==(S.pbpPendK||'')){S.pbpPendK=pk;redraw(S.pbpData);}}
-    if(busy||document.hidden)return;const now=Date.now(),bh=behind()||!!(S.pbpData&&pbpPend(S.pbpData));if(bh&&!behindSince)behindSince=now;if(!bh)behindSince=0;
-    const fast=bh&&now-behindSince<60000;if(now-lastAt<(fast?1500:5000))return;
+    if(!document.hidden&&S.pbpStale&&S.pbpData){S.pbpStale=0;redraw(S.pbpData);}if(!document.hidden&&S.pbpData){const pl=pbpPend(S.pbpData),pk=(pl?pl.lp.id:'')+(chNow(S.pbpData)?'~'+chNow(S.pbpData):'');const lv=S.pbpData.g.live||{},tk=key+lv.ato+lv.hto;if(pk!==(S.pbpPendK||'')||S.pbpTk&&S.pbpTk!==tk&&S.pbpTk.startsWith(key)){S.pbpPendK=pk;redraw(S.pbpData);}S.pbpTk=tk;}
+    if(busy||document.hidden&&!anRd())return;const now=Date.now(),bh=behind()||!!(S.pbpData&&pbpPend(S.pbpData));if(bh&&!behindSince)behindSince=now;if(!bh)behindSince=0;
+    const fast=bh&&now-behindSince<60000;if(anRd()?!anDue(now-lastAt):now-lastAt<(fast?1500:5000))return;
     busy=true;lastAt=now;load().catch(()=>{}).finally(()=>{busy=false;});},500);
 }
 // The new game fades and slides in where the last one was.
@@ -8672,6 +8722,7 @@ function pbpView(R){
   // Main: a timeout only shows with the play it came after (if that play is in Main) or in the drives on the field now,
   // so timeouts from plays that aren't shown don't pile up on top of each other.
   const afterMain=new Set();{let prev=null;all.forEach(p=>{if(p.small){if(prev&&isMain(prev))afterMain.add(p.id);}else prev=p;});}
+  const chS=live?chNow(R):'',chP=(all.filter(p=>!p.small&&!/-2$/.test(p.id)).pop()||{}).id;
   const F=S.pbpQ||'main',keep=p=>F==='all'?true:qbrk(p)?true:F==='score'?!p.small&&isScore(p):(isMain(p)||(p.small&&curDrive.has(p.id)));
   const head=x=>x.head?'<img class="pbh" src="'+esc(hdS(x.head))+'" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'pbh none\',textContent:\''+esc(x.name.charAt(0))+'\'}))">':'<span class="pbh none">'+esc(x.name.charAt(0))+'</span>';
   const person=(x,i)=>'<div class="pbp-who'+(i?' sub':'')+'">'+head(x)+'<span><b>'+esc(x.name)+'</b>'+(x.line?'<small>'+esc(x.line)+'</small>':'')+'</span></div>';
@@ -8693,6 +8744,7 @@ function pbpView(R){
     if(p.rawShow)d.push(['📝',p.rawShow]);
     if(p.pat)d.push([p.pat[0]?'🟢':'🔴',p.pat[1]]);
     p.tags.forEach(t=>{if(t[0]==='td')return;d.push([t[0]==='tk'?'💀':t[0]==='to'?(t[1]==='Meatball sub'?SUB_SVG:'💀'):t[0]==='fd'?'✅':t[0]==='pen'?'🚩':t[0]==='lat'?'🔄':t[0]==='rv'?'🚩':t[0]==='inj'?'🏥':'🏈',t[1].replace(/^Flag: /,'').replace(/ · 0 yd\b/,'')]);});
+    if(chS&&p.id===chP)d.push(['🚩','Being challenged by the '+chWho(R,chS),' class="chg"']);
     if(p.yac)d.push(['🏃',p.yac+' yard'+(p.yac===1?'':'s')+' after catch']);
     // Win, cover and over/under chances now live in the Odds chart (the Odds tab), not on each play.
     const tc=/^(td|fg|two|sf)$/.test(p.kind)?' g':'';
@@ -9909,7 +9961,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=931,SITE_UPDATED='2026-12-28',SITE_NOTE='Small fixes behind the scenes.';
+const SITE_VERSION=932,SITE_UPDATED='2026-12-28',SITE_NOTE='The play-by-play says when a coach is challenging a play';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
