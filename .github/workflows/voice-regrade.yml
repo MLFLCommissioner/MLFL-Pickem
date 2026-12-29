@@ -32,7 +32,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: lab/whole
+          sparse-checkout: |
+            lab/whole
+            lab/out/gr5
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -48,5 +50,11 @@ jobs:
           done
           python3 lab/whole/regrade.py lab/out/gr5/g-$(python3 -c 'import json;print("-".join(l for l,n in json.load(open("lab/regrade.json"))["lists"]))')-${{ matrix.shard }}.json /tmp/rec
           git config user.name "MLFL voice lab"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add lab/out/gr5; git commit -q -m "graded again" || exit 0
+          git add --sparse lab/out/gr5; git commit -q -m "graded again" || exit 0
           for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && exit 0; git rebase --abort 2>/dev/null || true; sleep $((i*5+${{ matrix.shard }}*3)); done; exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gr5-${{ matrix.shard }}
+          path: lab/out/gr5/
+          if-no-files-found: ignore
