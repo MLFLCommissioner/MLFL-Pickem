@@ -1,1 +1,1 @@
-{"name": "k11", "runs": ["say-K11_1of2@arm", "say-K11_2of2@arm"]}
+{"name": "g1", "runs": ["say-G1_1of14@arm", "say-G1_2of14@arm", "say-G1_3of14@arm", "say-G1_4of14@arm", "say-G1_5of14@arm", "say-G1_6of14@arm", "say-G1_7of14@arm", "say-G1_8of14@arm", "say-G1_9of14@arm", "say-G1_10of14@arm", "say-G1_11of14@arm", "say-G1_12of14@arm", "say-G1_13of14@arm", "say-G1_14of14@arm"]}
