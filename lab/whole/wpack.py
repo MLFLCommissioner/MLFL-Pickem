@@ -1,4 +1,5 @@
 # Puts the whole calls into the files the site plays.   wpack.py <out folder> <folder with recordings> [...]     (lists: takes_*.json next to this or in lab/)
+# PREV=<folder of an earlier pack>: what's in its files stays there, only what's new goes into new files.
 # Recordings go into big files (wa-*.bin, a call is fetched by its place in the file). What's in them goes into small lists: one for every game (w-c-*.json) and one for each team.
 import os,sys,json,glob,re,hashlib,collections,numpy as np,soundfile as sf,lameenc
 SR=24000; OUT=sys.argv[1]; IN=sys.argv[2:]; H=os.path.dirname(os.path.abspath(__file__)); KB=int(os.environ.get('KB','40')); WORST=float(os.environ.get('WORST','2.0')); os.makedirs(OUT,exist_ok=True)
@@ -46,21 +47,28 @@ for i,r in sorted(R.items()):
 print(len(U),'good enough;',dict(bad))
 GOT=collections.Counter(p[0] for i,r,t in U for p,c in zip(t['seg'],r['cut']) if c); json.dump(dict(GOT),open(OUT+'/have.json','w'),separators=(',',':'))
 # the files themselves, about 12 MB each
-FILES=[]; cur=[]; size=0; IDX=[]
+FILES=[]; cur=[]; size=0; IDX=[]; IDS={}; PREV=os.environ.get('PREV',''); OLDF={}
+if PREV: OLDF=json.load(open(PREV+'/ids.json')); FILES=json.load(open(PREV+'/w.json'))['f']; print(len(OLDF),'already in',len(FILES),'files')
+NOLD=len(FILES)
 def flush():
     global cur,size
     if not cur: return
     b=b''.join(cur); n='wa-%s.bin'%hashlib.sha256(b).hexdigest()[:10]; open(OUT+'/'+n,'wb').write(b); FILES.append(n); cur=[]; size=0
-sec=0
+sec=0; kept=0
 for i,r,t in U:
-    x,sr=sf.read(r['f']); x=x.astype(float); assert sr==SR; P=r['parts']; a=max(0,P[0][0]); z=min(len(x)/SR,P[-1][1]); x=x[int(a*SR):int(z*SR)].copy(); g=LEV[t['mood']]/max(1e-4,rms(x)); x*=min(g,.98/max(1e-4,np.abs(x).max())); n=int(.010*SR); x[:n]*=np.linspace(0,1,n); n=int(.05*SR); x[-n:]*=np.linspace(1,0,n)
-    pk=np.abs(x).max(); on=int(np.argmax(np.abs(x)>=pk*.02)); m=enc(x); sec+=len(x)/SR
-    if size+len(m)>12e6: flush()
+    P=r['parts']; o=OLDF.get(i)
+    if o and o[0]==r.get('take'): f,off,ln,on,a=o[1:6]; kept+=1; m=None
+    else:
+        x,sr=sf.read(r['f']); x=x.astype(float); assert sr==SR; a=max(0,P[0][0]); z=min(len(x)/SR,P[-1][1]); x=x[int(a*SR):int(z*SR)].copy(); g=LEV[t['mood']]/max(1e-4,rms(x)); x*=min(g,.98/max(1e-4,np.abs(x).max())); n=int(.010*SR); x[:n]*=np.linspace(0,1,n); n=int(.05*SR); x[-n:]*=np.linspace(1,0,n)
+        pk=np.abs(x).max(); on=round(int(np.argmax(np.abs(x)>=pk*.02))/SR*1000); m=enc(x); sec+=len(x)/SR
+        if size+len(m)>12e6: flush()
+        f,off,ln=len(FILES),size,len(m)
     parts=[]
     for q,((k,w),p,tn,c,e) in enumerate(zip(t['seg'],P,r['tone'],r['cut'],r['ends'])):
         tn=tn or [r['mid'] or 6.,r['mid'] or 6.,r['mid'] or 6.,5.]; parts.append([k,round((p[0]-a)*1000),round((p[1]-a)*1000),round(tn[1]*10),round(tn[2]*10),round(tn[0]*10),int(c),round((p[2] or 0)*1000),pattern(k,w),round(e*10)])
-    IDX.append([len(FILES),size,len(m),round(on/SR*1000),t['mood'],round(r['s']*10),parts,i]); cur.append(m); size+=len(m)
-flush(); print('%.0f minutes, %d files, %.0f MB'%(sec/60,len(FILES),sum(os.path.getsize(OUT+'/'+f) for f in FILES)/1e6))
+    IDX.append([f,off,ln,on,t['mood'],round(r['s']*10),parts,i]); IDS[i]=[r.get('take'),f,off,ln,on,round(a,4)]
+    if m is not None: cur.append(m); size+=len(m)
+flush(); json.dump(IDS,open(OUT+'/ids.json','w'),separators=(',',':')); print('%d kept where they were; %.0f new minutes, %d new files, %.0f MB'%(kept,sec/60,len(FILES)-NOLD,sum(os.path.getsize(OUT+'/'+f) for f in FILES[NOLD:])/1e6))
 # ---- who needs which ----
 TEAMS=set("49ers Bears Bengals Bills Broncos Browns Buccaneers Cardinals Chargers Chiefs Colts Commanders Cowboys Dolphins Eagles Falcons Giants Jaguars Jets Lions Packers Panthers Patriots Raiders Rams Ravens Saints Seahawks Steelers Texans Titans Vikings".split())
 G17=[('Ravens','Bengals'),('Commanders','Jaguars'),('Chiefs','Chargers'),('Saints','Falcons'),('Seahawks','Panthers'),('Colts','Browns'),('Giants','Cowboys'),('Bills','Dolphins'),('Vikings','Jets'),('Rams','Buccaneers'),('Steelers','Titans'),('Raiders','Cardinals'),('Lions','Bears'),('Eagles','49ers'),('Broncos','Patriots'),('Texans','Packers')]; OPP={}
