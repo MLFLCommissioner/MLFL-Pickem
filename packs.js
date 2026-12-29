@@ -628,15 +628,16 @@ function openPack(o) {
     const my = ++seq; phase = 'burst'; if (tearV) { tearV.stop(.025); tearV = null; } pk.tear = pk.to = 1.03;
     if (!dealt) { pk.glow.go(1.3, 1.4, .3); pk.trem = 1; hint.querySelector('span').textContent = 'Getting your cards'; hint.classList.add('on'); await ready; hint.classList.remove('on'); pk.trem = 0; if (my !== seq || dead) return; }
     if (!cards.length) return finish(true);
-    const bt = TIER[best], hot = best === 'c' ? [1, .9, .66] : best === 'm' ? [1, .75, 1] : bt.a;
-    pk.gc = mix3(hot, [1, 1, 1], best === 'c' ? .2 : .1); pk.glow.set(2.6).go(1.1, 1.2, 1); pk.split = true;
+    // the light that comes out is the color of the best card in there: nothing but commons is green, and a good deal quieter (gold is for an Unreal)
+    const bt = TIER[best], plain = best === 'c', q = plain ? .5 : 1, hot = best === 'm' ? [1, .75, 1] : bt.a;
+    pk.gc = mix3(hot, [1, 1, 1], plain ? .16 : .1); pk.glow.set(plain ? 1.5 : 2.6).go(plain ? .7 : 1.1, 1.2, 1); pk.split = true;
     // the strip lets go
     pk.y.go(py + H * .085, 1.3, .6); pk.strip = { m: pk.M.slice(), x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, vx: pk.dir * 210 * U, vy: -560 * U, vz: 380, a: 1, t: 0 };
-    snd('burst'); buzz(18); shake(.34); cam.z.v += .55; pk.y.v += 620; pk.dent.v += 26; slow(.42, 40); tw(.09, null).then(() => slow(1, 5));
-    const mt = onPack(.5, TV, 4), cols = foilCols(); flash(mt[0], mt[1], 60, 330, pk.gc, .5, 1.15); flare(mt[0], mt[1], 80, 420, mix3(pk.gc, [1, 1, 1], .4), .55, 1); ring(mt[0], mt[1], 0, 60, 520, pk.gc, .7, .7, { sq: .34, f: 0, nz: .12 });
-    flakes(mt[0], mt[1], 20, 74, cols, 760, { dir: -PI / 2, fan: 2.3, w: PW * ps * .42, g: 760 }); sparks(mt[0], mt[1], 20, 46, mix3(pk.gc, [1, .95, .8], .4), 1000, { dir: -PI / 2, fan: 2.0, g: 300 });
-    light(0, 1.25, (l, u) => { const p = onPack(.5, TV, -6), k = Math.min(1, u * 9) * Math.pow(1 - u, 1.2); for (let i = 0; i < 5; i++) l.sp(7, p[0] + (i - 2) * 78 * U, p[1] - 320 * U, -40, (84 + i % 2 * 46) * U, -340 * U, (i - 2) * .20, best === 'm' ? hsv((i * .2 + T * .15) % 1, .6, 1) : pk.gc, k * .62, i * .23, 0, .2); l.sp(0, p[0], p[1], -30, 330 * U, 190 * U, 0, pk.gc, k * .8, 1, 0, .2); });
-    room(best === 'c' ? null : bt, .7, .35);
+    snd('burst', plain ? { v: .8 } : undefined); buzz(18); shake(plain ? .24 : .34); cam.z.v += .55; pk.y.v += 620; pk.dent.v += 26; slow(.42, 40); tw(.09, null).then(() => slow(1, 5));
+    const mt = onPack(.5, TV, 4), cols = foilCols(); flash(mt[0], mt[1], 60, plain ? 270 : 330, pk.gc, .5, 1.15 * q); flare(mt[0], mt[1], 80, plain ? 300 : 420, mix3(pk.gc, [1, 1, 1], plain ? .2 : .4), .55, q); ring(mt[0], mt[1], 0, 60, plain ? 400 : 520, pk.gc, .7, .7 * q, { sq: .34, f: 0, nz: .12 });
+    flakes(mt[0], mt[1], 20, 74, cols, 760, { dir: -PI / 2, fan: 2.3, w: PW * ps * .42, g: 760 }); sparks(mt[0], mt[1], 20, plain ? 22 : 46, mix3(pk.gc, plain ? [1, 1, 1] : [1, .95, .8], .4), 1000, { dir: -PI / 2, fan: 2.0, g: 300 });
+    light(0, 1.25, (l, u) => { const p = onPack(.5, TV, -6), k = Math.min(1, u * 9) * Math.pow(1 - u, 1.2); for (let i = 0; i < 5; i++) l.sp(7, p[0] + (i - 2) * 78 * U, p[1] - 320 * U, -40, (84 + i % 2 * 46) * U, -340 * U, (i - 2) * .20, best === 'm' ? hsv((i * .2 + T * .15) % 1, .6, 1) : pk.gc, k * .62 * q, i * .23, 0, .2); l.sp(0, p[0], p[1], -30, 330 * U, 190 * U, 0, pk.gc, k * .8 * q, 1, 0, .2); });
+    room(bt, plain ? .34 : .7, plain ? .12 : .35);
     // the cards ride up out of it, face down
     const n = cards.length; cards.forEach((c, i) => { const p0 = mulPt(pk.M, 0, 26, 0); c.on = true; c.tz = 100 - i; const s0 = pk.s.x * PW * .9 / c.w; c.x.set(p0[0]); c.y.set(p0[1]); c.z.set(-2 - i); c.s.set(s0); c.ry.set(PI); c.rx.set(0); c.rz.set(pk.rz.x); c.gloss.set(.6);
       const yT = py + H * .085 - c.h * s0 * .62 - (n - 1 - i) * 7 * U, xo = (i - (n - 1) / 2) * 15 * U; tw(.46, (u) => { c.y.x = lerp(p0[1], yT, u); c.y.to = c.y.x; c.y.v = 0; }, E.out4, .07 + (n - 1 - i) * .032); tw(.46, (u) => { c.x.x = c.x.to = lerp(p0[0], xo, u); c.rz.x = c.rz.to = (i - (n - 1) / 2) * .055 * u; }, E.out3, .09 + (n - 1 - i) * .032); });
@@ -1115,7 +1116,7 @@ function medalUnlock(o) {
 }
 // ---- looks for the page parts: cards, hints, buttons, the title that slams in ----
 const CSS = `
-@font-face{font-family:MLFX;font-weight:900;font-style:italic;font-display:block;src:url(__BASE__mlfx.woff2?v=4) format('woff2')}
+@font-face{font-family:MLFX;font-weight:900;font-style:italic;font-display:block;src:url(__BASE__mlfx.woff2?v=8) format('woff2')}
 .mlopen.pfx{position:fixed;top:0;left:0;width:100vw;height:100dvh;z-index:9000;display:block;padding:0;margin:0;overflow:hidden;background:none;opacity:1;transition:none;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;color:#fff;font-family:Barlow,sans-serif;contain:strict}
 @supports not (height:100dvh){.mlopen.pfx{height:100vh}}
 .pfx.pfv{position:fixed;top:0;left:0;width:100vw;height:100dvh;z-index:9500;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;color:#fff;font-family:Barlow,sans-serif;contain:strict}
@@ -1188,7 +1189,7 @@ function loadSound(n, ctx, file) {
   const k = KIT.snd[n] = KIT.snd[n] || {}; if (k.buf || k.busy || !ctx) return k.busy;
   return k.busy = soundPack(file).then((m) => { if (!m[n]) throw 0; return new Promise((ok, no) => { const p = ctx.decodeAudioData(m[n].slice(0), ok, no); if (p && p.catch) p.catch(no); }); }).then((buf) => { const d = buf.getChannelData(0); let i = 0; const top = Math.min(d.length, buf.sampleRate * .09 | 0); while (i < top && Math.abs(d[i]) < .0035) i++; k.lead = i >= top ? 0 : Math.max(0, i / buf.sampleRate - .001); k.buf = buf; k.busy = null; }).catch(() => { k.busy = null; });
 }
-const VER = '4';
+const VER = '8';
 let probe = null;
 // Can this phone do it at all? Checked once, with a tiny throwaway drawing.
 function supported() { if (probe != null) return probe; try { probe = !!(window.WebGL2RenderingContext && document.createElement('canvas').getContext('webgl2')); } catch (e) { probe = false; } return probe; }
