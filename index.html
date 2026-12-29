@@ -5392,6 +5392,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[938,'2026-12-28','On the field: field goals and extra points now zoom in on the uprights, and indoor games look like they\'re played indoors'],
 [937,'2026-12-28','Small fixes behind the scenes.'],
 [936,'2026-12-28','Small fixes behind the scenes.'],
 [935,'2026-12-28','Small fixes behind the scenes.'],
@@ -7214,7 +7215,7 @@ function fmTryPlan(side,k,id,why){const d=side==='away'?1:-1,goal=d>0?100:0,P={i
   else if(k==='xpb'||k==='xpr'){P.lab=k==='xpb'?'Extra point blocked':'Blocked, returned for 2';add('fly',.16,{a:[a,0],b:[a+d*1.6,0],ap:1,h0:1,h1:3,tum:1});ev('blk',{x:a+d*1.6,l:0});add('bounce',.6,{a:[a+d*1.6,0],b:[a-d*2,.2],h:4,out:k==='xpb'});if(k==='xpr'){ev('take',{x:a-d*2,l:.2,sw:1});const c=fmCurve([[a-d*2,.2],[50,-.3],[100-goal-d*4,.1]]);add('run',2.4,{c});ev('hit',{x:100-goal-d*4,l:.1,soft:1});}}
   else{const ok=k==='two',e=ok?goal+d*4:goal-d*.6,c=fmCurve([[goal-d*7,0],[goal-d*3,(rnd()-.5)*.6],[e,(rnd()-.5)*.7]]);P.lab=ok?'2-pt good ✓':'2-pt failed';P.ok=ok;add('run',.95,{c,bad:!ok});ev(ok?'good':'hit',{x:e,l:c.at(1)[1]});}
   ev('label');P.end=t;return P;}
-const KC_ON=false;
+const KC_ON=true;
 // ---- A kick up close ----
 // A field goal or an extra point cuts to a camera behind the kicker: the ball climbs away end over end while the camera closes in on the goal post,
 // and you see it go through, hook wide, fall short or hit the post. The officials under the post make the call. The picture of where it went
@@ -7693,7 +7694,7 @@ function fmWx(g){if(!fmWxOn()||!g)return null;if(g.kick==='demo')return S.fmWxT|
 function fmWxSky(d,el){const gray=!!d.p||d.fog||d.cl>.85;return Object.assign({},d,{sky:el>5?(gray?'gray':'day'):el>-7?(gray?(el>0?'gray':'night'):'dusk'):'night',el});}
 function fmWxLine(g){if(!fmWxOn()||!g||!g.live||g.live.state!=='in'||g.fin)return '';const k=wxKey(g),d=(S.wxL=S.wxL||fmWxOld())[k],f=S.wx&&S.wx[k];if(f&&f.indoor)return ' · Indoors';if(!d||!d.at||Date.now()-d.at>45*6e4)return '';return ' · '+[d.t!=null?Math.round(d.t)+'°':'',fmWxTx(d)].filter(Boolean).join(', ');}
 // Indoors: the roof, its lights and the ribbon board in both teams' colors.
-const DOME_ON=false,fmDome=()=>DOME_ON||(ls.get('mlfl.dome')||(S.me==='tyler'?'1':'0'))==='1';
+const DOME_ON=true,fmDome=()=>DOME_ON||(ls.get('mlfl.dome')||(S.me==='tyler'?'1':'0'))==='1';
 // A team's color the way a lit-up board shows it: its own hue, bright. Black and silver teams light up silver.
 function ledC(nm){const L=(TCOL[nm]||['#f4c430']).map(h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)||0)/255)),s=c=>{const m=Math.max(...c);return m?(m-Math.min(...c))/m:0;},c=L.find(c=>s(c)>.3&&Math.max(...c)>.12)||L.slice().sort((a,b)=>Math.max(...b)-Math.max(...a))[0],k=.93/Math.max(...c,.01);return 'rgb('+c.map(v=>Math.round(Math.min(1,v*k)*255)).join()+')';}
 const fmWxCls=x=>!x?'':x.sky==='in'?fmDome()?' dome':'':' wx wx-'+x.sky+(x.p?' wx-'+x.p+' wx-i'+x.i:'')+(x.fog?' wx-fog':'');
@@ -10073,7 +10074,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=937,SITE_UPDATED='2026-12-28',SITE_NOTE='Small fixes behind the scenes.';
+const SITE_VERSION=938,SITE_UPDATED='2026-12-28',SITE_NOTE='On the field: field goals and extra points now zoom in on the uprights, and indoor games look like they\'re played indoors';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
