@@ -5,6 +5,7 @@
 //    their season stats and average rating per game, for the Top 3 pick list.
 // Ratings come from the site's own code (boxStats in index.html), so they always match what the site shows.
 import fs from 'node:fs';
+import { execSync } from 'node:child_process';
 
 const FILE = 'data.json', PFILE = 'players.json', TFILE = 'teams.json';
 const HDR = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'Accept': 'application/json', 'Referer': 'https://www.espn.com/nfl/scoreboard', 'Origin': 'https://www.espn.com' };
@@ -145,15 +146,34 @@ function teamGame(j) {
       for (const cat of bx.statistics || []) if (cat.name === 'defensive') { const i = (cat.labels || []).indexOf('SACKS'); for (const at of cat.athletes || []) a.sk += Number(at.stats && at.stats[i]) || 0; }
   }
 }
+// Toe-tap touchdowns: the play never says so, but the title of ESPN's clip of it often does, and the clips are gone after two days.
+// So they're written down in fx/toe.json (play id: 's' at the sideline, 'b' at the back of the end zone) for the play-by-play. Which words count is the site's own list.
+const TOE = 'fx/toe.json';
+let toe = {}, toeOf = null; try { toe = JSON.parse(fs.readFileSync(TOE, 'utf8')); } catch (e) {}
+const toe0 = JSON.stringify(toe);
+try { const m = html.match(/const toeOf=(s=>[^\n]+);\n/); if (m) toeOf = new Function('return ' + m[1])(); } catch (e) {}
+function toeTaps(j) {
+  if (!toeOf) return;
+  const plays = ((j.drives && j.drives.previous) || []).flatMap((d) => d.plays || []).filter((p) => /TOUCHDOWN/.test(p.text || '') && /\bpass\b/.test(p.text) && !/INTERCEPTED|FUMBLES/.test(p.text));
+  for (const v of j.videos || []) {
+    const h = String(v.headline || ''), k = toeOf(h + ' ' + (v.description || '')); if (!k) continue;
+    const words = h.match(/[A-Z][A-Za-z'’-]{2,}/g) || [], yd = (h.match(/(\d+)-y(?:ar)?d/i) || [])[1];
+    let best = null, bs = 3;
+    for (const p of plays) { const m = p.text.match(/\bto [A-Z][\w'-]*\.\s?([A-Z][A-Za-z'’-]+) for (\d+) yard/) || [], s = (words.includes(m[1]) ? 4 : 0) + (yd && m[2] === yd ? 2 : 0); if (s > bs) { bs = s; best = p; } }
+    if (best) toe[String(best.id)] = k;
+  }
+}
 for (const id of events) {
   const j = await get(API + 'summary?event=' + id); if (!j) continue;
   teamGame(j);
+  try { toeTaps(j); } catch (e) { console.log('Toe-taps: ' + e.message); }
   for (const x of gameRatings(j)) {
     const a = P[x.id] = P[x.id] || { id: x.id, n: x.n, g: 0, sum: 0, o: {}, d: {}, s: {} };
     a.g++; a.sum += x.r;
     for (const [k, src] of [['o', x.p.o], ['d', x.p.d], ['s', x.p.s]]) for (const f of NUM) if (src[f]) a[k][f] = (a[k][f] || 0) + src[f];
   }
 }
+if (JSON.stringify(toe) !== toe0) try { fs.writeFileSync(TOE, JSON.stringify(toe)); execSync('git add ' + TOE); console.log(`toe.json: ${Object.keys(toe).length} toe-tap touchdowns.`); } catch (e) { console.log('Toe-taps: ' + e.message); }
 const c = (n) => Number(n || 0).toLocaleString('en-US');
 function line(a) {
   const o = a.o, d = a.d, s = a.s, x = [];
