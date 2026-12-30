@@ -14,7 +14,7 @@ if __name__=='__main__':
     L=json.load(open(sys.argv[1]))['say']; out=sys.argv[2]; os.makedirs(out,exist_ok=True); torch.set_num_threads(os.cpu_count()); torch.set_grad_enabled(False); t0=time.time(); LIM=60*float(os.environ.get('MINUTES','80')); m=load(); M=m.tts_model; sr=M.sample_rate; PC=M.build_prompt_cache(prompt_text=P0,prompt_wav_path=H+'/say.flac',reference_wav_path=H+'/voice.flac'); R=[]; print('%d plays, ready in %.0f s'%(len(L),time.time()-t0),flush=True)
     for q,t in enumerate(L):
         x=' '.join(b for _,b in t['seg']); best=None
-        for k in range(3):
+        for k in range(5 if t.get('end') else 3):
             torch.manual_seed(zlib.crc32(('%s#%d'%(t['id'],k)).encode())%2**31)
             try:
                 if t['mood']==2: w=np.asarray(m.generate(text=BIG+x,cfg_value=2.0,inference_timesteps=10,reference_wav_path=H+'/voice.flac'),dtype=np.float32).reshape(-1)
@@ -22,7 +22,7 @@ if __name__=='__main__':
                 a=(ss.resample_poly(w,24000,sr) if sr!=24000 else w).astype(np.float32); r=grade(a,t['seg'],t['mood'])
             except Exception as e: print('!!',t['id'],repr(e)[:160],flush=True); continue
             # which try is kept: also the one where no shout goes so high that his voice seems to break, and, if the call ends on where the ball is (or the time, the score), where it comes down there
-            z=r['s']+(.3*sum(max(0,x[0]-12.5) for x in r['tone'] if x) if t['mood']==2 else 0)+(.5*max(0,r['ends'][-1]-1) if t['seg'][-1][0].split('|')[0] in('s','ck','n') else 0)
+            z=r['s']+(.3*sum(max(0,x[0]-12.5) for x in r['tone'] if x) if t['mood']==2 else 0)+((1. if t.get('end') else .5)*max(0,r['ends'][-1]-1) if t['seg'][-1][0].split('|')[0] in('s','ck','n') else 0)
             if best is None or z<best[2]: best=(r,a,z)
             if z<=.8: break
         if best:

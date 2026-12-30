@@ -12,12 +12,15 @@ on:
       parts:
         description: 'How many computers at once (1, 2 or 4), each with its own share of the list'
         default: '1'
+      what:
+        description: 'names (players he can not say yet) or endings (sentences whose end hangs in the air)'
+        default: 'names'
 
 permissions:
   contents: write
 
 concurrency:
-  group: announcer-names
+  group: announcer-${{ inputs.what || 'names' }}
   cancel-in-progress: false
 
 jobs:
@@ -31,6 +34,7 @@ jobs:
     env:
       PART: ${{ matrix.part }}
       OF: ${{ inputs.parts || '1' }}
+      WHAT: ${{ inputs.what || 'names' }}
       PYTHONUNBUFFERED: 1
       HF_HUB_DISABLE_PROGRESS_BARS: 1
       DNNL_DEFAULT_FPMATH_MODE: BF16
@@ -90,6 +94,6 @@ jobs:
       - uses: actions/upload-artifact@v4   # (nothing that was said is lost)
         if: failure()
         with:
-          name: calls-${{ matrix.part }}
+          name: calls-${{ inputs.what || 'names' }}-${{ matrix.part }}
           path: /tmp/new
           if-no-files-found: ignore
