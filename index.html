@@ -5402,6 +5402,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[948,'2026-12-30','Small fixes behind the scenes.'],
 [947,'2026-12-30','Play-by-play: missed field goals no longer have Watch the drive.'],
 [946,'2026-12-30','Small fixes behind the scenes.'],
 [945,'2026-12-30','Small fixes behind the scenes.'],
@@ -6846,16 +6847,17 @@ function pbpBuild(j,rosters){
   // yards in its title and when it was posted. Clips past their expiry (or pulled by ESPN) drop off, and so does the button.
   const vids={};try{const now=Date.now(),plays=[];drives.forEach(d=>d.plays.forEach(P=>{if(P.rx&&!P.small)plays.push(P);}));
     (j.videos||[]).forEach(v=>{const tr=v.tracking||{};if(tr.coverageType&&tr.coverageType!=='OnePlay')return;
-      const exp=Date.parse((v.timeRestrictions||{}).expirationDate||'');if(exp&&exp<now)return;
-      const L=v.links||{},src=(L.source&&((L.source.HD&&L.source.HD.href)||L.source.href))||'';if(!/^https:\/\//.test(src))return;
+      const exp=Date.parse((v.timeRestrictions||{}).expirationDate||''),old=exp&&exp<now;if(old&&(typeof toeOf==='undefined'||!toeOf(String(v.headline||'')+' '+(v.description||''))))return;
+      const L=v.links||{},src=(L.source&&((L.source.HD&&L.source.HD.href)||L.source.href))||'';if(!old&&!/^https:\/\//.test(src))return;
       const h=String(v.headline||''),pub=Date.parse(v.originalPublishDate||'')||0,words=h.match(/[A-Z][A-Za-z'’-]{2,}/g)||[],yd=(h.match(/(\d+)-y(?:ar)?d/i)||[])[1],td=/\bTD\b|touchdown/i.test(h);
       let best=null,bs=0;plays.forEach(P=>{if(vids[P.id])return;if(P.wc&&pub&&(pub<P.wc-120000||pub>P.wc+3*36e5))return;
         let sc=0;new Set((P.rx.match(/\b[A-Z]\.\s?[A-Z][A-Za-z'’-]+/g)||[]).map(x=>x.replace(/^[A-Z]\.\s?/,''))).forEach(x=>{if(words.includes(x))sc+=3;});if(!sc)return;
         if(yd&&new RegExp('\\b'+yd+' (yd|yard)','i').test(P.rx))sc+=2;if(td&&/touchdown/i.test(P.rx))sc+=4;
         const dt=P.wc&&pub?Math.abs(pub-P.wc):1e12;if(sc>bs||(sc===bs&&best&&dt<best.dt)){best={P,dt};bs=sc;}});
-      if(best)vids[best.P.id]={u:src,h,th:/^https:\/\//.test(v.thumbnail||'')?v.thumbnail:'',d:Number(v.duration)||0};});}catch(e){}
+      if(best){if(typeof fvToe!=='undefined')fvToe(best.P,h+' '+(v.description||''));if(!old)vids[best.P.id]={u:src,h,th:/^https:\/\//.test(v.thumbnail||'')?v.thumbnail:'',d:Number(v.duration)||0};}});}catch(e){}
   // Team stats (ESPN box score), by team id: stat name -> shown value.
   const tst={};((j.boxscore&&j.boxscore.teams)||[]).forEach(t=>{const m={};(t.statistics||[]).forEach(x=>{if(x&&x.name&&m[x.name]==null)m[x.name]=String(x.displayValue!=null?x.displayValue:'');});tst[String((t.team&&t.team.id)||'')]=m;});
+  if(typeof fvToes!=='undefined')fvToes(drives,teams); // (the robots borrow this reader without it)
   return {teams,homeId,awayId,drives,info,vids,tst,bx:lbBox(j)};
 }
 // Team stats tab: each stat as away vs home with a bar split between them in team colors; the better side is bright.
@@ -7219,9 +7221,9 @@ function fmPlan(R,lp){
   const te=ends(pre).pop(),xr=td?goal+4.6*d:te!=null&&Math.abs(te-x1)>=1&&/PENALTY/i.test(rx)?te:x1,isOb=ob(pre);
   if(lp.kind==='sack'||/\bsacked\b/i.test(pre)){P.k='sack';P.lab=efLabel(ti);P.cnt=num(ti)!=null?[0,num(ti)]:null;const l=(rnd()-.5)*.4,deep=Math.min((x0-xr)*d,9),q=Math.max(5.5,Math.min(8,deep+1.5));run([[x0-1.2*d,0],[x0-q*d,l*.5],[xr,l]],{qb:1});stop(xr,l,'sack');walk(xr,x1);ev('label');P.end=t;return P;}
   // Pass: the throw to where he caught it, then the run after the catch.
-  if(lp.kind==='pass'||(td&&/catch|pass/i.test(ti))||/\bpass\b/i.test(pre)&&/catch/i.test(ti)){const yac=Math.max(0,Number(lp.yac)||0),q=drop(),c=[(td?goal:xr)-d*yac+(td&&yac<1?3*d:0),lat(passDir)],ds=Math.hypot(c[0]-q[0],(c[1]-q[1])*FM_HW),e=isOb?(c[1]<0?-1.01:1.01):clL(c[1]*.8+(rnd()-.5)*.3);
+  if(lp.kind==='pass'||(td&&/catch|pass/i.test(ti))||/\bpass\b/i.test(pre)&&/catch/i.test(ti)){const yac=Math.max(0,Number(lp.yac)||0),q=drop(),toe=td&&lp.toe?passDir&&!passDir.r?'b':lp.toe:'',c=toe?[goal+d*(toe==='b'?9.4:2.2+rnd()*4.6),L(toe==='b'?(passDir&&passDir.r||(rnd()<.5?-1:1))*(.2+rnd()*.35):(passDir?passDir.r:rnd()<.5?-1:1)*.982)]:[(td?goal:xr)-d*yac+(td&&yac<1?3*d:0),lat(passDir)],ds=Math.hypot(c[0]-q[0],(c[1]-q[1])*FM_HW),e=isOb?(c[1]<0?-1.01:1.01):clL(c[1]*.8+(rnd()-.5)*.3);
     P.k='pass';P.lab=efLabel(ti);const n=num(ti);if(n!=null)P.cnt=[0,n];P.labOn='pass';fly(q,c,1.6+ds*.25+(passDir&&passDir.deep?1.5:0),.40+ds*.0162);ev('catch',{x:c[0],l:c[1]});
-    if(Math.abs(xr-c[0])>=1.2||isOb){t+=.05;const pts=[c];if(Math.abs(xr-c[0])>12)pts.push([fmLerp(c[0],xr,.4),clL(fmLerp(c[1],e,.3)+(rnd()-.5)*.35)]);pts.push([xr,e]);run(pts);stop(xr,e,isOb?'ob':'');}else{t+=.16;stop(xr,c[1],'');}
+    if(!toe&&(Math.abs(xr-c[0])>=1.2||isOb)){t+=.05;const pts=[c];if(Math.abs(xr-c[0])>12)pts.push([fmLerp(c[0],xr,.4),clL(fmLerp(c[1],e,.3)+(rnd()-.5)*.35)]);pts.push([xr,e]);run(pts);stop(xr,e,isOb?'ob':'');}else{t+=.16;stop(toe?c[0]:xr,c[1],'');}
     P.big=td?2:(xr-x0)*d>=25?1:0;if(!td)walk(xr,x1);ev('label');P.end=t;return P;}
   // Run: through the gap the text names.
   {const m=rx.match(/\b(left|right) (end|tackle|guard)\b/i),fvw=fvOk(),mag=m?(fvw?{end:.40,tackle:.175,guard:.08}:{end:.66,tackle:.32,guard:.15})[m[2].toLowerCase()]*(/left/i.test(m[1])?-1:1):(rnd()-.5)*.14,rel=mag+(rnd()-.5)*.06,gain=(xr-x0)*d,end=isOb?L(Math.sign(rel||1)*1.01):clL(L(rel*.8+(rnd()-.5)*.34)),scr=/scrambles|kneels/i.test(rx),s0=x0-(scr?6.5:4.8)*d,pts=[[s0,L(rel*.1)]];
@@ -7528,7 +7530,15 @@ const FV_ON=false;
 // coming in, the run and the celebration. He runs exactly the line the field draws for this play, and the other twenty-one do their jobs around it.
 // How far, which side, how much after the catch and who threw it come from the play's own words. The engine and its people are one file each in fx/pov, fetched once and only when a
 // play-by-play is open. Without them (an old phone, a slow connection), the field acts the play out like any other.
-const FV_V='3',FV_HOLD=3.5,FV={},fvOk=()=>(FV_ON||(ls.get('mlfl.fpv')||(S.me==='tyler'?'1':'0'))==='1')&&typeof WebGL2RenderingContext!=='undefined'&&typeof DecompressionStream!=='undefined'&&!rmOn();
+const FV_V='4',FV_HOLD=3.5,FV={},fvOk=()=>(FV_ON||(ls.get('mlfl.fpv')||(S.me==='tyler'?'1':'0'))==='1')&&typeof WebGL2RenderingContext!=='undefined'&&typeof DecompressionStream!=='undefined'&&!rmOn();
+// A toe-tap: the play's own words never say so, but the title of ESPN's clip often does ("...for a toe-tap TD"). s: at the sideline, b: at the back of the end zone
+const toeOf=s=>/\btoes?[- ]?(?:tap|drag)|\btip[- ]?toe|\b(?:both|two|his) feet (?:in\b|down|inbounds)|\bfeet (?:in ?bounds|down)\b|\bstay(?:s|ed|ing)? in ?bounds|\b(?:tap|drag)\w* (?:both|his|two) (?:feet|foot|toes)/i.test(s)?/\bback (?:of|line|edge)|\bend ?line/i.test(s)&&!/corner|sideline/i.test(s)?'b':'s':'';
+function fvToe(P,s,k){if(!P||P.toe||P.kind!=='td'||Number(P.yac)>=2||!/\bTD catch/.test(P.title||'')||!fvOk())return;k=k||toeOf(s);if(k){P.toe=k;P.title=P.title.replace('TD catch','toe-tap TD catch');}}
+// ESPN takes its clips down after two days, so the ones a robot found (and a few marked by hand: "Texans@Eagles F.Moreau 16") are kept in fx/toe.json
+const fvToeGet=()=>FV.toe||!fvOk()?0:FV.tg||(FV.tg=Promise.race([fetch('fx/toe.json?h='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():{}).catch(()=>({})),new Promise(r=>setTimeout(r,1500))]).then(j=>{FV.tg=0;if(j)FV.toe=j;}));
+function fvToes(D,T){const F=FV.toe;if(!F||!fvOk())return;const n=s=>(Object.values(T).find(t=>t.side===s)||{}).name||'',g=n('away')+'@'+n('home')+' ';D.forEach(d=>(d.plays||[]).forEach(P=>{if(P.kind!=='td')return;const m=String(P.rx||'').match(/\bto ([A-Z][\w'-]*\.\s?[A-Z][\w'-]+) for (\d+) yards?, TOUCHDOWN/),k=F[P.id]||m&&F[g+m[1].replace(/\s/g,'')+' '+m[2]];if(k)fvToe(P,'',k);}));}
+// ...and it's over in a blink, so his feet come down in slow motion. How far into it he is, x seconds after he caught it; how much longer that makes the whole thing
+const FV_SL=(()=>{const q=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v);},K=[[0,0]];let x=0;for(let i=1;i<=70;i++){const u=i/100;x+=.01/(1-.58*q(.02,.11,u-.005)*(1-q(.44,.60,u-.005)));K.push([x,u]);}return K;})(),fvSlow=x=>{if(x<=0)return x;const l=FV_SL[70];if(x>=l[0])return l[1]+x-l[0];let i=1;while(FV_SL[i][0]<x)i++;const a=FV_SL[i-1],b=FV_SL[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);},fvStay=P=>FV_HOLD+(P.fv&&P.fv.play.toe?1.2:0);
 function fvLoad(){if(FV.p)return FV.p;return FV.p=(async()=>{const [,raw]=await Promise.all([window.POV3?1:new Promise((ok,no)=>{const s=document.createElement('script');s.src='fx/pov/pov.js?v='+FV_V;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('engine'));};document.head.appendChild(s);}),fetch('fx/pov/pack.bin?v='+FV_V).then(r=>{if(!r.ok)throw new Error('pack '+r.status);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();}),document.fonts.load("700 40px 'Barlow Condensed'").catch(()=>0)]);
   const n=new DataView(raw).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,4,n))),o=4+n,cut=k=>raw.slice(o+H.at[k][0],o+H.at[k][0]+H.at[k][1]),D={menJ:H.menJ,povJ:H.povJ,moJ:H.moJ,men:cut('men'),pov:cut('pov'),mo:cut('mo')},im=new Image(),u=URL.createObjectURL(new Blob([cut('crowd')],{type:'image/webp'}));
   await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(new Error('crowd'));im.src=u;});URL.revokeObjectURL(u);D.crowd=im;FV.D=D;await fvCalm();await fvTry();FV.ok=true;return true;})().catch(e=>{console.warn('First person:',e&&e.message);FV.p=null;FV.bad=Date.now();return false;});}
@@ -7552,7 +7562,7 @@ const FVPOS={qb:/^QB$/,rb:/^(RB|HB)$/,fb:/^(FB|RB|TE)$/,wr:/^WR$/,te:/^TE$/,ol:/
 // What kind of touchdown this was, from the play's own words. Nothing for the ones it can't show (kicks run back, blocked kicks, laterals).
 function fvInfo(q){const {P,R,lp}=q,T=R.teams;if(!P||!P.td||!lp||!lp.beg)return null;const rx=String(lp.rx||'').replace(/^[\s\S]*\bREVERSED\b\.?\s*/,''),off=String(lp.beg.tid),def=(Object.values(T).find(t=>String(t.id)!==off)||{}).id;if(!T[off]||!def)return null;
   const main=rx.split(/\bPENALTY\b|TWO-POINT/)[0],y=Number(lp.beg.ytez),Lz=y>0?y:Math.abs((P.d>0?100:0)-P.x0),own=P.d>0?0:100,sideOf=m=>m?{left:-1,right:1,middle:0}[m.toLowerCase()]:null,who=(lp.people||[]).filter(w=>w&&w.name),I={seed:String(lp.id),gun:/shotgun/i.test(rx),L:Lz,back:0};let team=off;
-  if(P.k==='pass'&&!/FUMBLES|lateral/i.test(main)){I.type='pass';I.yac=Math.max(0,Math.min(Number(lp.yac)||0,Lz+12));I.side=sideOf((rx.match(/\b(?:short|deep)\s+(left|right|middle)\b/i)||[])[1]);}
+  if(P.k==='pass'&&!/FUMBLES|lateral/i.test(main)){I.type='pass';I.yac=Math.max(0,Math.min(Number(lp.yac)||0,Lz+12));I.side=sideOf((rx.match(/\b(?:short|deep)\s+(left|right|middle)\b/i)||[])[1]);if(lp.toe){I.toe=I.side===0?'b':lp.toe;I.yac=0;}}
   else if(P.k==='run'&&!/FUMBLES|lateral/i.test(main)){const m=rx.match(/\b(left|right) (end|tackle|guard)\b/i);I.side=m?/guard/i.test(m[2])?0:sideOf(m[1]):0;I.type='run';}
   else if(P.k==='int'){const f=P.ph.find(p=>p.k==='fly');if(!f)return null;I.type='int';I.R=Math.abs(f.b[0]-own);I.back=1;team=String(def);}
   else if(P.k==='fum'){const e=P.ev.find(e=>e.e==='take');if(!e||!e.sw)return null;I.type='fum';I.R=Math.abs(e.x-own);I.back=1;team=String(def);const b=main.split(/\bFUMBLES\b/)[0];I.car=/sacked|aborted/i.test(b)?'qb':/\bpass\b/i.test(b)?'wr':'rb';}
@@ -7568,7 +7578,7 @@ function fvInfo(q){const {P,R,lp}=q,T=R.teams;if(!P||!P.td||!lp||!lp.beg)return 
 // The same play with his clock: each moment of the field's version moved to when it happens in his.
 function fvTake(q){if(!q||q.tryK||!q.P||!q.P.td||q.P.fv||!FV.ok||!fvOk())return q;try{const I=fvInfo(q);if(!I)return q;const play=new POV3.Play(POV3.plan(I)),P=q.P,A=fvMarks(P.ph[0].t,P.ev,play.ev),lead=1.25;if(!A)return q;
     const map=x=>{if(x<=A[0][0])return x*lead/(A[0][0]||1);for(let i=1;i<A.length;i++)if(x<=A[i][0])return lead+A[i-1][1]+(A[i][1]-A[i-1][1])*(x-A[i-1][0])/(A[i][0]-A[i-1][0]);const l=A[A.length-1];return lead+l[1]+x-l[0];};
-    return Object.assign({},q,{P:Object.assign({},P,{ph:P.ph.map(p=>Object.assign({},p,{t:map(p.t),s:Math.max(.05,map(p.t+p.s)-map(p.t))})),ev:P.ev.map(v=>Object.assign({},v,{t:map(v.t)})),end:map(P.end),fv:{I,play}})});}
+    return Object.assign({},q,{P:Object.assign({},P,{ph:P.ph.map(p=>Object.assign({},p,{t:map(p.t),s:Math.max(.05,map(p.t+p.s)-map(p.t))})),ev:P.ev.map(v=>Object.assign({},v,{t:map(v.t)})),end:map(P.end)+(play.toe?1.2:0),fv:{I,play}})});}
   catch(x){console.warn('First person:',x&&x.message,x&&x.stack);return q;}}
 // The moments both versions share: [when on the field, when in his]
 function fvMarks(t0,ev,e){const at=k=>{const z=ev.find(v=>v.e===k);return z?z.t:null;},A=[[t0,0]],add=(a,b)=>{const l=A[A.length-1];if(a!=null&&b!=null&&a>l[0]+.02&&b>l[1]+.02)A.push([a,b]);};if(at('td')==null)return null;add(at('throw'),e.throw);add(at('fum'),e.fum);add(at('catch')!=null?at('catch'):at('int'),e.catch);add(at('take'),e.get);add(at('td'),Math.max(e.td,A[A.length-1][1]+.03));return A;}
@@ -7580,7 +7590,7 @@ function fvOpt(q,V){const T=Object.values(q.R.teams),A=T.find(t=>t.side==='away'
 // How sharp, how much grass, whether bodies shade themselves: less of it on a phone that can't keep up.
 const FVQ=[[1280,170,1],[1000,130,1],[780,90,1],[600,0,0]];
 function fvShow(P,evs,q,turf){const V=P.fv,A=fvMarks(P.ph[0].t,evs,V.play.ev),td=evs.find(e=>e.e==='td').t;let c=null,sc=null,sh=null,dead=!A,D=[],key='',op=0,m0=0,n=0;FV.lv=FV.lv==null?Math.max(0,Math.min(3,Number(ls.get('mlfl.fvq'))||0)):FV.lv;
-  const film=tt=>{if(tt<=A[0][0])return tt-A[0][0];for(let i=1;i<A.length;i++)if(tt<=A[i][0])return A[i-1][1]+(A[i][1]-A[i-1][1])*(tt-A[i-1][0])/(A[i][0]-A[i-1][0]);const l=A[A.length-1];return l[1]+tt-l[0];},
+  const film=tt=>{if(tt<=A[0][0])return tt-A[0][0];for(let i=1;i<A.length;i++)if(tt<=A[i][0])return A[i-1][1]+(A[i][1]-A[i-1][1])*(tt-A[i-1][0])/(A[i][0]-A[i-1][0]);const l=A[A.length-1];return l[1]+(V.play.toe?fvSlow(tt-l[0]):tt-l[0]);},HD=fvStay(P),
     end=()=>{if(dead&&!c)return;dead=true;op=0;if(c)c.remove();if(sh)sh.remove();c=null;if(sc&&FV.sc===sc){try{sc.drop();sc.size(16,16);}catch(e){}FV.sc=null;}},
     put=()=>{const w=turf().parentNode;if(c.parentNode!==w||sh.parentNode!==w)w.append(c,sh);},
     fit=()=>{const w=c.parentNode,f=w&&w.closest('.efld');if(!f||!w.offsetWidth||!f.clientWidth)return false;const W=f.clientWidth,H=f.clientHeight,k=[W,H,w.offsetLeft,w.offsetTop,FV.lv].join();if(k!==key){key=k;for(const e of [c,sh]){e.style.left=-w.offsetLeft+'px';e.style.top=-w.offsetTop+'px';e.style.width=W+'px';e.style.height=H+'px';}const Q=FVQ[FV.lv],px=Math.min(Q[0],Math.round(W*Math.min(3,window.devicePixelRatio||1)));sc.size(px,Math.round(px*H/W));sc.setGrass(Q[1]);sc.noSha=!Q[2];}return true;},
@@ -7588,7 +7598,7 @@ function fvShow(P,evs,q,turf){const V=P.fv,A=fvMarks(P.ph[0].t,evs,V.play.ev),td
   // set up before the play's clock starts, first picture and all, so nothing stutters once it's moving
   if(!dead)try{c=fvBase();if(FV.sc)FV.sc.drop();const o=fvOpt(q,V);o.w=o.h=16;o.blades=FVQ[FV.lv][1];sc=FV.sc=new POV3.Scene(c,FV.D,o);sh=document.createElement('i');sh.className='efkc fvsh';c.style.opacity=sh.style.opacity=0;put();if(fit()){sc.draw(-1.25);}}catch(x){bad(x);}
   return {full:()=>!dead&&op>=1,frame(tt,dt){if(dead)return;put();try{if(!fit())return;sc.draw(Math.max(-1.28,film(tt)));}catch(x){return bad(x);}
-      op=fmSat(tt/.22)*(1-fmSat((tt-td-FV_HOLD)/.5));c.style.opacity=op.toFixed(3);sh.style.opacity=op.toFixed(3);if(tt>td+FV_HOLD+.5)return end();
+      op=fmSat(tt/.22)*(1-fmSat((tt-td-HD)/.5));c.style.opacity=op.toFixed(3);sh.style.opacity=op.toFixed(3);if(tt>td+HD+.5)return end();
       // too slow for this phone: a smaller picture and less grass. If that's no faster, the pace is the phone's own, and it goes back.
       if(++n>8&&!FV.lock){D.push(dt);if(D.length>=30){const m=D.sort((x,y)=>x-y)[15];D=[];n=4;if(m0&&m>m0*.86){FV.lv--;FV.lock=1;m0=0;}else if(m>.0215&&FV.lv<3){m0=m;FV.lv++;}else m0=0;try{ls.set('mlfl.fvq',String(FV.lv));}catch(x){}}}},
     hit(e){if(!c||dead||e.e==='td')return;const b=document.createElement('span');b.className='fmfd kcw r';b.innerHTML='<b>'+(e.e==='int'?'Intercepted':'Fumble')+'</b>';c.parentNode.appendChild(b);b.style.top=71-c.parentNode.offsetTop+'px';b.animate([{transform:'translateX(-50%) scale(2.2)',opacity:0},{transform:'translateX(-50%) scale(.94)',opacity:1,offset:.12},{transform:'translateX(-50%) scale(1)',opacity:1,offset:.17},{transform:'translateX(-50%) scale(1)',opacity:1,offset:.86},{transform:'translateX(-50%) translateY(-10px)',opacity:0}],{duration:1500,easing:'ease-out',fill:'both'}).onfinish=()=>b.remove();},
@@ -7615,7 +7625,7 @@ function fmShow(box,t,q,pid,mini){
   let lo=1e9,hi=-1e9;const see=v=>{if(v<lo)lo=v;if(v>hi)hi=v;};P.ph.forEach(p=>{if(p.c)p.c.S.forEach(v=>see(v[0]));else if(p.a&&p.a.length){see(p.a[0]);see(p.b[0]);}else if(p.k==='walk'){see(p.a);see(p.b);}else if(p.x!=null)see(p.x);});
   const kick=P.k==='kick'||P.k==='fg'||P.k==='try',K0=kick?1.26:Math.max(1.3,Math.min(1.82,50/((hi-lo)+13)));
   const c0=box._fmCam||[50,1,0];box._fmCam=null;const cam={x:fmSpr(c0[0],5.2,1),k:fmSpr(c0[1],4.6,1),ty:fmSpr(c0[2],5,1)},pn=fmSpr(1,17,.42),lean=fmSpr(0,14,.5),sq=fmSpr(0,22,.3),lb=fmSpr(0,15,.5);let shake=0,flash=0,flC='g';
-  const evs=P.ev.slice().sort((a,b)=>a.t-b.t),tdE=evs.find(e=>e.e==='td'),endT=P.end;C.tdAt=tdE?tdE.t:0;const settleAt=tdE?tdE.t+.14:P.k==='fg'&&P.ok?endT+.1:endT+.5,homeAt=tdE?tdE.t+1.15:endT+(P.k==='inc'||P.k==='pen'?.55:.85),doneAt=tdE?tdE.t+(P.fv?FV_HOLD+.6:3):P.kc&&kcOk()?Math.max(homeAt+.95,kcEnd(P)):homeAt+.95;C.total=doneAt;
+  const evs=P.ev.slice().sort((a,b)=>a.t-b.t),tdE=evs.find(e=>e.e==='td'),endT=P.end;C.tdAt=tdE?tdE.t:0;const settleAt=tdE?tdE.t+.14:P.k==='fg'&&P.ok?endT+.1:endT+.5,homeAt=tdE?tdE.t+1.15:endT+(P.k==='inc'||P.k==='pen'?.55:.85),doneAt=tdE?tdE.t+(P.fv?fvStay(P)+.6:3):P.kc&&kcOk()?Math.max(homeAt+.95,kcEnd(P)):homeAt+.95;C.total=doneAt;
   const KU=P.fv?fvShow(P,evs,q,()=>turf):P.kc&&kcOk()?kcShow(P,evs,q,()=>turf,mini):null;let settled=false,home=false,raf=0,t0=performance.now(),lastN=0,team=P.side,shown={x:x00,l:0,on:1},ball=null,trail=[],bits=[],rings=[],marks=[],lines=[],temp=[],crossed=false,fin=null,ei=0,shakeA=0,ez=0,pg=0,pgC='',slam=null,labTxt='',flag=null;
   const hue=fmHue(nm(P.side)),hueO=fmHue(nm(oth)),rgba=(c,a)=>'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')',rnd=Math.random;
   const lead=P.ph[0],st0=lead?lead.c?lead.c.at(0):lead.k==='drop'||P.k==='kick'?lead.a:lead.k==='fly'?[P.x0,0]:null:null;
@@ -7746,7 +7756,7 @@ function fmShow(box,t,q,pid,mini){
   C.t0=t0;C.cam=()=>[cam.x.x,cam.k.x,cam.ty.x];C.ready=tdE?doneAt:Math.min(doneAt,settleAt+1.05);if(AC){C.ready=Math.max(C.ready,AC.end+.45);C.talk=AC.end;anGo(AC.U,AC);}frame(t0);return true;}
 // ---- Try it: every kind of play, on both fields ----
 async function fmDemoOpen(){fvWarm();if(!fmOn()||rmOn())return toast(rmOn()?'Turn off Reduce motion first.':'Turn on the new field first.');let j=S.fmDemo;if(!j)try{j=S.fmDemo=await (await fetch('fx/c/fielddemo.json?v='+FM_V)).json();}catch(e){return toast('The demo didn\'t load. Try again.','warn');}
-  const old=document.getElementById('fmdemo');if(old)old.remove();const T=j.teams,A=Object.values(T).find(t=>t.side==='away'),H=Object.values(T).find(t=>t.side==='home'),g=S.anDemo={away:A.name,home:H.name,kick:'demo'},el=document.createElement('div');el.id='fmdemo';
+  if(fvOk()&&!j.plays.some(p=>p.toe)){const i=j.plays.findIndex(p=>p.kind==='td');j.plays.splice(i+1,0,{kind:'td',title:'16-yd toe-tap TD catch',rx:'(Shotgun) T.DeVito pass short right to H.Henry for 16 yards, TOUCHDOWN.',tid:'17',beg:{tid:'17',ytez:16,pt:'KC 16'},dd:'2nd & 8',tags:[],end:{tid:'17',ytez:0,down:-1,dd:''},yac:0,toe:'s',id:'demotoe',n:'Toe-tap TD'});}const old=document.getElementById('fmdemo');if(old)old.remove();const T=j.teams,A=Object.values(T).find(t=>t.side==='away'),H=Object.values(T).find(t=>t.side==='home'),g=S.anDemo={away:A.name,home:H.name,kick:'demo'},el=document.createElement('div');el.id='fmdemo';
   el.innerHTML='<div class="fmdw" role="dialog" aria-modal="true" aria-label="Field demo"><div class="fmdh"><b>'+(FM_ON?'Every play':'New field demo')+'</b><button type="button" class="fmdx" data-k="x" aria-label="Close">×</button></div><p class="fmdl">In the play-by-play'+anBtn(true,true)+'</p><div class="fmdb"></div><p class="fmdl">On a pick card</p><div class="card game"><div class="field fmf"><div class="fmbox"></div></div></div><div class="fmdq">'+j.plays.map((p,i)=>'<button type="button" class="pill" data-i="'+i+'">'+esc(p.n)+'</button>').join('')+'</div>'+(fmWxOn()?fmWxDemo():'')+'</div>';
   document.body.appendChild(el);document.body.style.overflow='hidden';const big=el.querySelector('.fmdb'),sm=el.querySelector('.fmbox');let n=0,last=null;
   const spot=(R,e)=>{const m=String(e.dd||'').match(/\bat\s+(.+)$/),x=m?efPos(R,m[1]):null;return x!=null?x:efSpot(R,e.tid,e.ytez);};
@@ -8886,7 +8896,7 @@ async function pbpOpen(key){
     await Promise.all(tids.filter(t=>!S.rosC[t]).map(async t=>{try{const rj=await tfetch(ROSTER(t),{cache:'no-store'},8000).then(r=>r.ok?r.json():null);const L=[];
       ((rj&&rj.athletes)||[]).forEach(grp=>(grp.items||[grp]).forEach(a=>{if(a&&a.id)L.push({id:a.id,firstName:a.firstName,lastName:a.lastName,displayName:a.displayName||a.fullName,j:a.jersey,p:(a.position||{}).abbreviation});}));S.rosC[t]=L;}catch(e){S.rosC[t]=[];}}));
     const ros={};tids.forEach(t=>ros[t]=S.rosC[t]||[]);
-    const R=pbpBuild(j,ros);R.g=g;R.eid=String(eid);R.bx=fvFolk(j);fvWarm();if(!document.hidden)chatLoad(R.eid);if(S.watchMine!==R.eid)setTimeout(watchTick,300);R.st=(((j.header&&j.header.competitions)||[])[0]||{}).status||{};
+    await fvToeGet();const R=pbpBuild(j,ros);R.g=g;R.eid=String(eid);R.bx=fvFolk(j);fvWarm();if(!document.hidden)chatLoad(R.eid);if(S.watchMine!==R.eid)setTimeout(watchTick,300);R.st=(((j.header&&j.header.competitions)||[])[0]||{}).status||{};
     // Only redraw when something changed, and keep your place if you've scrolled down.
     // ESPN often corrects a play a minute later (the spot, a replay, who made the tackle), so compare every play, not just the newest.
     const sig=x=>{let h='';x.drives.forEach(d=>d.plays.forEach(p=>{h+=p.id+p.title+p.val+(p.wp||'')+p.people.map(q=>q.name+q.line).join()+p.tags.map(t=>t[1]).join()+'|';}));return h+((x.st.type||{}).shortDetail||'');};
@@ -10195,7 +10205,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=947,SITE_UPDATED='2026-12-30',SITE_NOTE='Play-by-play: missed field goals no longer have Watch the drive.';
+const SITE_VERSION=948,SITE_UPDATED='2026-12-30',SITE_NOTE='Small fixes behind the scenes.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
