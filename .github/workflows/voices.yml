@@ -34,6 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:   # everything but the sound itself: that's big, and only new sound is added
+          ref: main   # (as it is when this starts, not when it was asked for)
           sparse-checkout: |
             /*
             !/av/*.bin
@@ -69,9 +70,16 @@ jobs:
         if: steps.look.outputs.record != '0'
         run: python scripts/voice/say.py /tmp/list.json /tmp/new
       - name: Save them
-        run: |
-          pip install -q numpy; python scripts/voice/add.py /tmp/list.json /tmp/new
-          [ -z "$(git status --porcelain -- av)" ] && { echo "Nothing new."; exit 0; }
-          git config user.name "MLFL announcer"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add --sparse av; git commit -q -m "Announcer: new players"
-          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; git rebase --abort 2>/dev/null || true; sleep $((i*7)); done; exit 1
+        run: |   # onto the site as it is by now: if something else changed the lists in the meantime, the new calls are added to those
+          pip install -q numpy; git config user.name "MLFL announcer"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard FETCH_HEAD && python scripts/voice/add.py /tmp/list.json /tmp/new
+            [ -z "$(git status --porcelain -- av)" ] && { echo "Nothing new."; exit 0; }
+            git add --sparse av && git commit -q -m "Announcer: new players" && git push -q origin HEAD:main && exit 0; sleep $((i*7))
+          done; exit 1
+      - uses: actions/upload-artifact@v4   # (nothing that was said is lost)
+        if: failure()
+        with:
+          name: calls
+          path: /tmp/new
+          if-no-files-found: ignore

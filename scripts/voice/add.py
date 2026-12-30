@@ -14,8 +14,12 @@ def main(lst,folder=None):
         if not j: continue
         for k,u in C:
             o=src.setdefault(u,json.load(open(A+L['w'][u])))
-            for e in [e for e in o['t'] if any(p[0]>=0 and o['k'][p[0]]==k for p in e[6])][:4]: j['t'].append(e[:6]+[[([ix(j,'k',k)] if p[0]>=0 and o['k'][p[0]]==k else [-1])+p[1:8]+[ix(j,'p',o['p'][p[8]])]+p[9:] for p in e[6]]]); n+=1
-    m=0; blob=[]; size=0
+            for e in [e for e in o['t'] if any(p[0]>=0 and o['k'][p[0]]==k for p in e[6])][:4]:
+                me=next((z for z in j['t'] if z[0]==e[0] and z[1]==e[1]),None)   # this recording is on the list already: only what's new about it is added
+                if not me: me=e[:6]+[[[-1]+p[1:8]+[ix(j,'p',o['p'][p[8]])]+p[9:] for p in e[6]]]; j['t'].append(me)
+                for z,p in zip(me[6],e[6]):
+                    if p[0]>=0 and o['k'][p[0]]==k and z[0]<0: z[0]=ix(j,'k',k); n+=1
+    m=0; blob=[]; size=0; new=[]
     if folder and os.path.exists(folder+'/done.json'):
         import soundfile as sf
         for r in json.load(open(folder+'/done.json')):
@@ -23,8 +27,10 @@ def main(lst,folder=None):
             if not j or r['s']>2 or r['why'].get('words',0)>1.2 or r['why'].get('voice',0)>.9 or len(P)!=len(r['seg']) or any(p[0] is None or p[1] is None for p in P): continue
             x=sf.read(r['file'])[0].astype(float); a=max(0,P[0][0]); x=x[int(a*SR):int(min(len(x)/SR,P[-1][1])*SR)].copy(); x*=min(LEV[r['mood']]/max(1e-4,rms(x)),.98/max(1e-4,np.abs(x).max())); q=int(.010*SR); x[:q]*=np.linspace(0,1,q); q=int(.05*SR); x[-q:]*=np.linspace(1,0,q); on=int(np.argmax(np.abs(x)>=np.abs(x).max()*.02)); b=enc(x); W=[]
             for (k,w),p,tn,c,en in zip(r['seg'],P,r['tone'],r['cut'],r['ends']): tn=tn or [r['mid'] or 6.]*3; W.append([ix(j,'k',k),round((p[0]-a)*1000),round((p[1]-a)*1000),round(tn[1]*10),round(tn[2]*10),round(tn[0]*10),int(c),round((p[2] or 0)*1000),ix(j,'p',pattern(k,w)),round(10*en)])
-            j['t'].append([len(L['f']),size,len(b),round(on/SR*1000),r['mood'],round(r['s']*10),W]); blob.append(b); size+=len(b); m+=1
-    if blob: b=b''.join(blob); f='wa-%s.bin'%hashlib.sha256(b).hexdigest()[:10]; open(A+f,'wb').write(b); L['f'].append(f)
+            new.append((j,[len(L['f']),size,len(b),round(on/SR*1000),r['mood'],round(r['s']*10),W])); blob.append(b); size+=len(b)
+    b=b''.join(blob); f='wa-%s.bin'%hashlib.sha256(b).hexdigest()[:10]
+    if blob and f not in L['f']:   # (not a second time)
+        open(A+f,'wb').write(b); L['f'].append(f); m=len(new); [j['t'].append(e) for j,e in new]
     for t,j in T.items(): b=json.dumps(j,separators=(',',':'),ensure_ascii=False).encode(); f='w-%s-%s.json'%(re.sub('[^A-Za-z0-9]','',t),hashlib.sha256(b).hexdigest()[:10]); open(A+f,'wb').write(b); L['w'][t]=f
     if T:
         json.dump(L,open(A+'w.json','w'),separators=(',',':'))
