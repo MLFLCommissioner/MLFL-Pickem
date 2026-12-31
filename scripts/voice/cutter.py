@@ -148,6 +148,12 @@ def cut(x,seg,listen=True):
             if h: P[q-1][1],P[q][0],P[q-1][2],P[q-1][3]=h; SURE.discard(q)
         ears(x,seg,P,ALT,NM,ON,SURE)
     return dict(said=said,bad=round(bad,2),parts=[[None if v is None else round(v,3) for v in p] for p in P],len=round(float(e0-s0),2))
+def dead(x,a,b,text=''):
+    """was the last word chopped off? What he says at the very end has to die away before it's silent; now and then the voice program stops in the middle of the sound"""
+    H=120; x=np.concatenate([np.asarray(x,np.float32),np.zeros(2400,np.float32)]); n=len(x)//H; L=20*np.log10(np.sqrt((x[:n*H].reshape(n,H)**2).mean(1))+1e-6); s=int(max(0,a)*200); e=min(n,int(b*200)+22)
+    if e-s<12: return False
+    top=np.percentile(L[s:e],90); k=[i for i in range(s,e) if L[i]>top-55]; w=re.findall(r'[a-z]+',text.lower()) or ['']
+    return bool(k) and max(L[max(s,k[-1]-2):k[-1]+1])-top>(-27 if w[-1][-1:] in tuple('tkp') or w[-1]=='six' else -31)
 def tone(x,s,e):
     """his pitch in this stretch: (level, where it starts, where it ends), in semitones"""
     c=x[int(max(0,s)*SR):int(e*SR)]; t,f,q=swf.f0(c); n=int(.02*SR); E=np.sqrt(np.convolve(np.asarray(c,float)**2,np.ones(n)/n,'same')); E=E[(t*SR).astype(int).clip(0,len(E)-1)]; ok=(q>.55)&(E>E.max()*.04)

@@ -23,7 +23,7 @@ def have(L):   # how often he has each sentence for each team (one where his voi
         j=json.load(open(A+f)); c=collections.Counter()
         for e in j['t']:
             for p in e[6]:
-                if p[0]>=0 and not (e[4]==2 and p[5]>WILD): c[j['k'][p[0]]]+=1
+                if p[0]>=0 and not (e[4]==2 and p[5]>WILD) and p[9]<99: c[j['k'][p[0]]]+=1
         C[t]=c
     return C
 def weak(L):   # the sentences a play often ends with (where the ball is, the time, the score) that he only has with his voice left hanging: they're said again as the last words of a call, where it comes down by itself
@@ -44,7 +44,7 @@ def stops(L):   # how often he has each sentence with a real stop after it. (One
         j=json.load(open(A+f)); g=Q[t]=collections.Counter()
         for e in j['t']:
             for i,p in enumerate(e[6]):
-                if p[0]>=0: g[j['k'][p[0]]]+=i==len(e[6])-1 or p[6]==1 and p[7]>=110
+                if p[0]>=0: g[j['k'][p[0]]]+=p[9]<99 and (i==len(e[6])-1 or p[6]==1 and p[7]>=110)
     return Q
 def words(k,v):   # how one of those goes
     a=k.split('|')
@@ -118,6 +118,11 @@ def main(out,before=None):
                 if r>=5:
                     for d in 'lrm':
                         if not S[t]['t|%s|%s'%(a,d)]: add((.5+r/max(1,q['g']))*now(q),t,[qb(t),ts(q,d)],own(t,q,*best(t,('QB',),'pass yds')[:1]))
+        for t in S:   # downs and big gains he only has chopped off at the end
+            for k in [k for k,c in S[t].items() if not c]:
+                a=k.split('|'); d=R.choice('lr')
+                if a[0]=='d' and len(a)==3 and a[2].isdigit() and a[1] in '1234': add(5.5,t,[['h||'+d,'They hand it off, to the %s side.'%W[d]],['y|%d'%(y:=R.randint(1,9)),yards(y,v('y'))],[k,down(int(a[1]),int(a[2]),v('d'))]],{})
+                if a[0]=='Y' and int(a[1])<100: add(5.5,t,[['q|','He drops back.'],['T||'+d,'Goes deep, down the %s side, and it\'s caught!'%W[d]],[k,'That\'s a gain of %s!'%num(int(a[1]))]],{},2)
         Z.sort(key=lambda z:-z[0]); print(len(Z),'sentences that need a stop'); Z=Z[PART::OF][:MAX]
         O=[dict(id='%s.s%d.%d'%(t,DAY,i),seg=g,mood=m,val=1,team=t,own=o,end=1) for i,(v0,t,g,o,m) in enumerate(Z)]
     for val,t,p,k,n in need:
