@@ -39,3 +39,9 @@ def grade(x,seg,mood):
     s0=int(max(0,(P[0][0] or 0)-.02)*SR); f,y=front(x[s0:].astype(float),seg[0][1]); why['start']=.5 if y else 0.
     t0,_,c0=swf.f0(x); k=int(.02*SR); e0=np.sqrt(np.convolve(x*x,np.ones(k)/k,'same')); e0=e0[(t0*SR).astype(int).clip(0,len(e0)-1)]; q0=e0>e0.max()*.06; r['clear']=round(float(c0[q0].mean()),3) if q0.any() else 0.
     r['v']=8; r['why']={k:round(v,2) for k,v in why.items() if v>.02}; r['s']=round(float(sum(why.values())),2); return r
+def again(x,seg,mood,r):
+    """his tone in each sentence and how it comes down at the end, once more: hear.py moved where some of them start and stop"""
+    x=np.asarray(x,np.float32)
+    for i,((k,w),(s,e,_,_)) in enumerate(zip(seg,r['parts'])):
+        if s is None or e is None or e-s<.2: continue
+        r['tone'][i]=cutter.tone(x,s,e); z=swf.land(x[int(s*SR):int(e*SR)].astype(float)); r['ends'][i]=2. if not z else round(float(min(3.5,close(w,mood,z['end']-z['mid'],z['fall']))),2)

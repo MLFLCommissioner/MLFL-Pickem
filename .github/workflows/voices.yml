@@ -81,7 +81,7 @@ jobs:
           pip install -q uv
           uv pip install --system -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           uv pip install --system -q --no-deps voxcpm==2.0.3
-          uv pip install --system -q 'transformers<5' einops inflect addict huggingface-hub pydantic tqdm simplejson sortedcontainers soundfile librosa safetensors 'modelscope>=1.22' wetext argbind 'numpy<2.3' scipy sherpa-onnx swift-f0 onnxruntime lameenc
+          uv pip install --system -q 'transformers<5' einops inflect addict huggingface-hub pydantic tqdm simplejson sortedcontainers soundfile librosa safetensors 'modelscope>=1.22' wetext argbind 'numpy<2.3' scipy sherpa-onnx swift-f0 onnxruntime lameenc cmudict
           mkdir -p /tmp/ears; [ -s $EARS/tokens.txt ] || curl -sSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$(basename $EARS).tar.bz2 | tar xj -C /tmp/ears
           [ -s $VOICEPRINT ] || curl -sSL -o $VOICEPRINT https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/wespeaker_en_voxceleb_resnet34_LM.onnx
       - name: Say them

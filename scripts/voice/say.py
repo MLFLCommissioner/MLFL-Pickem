@@ -1,6 +1,6 @@
 # Says the plays on the list in the announcer's voice, one whole call at a time, and listens to each one on the spot (grade.py): if it isn't right he says
 # it again, and the best one is kept. Names that are written out in phrases.py are listened to by themselves (hear.py): one that comes out wrong is said again,
-# up to six times.   say.py <list> <out folder>
+# up to six times. It also finds where each sentence really ends.   say.py <list> <out folder>
 import os,sys,json,time,zlib,numpy as np,soundfile as sf,scipy.signal as ss
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H)
 P0="Handoff to Gibbs, right up the middle, and he picks up five. Second and five, at the twenty-nine."   # what he says in say.flac: he goes on from there, in the same tone
@@ -11,7 +11,7 @@ def load():
     from voxcpm import VoxCPM
     return VoxCPM.from_pretrained(p,load_denoiser=False,optimize=False,device='cpu')
 if __name__=='__main__':
-    import torch; from grade import grade; from cutter import dead
+    import torch; from grade import grade,again; from cutter import dead
     L=json.load(open(sys.argv[1]))['say']; out=sys.argv[2]; os.makedirs(out,exist_ok=True); torch.set_num_threads(os.cpu_count()); torch.set_grad_enabled(False); t0=time.time(); LIM=60*float(os.environ.get('MINUTES','80')); m=load(); M=m.tts_model; sr=M.sample_rate; PC=M.build_prompt_cache(prompt_text=P0,prompt_wav_path=H+'/say.flac',reference_wav_path=H+'/voice.flac'); R=[]; print('%d plays, ready in %.0f s'%(len(L),time.time()-t0),flush=True)
     try: from hear import Ear; ear=Ear()
     except Exception as e: ear=None; print('no name check today:',repr(e)[:200],flush=True)
@@ -36,7 +36,11 @@ if __name__=='__main__':
             if best is None or z<best[2]: best=(r,a,z,bad)
             if z<=.8 and bad<=.3: break
         if best:
-            r,a,_,bad=best; f='%s/%03d.flac'%(out,q); sf.write(f,a*min(1.,.97/max(1e-6,float(np.abs(a).max()))),24000,subtype='PCM_16'); R.append(dict(t,file=f,**{k:r[k] for k in('s','parts','tone','cut','ends','mid','why','said','dead','names')})); json.dump(R,open(out+'/done.json','w'),ensure_ascii=False,default=float)
+            r,a,_,bad=best
+            try:
+                if ear and len(r['parts'])==len(t['seg']) and ear.ends(a,24000,t['seg'],r['parts'],r['cut']): again(a,t['seg'],t['mood'],r)
+            except Exception as e: print('!! ends',repr(e)[:160],flush=True)
+            f='%s/%03d.flac'%(out,q); sf.write(f,a*min(1.,.97/max(1e-6,float(np.abs(a).max()))),24000,subtype='PCM_16'); R.append(dict(t,file=f,**{k:r[k] for k in('s','parts','tone','cut','ends','mid','why','said','dead','names')})); json.dump(R,open(out+'/done.json','w'),ensure_ascii=False,default=float)
             if r['s']>2: print('not right:',x,'|',r['said'],r['why'],flush=True)
             if bad>.3: print('name still off (%.2f, %d tries):'%(bad,k+1),x,flush=True)
         if q%10==9: print('%d of %d, %.0f min'%(q+1,len(L),(time.time()-t0)/60),flush=True)
