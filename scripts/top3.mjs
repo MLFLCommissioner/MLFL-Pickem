@@ -148,10 +148,12 @@ function teamGame(j) {
 }
 // Toe-tap touchdowns: the play never says so, but the title of ESPN's clip of it often does, and the clips are gone after two days.
 // So they're written down in fx/toe.json (play id: 's' at the sideline, 'b' at the back of the end zone) for the play-by-play. Which words count is the site's own list.
+// The other special ones (one-handed, diving, over the top, a hurdle...) go in the same file under _sp (play id: 'one,leap'), by the site's list for those.
 const TOE = 'fx/toe.json';
-let toe = {}, toeOf = null; try { toe = JSON.parse(fs.readFileSync(TOE, 'utf8')); } catch (e) {}
+let toe = {}, toeOf = null, spOf = null; try { toe = JSON.parse(fs.readFileSync(TOE, 'utf8')); } catch (e) {}
 const toe0 = JSON.stringify(toe);
 try { const m = html.match(/const toeOf=(s=>[^\n]+);\n/); if (m) toeOf = new Function('return ' + m[1])(); } catch (e) {}
+try { const m = html.match(/const spOf=(\(s,c\)=>[^\n]+);\n/); if (m) spOf = new Function('return ' + m[1])(); } catch (e) {}
 function toeTaps(j) {
   if (!toeOf) return;
   const plays = ((j.drives && j.drives.previous) || []).flatMap((d) => d.plays || []).filter((p) => /TOUCHDOWN/.test(p.text || '') && /\bpass\b/.test(p.text) && !/INTERCEPTED|FUMBLES/.test(p.text));
@@ -163,17 +165,34 @@ function toeTaps(j) {
     if (best) toe[String(best.id)] = k;
   }
 }
+function specials(j) {
+  if (!spOf) return;
+  const plays = ((j.drives && j.drives.previous) || []).flatMap((d) => d.plays || []).filter((p) => /TOUCHDOWN/.test(p.text || '') && !/\bNULLIFIED\b/i.test(p.text)), done = new Set();
+  const vids = (j.videos || []).filter((v) => !(v.tracking && v.tracking.coverageType && v.tracking.coverageType !== 'OnePlay')).map((v) => ({ h: String(v.headline || ''), t: Date.parse(v.originalPublishDate || '') || 0 })).filter((v) => spOf(v.h).length).sort((a, b) => a.t - b.t);
+  for (const v of vids) {
+    const words = v.h.match(/[A-Z][A-Za-z'’-]{2,}/g) || [], yd = (v.h.match(/(\d+)-y(?:ar)?d/i) || [])[1];
+    // his name and the yards; between two of his, the one it was posted right after
+    let best = null, bs = 0, bd = 1e15;
+    for (const p of plays) {
+      if (done.has(String(p.id))) continue; const w = Date.parse(p.wallclock || '') || 0; if (w && v.t && (v.t < w - 120000 || v.t > w + 3 * 36e5)) continue;
+      const main = p.text.replace(/^[\s\S]*\breported in as eligible\.\s*/, '').split(/\bPENALTY\b|TWO-POINT/)[0], m = main.match(/\bto [A-Z][\w'-]*\.\s?([A-Z][A-Za-z'’-]+) for \d+ yard/) || main.match(/(?:^|\)\s*|\.\s+)[A-Z][\w'-]*\.\s?([A-Z][A-Za-z'’-]+)\b/) || [];
+      if (!words.includes(m[1])) continue; const sc = 4 + (yd && new RegExp('\\b' + yd + ' yard').test(main) ? 2 : 0), d = w && v.t ? v.t - w : 1e14; if (sc > bs || (sc === bs && d < bd)) { bs = sc; bd = d; best = p; }
+    }
+    if (!best) continue; done.add(String(best.id)); const k = spOf(v.h, /\bpass\b/.test(best.text) && !/INTERCEPTED/.test(best.text)); if (k.length && !toe[String(best.id)]) (toe._sp = toe._sp || {})[String(best.id)] = k.join(',');
+  }
+}
 for (const id of events) {
   const j = await get(API + 'summary?event=' + id); if (!j) continue;
   teamGame(j);
   try { toeTaps(j); } catch (e) { console.log('Toe-taps: ' + e.message); }
+  try { specials(j); } catch (e) { console.log('Special touchdowns: ' + e.message); }
   for (const x of gameRatings(j)) {
     const a = P[x.id] = P[x.id] || { id: x.id, n: x.n, g: 0, sum: 0, o: {}, d: {}, s: {} };
     a.g++; a.sum += x.r;
     for (const [k, src] of [['o', x.p.o], ['d', x.p.d], ['s', x.p.s]]) for (const f of NUM) if (src[f]) a[k][f] = (a[k][f] || 0) + src[f];
   }
 }
-if (JSON.stringify(toe) !== toe0) try { fs.writeFileSync(TOE, JSON.stringify(toe)); execSync('git add ' + TOE); console.log(`toe.json: ${Object.keys(toe).length} toe-tap touchdowns.`); } catch (e) { console.log('Toe-taps: ' + e.message); }
+if (JSON.stringify(toe) !== toe0) try { fs.writeFileSync(TOE, JSON.stringify(toe)); execSync('git add ' + TOE); console.log(`toe.json: ${Object.keys(toe).filter((k) => k !== '_sp').length} toe-tap touchdowns, ${Object.keys(toe._sp || {}).length} other special ones.`); } catch (e) { console.log('Toe-taps: ' + e.message); }
 const c = (n) => Number(n || 0).toLocaleString('en-US');
 function line(a) {
   const o = a.o, d = a.d, s = a.s, x = [];
