@@ -6,6 +6,7 @@ import json,os,re,sys,random,collections,time
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); from phrases import last,nz,spoken
 ONES='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(); TENS='x x twenty thirty forty fifty sixty seventy eighty ninety'.split(); _n=lambda n:ONES[n] if n<20 else TENS[n//10]+(' '+ONES[n%10] if n%10 else '')
 A=os.environ.get('AV','av')+'/'; MAX=int(os.environ.get('MAX_NEW','80')); PART,OF=int(os.environ.get('PART','0')),max(1,int(os.environ.get('OF','1'))); DAY=int(time.time()//86400)*10+PART; R=random.Random(DAY)   # (PART of OF: several computers at once, each with its own share of the list)
+ONLY={x for x in re.sub(r'[^a-z,]','',os.environ.get('ONLY','').lower()).split(',') if x}   # (a few names only)
 num=lambda n:_n(n).replace(' ','-'); cap=lambda s:s[0].upper()+s[1:]; NICK={'49ers':'Niners'}; nick=lambda t:NICK.get(t,t); W={'l':'left','r':'right'}
 QS=['Q takes the snap.','Q drops back.','Q, back to pass.','Q, out of the shotgun.','Q looks to throw.']; QR=['Q takes off. He\'s gonna run with it.','Now Q tucks it and runs.','Q\'s gonna keep it himself.']
 HM=['Handoff to N, right up the middle.','N on the carry, up the middle.','They give it to N, up the gut.','N takes it, straight ahead.','Handoff to N, inside.']; HS=['Handoff to N, off the D side.','N on the carry, running D.','They give it to N, D side.','N takes it, out to the D.','Handoff to N, going D.']
@@ -84,6 +85,15 @@ def main(out,before=None):
                 other=[u for u in C if u!=t and C[u][k]>=1 and spoken(last(p['n']),u)==spoken(last(p['n']),t)]   # said for someone else with that name
                 if other and not C[t][k]: copy[t].add((k,max(other,key=lambda u:C[u][k]))); C[t][k]+=min(n,C[max(other,key=lambda u:C[u][k])][k])
                 if C[t][k]<n: need.append((v*now(p)/(1+C[t][k]),t,p,k,n-C[t][k]))
+    if ONLY:   # only these players (ONLY="gould,elarmsorr"), at least two sentences each, however little they've played
+        need=[z for z in need if z[2] and key(z[2]) in ONLY]; W0=collections.Counter()
+        for z in need: W0[z[2]['id']]+=min(5,z[4])
+        for t,Q in T.items():
+            for p in Q:
+                if key(p) not in ONLY: continue
+                o=p['pos']; F=['q|'] if o=='QB' else ['fk|'] if o=='PK' else ['p|'] if o=='P' else ['t|%s|m','t|%s|l','t|%s|r'] if o in('WR','TE') else ['h|%s|m','h|%s|l','t|%s|r'] if o in('RB','FB') else ['k|','bu|'] if o in('CB','S') else ['k|']
+                F=[f%key(p) if '%' in f else f+key(p) for f in F]; h=sum(C[t][k] for k in C[t] if k.split('|')[1:2]==[key(p)])+W0[p['id']]
+                for i in range(max(0,3-h)): need.append((9-i,t,p,F[i%len(F)],1))
     need.sort(key=lambda z:-z[0]); all=len(need); need=need[PART::OF]; O=[]; ct=collections.Counter(); K=weak(L); END=os.environ.get('WHAT')=='endings'; STOP=os.environ.get('WHAT')=='stops'; G=[] if STOP else K.pop('c',[])[:MAX//4 if END else MAX//6]
     def tak(id,seg,mood,own):
         if mood==0 and K.get(id) and seg[-1][0][:2]=='d|' and len(seg)<7: k=K[id].pop(0); seg=seg+[[k,words(k,v('s'))]]
@@ -126,7 +136,7 @@ def main(out,before=None):
         Z.sort(key=lambda z:-z[0]); print(len(Z),'sentences that need a stop'); Z=Z[PART::OF][:MAX]
         O=[dict(id='%s.s%d.%d'%(t,DAY,i),seg=g,mood=m,val=1,team=t,own=o,end=1) for i,(v0,t,g,o,m) in enumerate(Z)]
     for val,t,p,k,n in need:
-        if len(O)>=MAX-len(G): break
+        if len(O)>=MAX-(0 if ONLY else len(G)): break
         a=k.split('|'); f=a[0]; N=say(p); d=a[2] if len(a)>2 else R.choice('lr'); td=['TD|'+t,'Touchdown, %s!'%nick(t)]; sc=['sc|'+a[1],R.choice(['%s scores!','It\'s %s, with the touchdown!'])%N]
         for i in range(min(n,5)):
             y=R.randint(3,14); b=R.randint(8,46); g=['b|%d'%b,'He\'s brought down at the %s.'%num(b)]
@@ -147,7 +157,7 @@ def main(out,before=None):
             elif f=='fk': m=R.randint(24,54); tak(t,[['fk|'+a[1],['%s is on to try the field goal.','Here\'s %s, to try the field goal.','%s will try it.'][v('fk')%3]%N],['fd|%d'%m,'It\'s a %s yarder.'%num(m)],['up','The kick is up.'],['ok','And it\'s good!']],1,own(t,p))
             elif f=='p': tak(t,[['p|'+a[1],['%s punts it away.','%s gets the punt off.','Here\'s the punt, from %s.'][v('p')%3]%N],['fc|%d'%b,'Fair catch, at the %s.'%num(b)],['d|1|10','First and ten.']],0,own(t,p))
             elif f=='iw' or f=='bk': tak(t,[['inj',R.choice(INJ)],['iw|'+a[1],IW[v('iw')%3].replace('N',N,1)],['bk|'+a[1],BK[v('bk')%2].replace('N',N,1)],['d|2|%d'%(m:=R.randint(4,10)),down(2,m,v('d'))]],0,own(t,p))
-    for k in G:   # (for every game)
+    for k in ([] if ONLY else G):   # (for every game)
         if k[0]=='Y': d=R.choice('lr'); m=R.randint(11,39); tak('c',[['q|','He drops back.'],['T||'+d,'Goes deep, down the %s side, and it\'s caught!'%W[d]],['b|%d'%m,'They finally get him at the %s!'%num(m)],[k,'That\'s a gain of %s!'%num(int(k[2:]))]],2,{}); continue
         y=R.randint(1,12); O.append(dict(id='c.e%d.%d'%(DAY,len(O)),mood=0,val=1,team='c',own={},end=1,seg=[['h||'+(d:=R.choice('mlr')),{'m':'They hand it off, up the middle.','l':'They hand it off, to the left side.','r':'They hand it off, to the right side.'}[d]]]+rest(y)+[[k,words(k,v('s'))]]))
     seen=set(); O=[o for o in O if not (o['own'] and len(o['own'])<1) and (STOP or not (lambda s:s in seen or seen.add(s))(' '.join(b for _,b in o['seg'])))]   # (each is said in its own way, also when the words are the same)

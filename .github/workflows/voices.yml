@@ -15,12 +15,15 @@ on:
       what:
         description: 'names (players he can not say yet), endings (sentences whose end hangs in the air) or stops (sentences he only ever ran right on from)'
         default: 'names'
+      only:
+        description: 'Only these last names, with commas (gould,elarmsorr), for one that was said wrong'
+        default: ''
 
 permissions:
   contents: write
 
 concurrency:
-  group: announcer-${{ inputs.what || 'names' }}
+  group: announcer-${{ inputs.what || 'names' }}${{ inputs.only && '-only' || '' }}
   cancel-in-progress: false
 
 jobs:
@@ -35,6 +38,7 @@ jobs:
       PART: ${{ matrix.part }}
       OF: ${{ inputs.parts || '1' }}
       WHAT: ${{ inputs.what || 'names' }}
+      ONLY: ${{ inputs.only || '' }}
       PYTHONUNBUFFERED: 1
       HF_HUB_DISABLE_PROGRESS_BARS: 1
       DNNL_DEFAULT_FPMATH_MODE: BF16
