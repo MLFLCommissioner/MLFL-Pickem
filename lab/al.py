@@ -50,7 +50,7 @@ def anch(ref,hyp,end):   # the edge of a sentence: how far is what's heard there
 AFTER={'to','by','for','and'}; B={}; R=[]; Q=[i for i in range(len(J)) if i%of==sh]; done=0
 print(len(Q),'calls',flush=True)
 for qi in Q:
-    f,off,ln,S=J[qi]; b=B.setdefault(f,open(site+'/av/'+f,'rb').read())[off:off+ln]; a=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-f','mp3','-i','pipe:0','-ar','16000','-ac','1','-f','f32le','-'],input=b,capture_output=True).stdout,'<f4')
+    f,off,ln,S=J[qi]; b=B.setdefault(f,open(site+'/av/'+f,'rb').read())[off:off+ln]; a=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-f','mp3','-i','pipe:0','-ar','16000','-ac','1','-f','f32le','-'],input=b,capture_output=True).stdout,'<f4')[736:]   # (the small sound file starts 46 ms late; the lists count from where the sound really starts, and so does the page)
     if len(a)<4000 or len(S)<2: continue
     P=feel(a); LP=torch.log(P@CLt+1e-6).numpy(); X=[]   # X: the sounds of each sentence
     pos=[len(s[0]) for s in S]; base=[]
