@@ -6,7 +6,7 @@ M='facebook/wav2vec2-lv-60-espeak-cv-ft'
 IPA=dict(x.split('=') for x in '''iː=IY|i=IY|ɪ=IH|ᵻ=IH|eɪ=EY|e=EY|eː=EY|ɛ=EH|æ=AE|a=AA|aː=AA|ɑː=AA|ɑ=AA|ɒ=AA|ɔː=AO|ɔ=AO|oʊ=OW|o=OW|oː=OW|ʊ=UH|uː=UW|u=UW|y=UW|ʌ=AH|ə=AH|ɐ=AH|ɚ=ER|ɜː=ER|əɜ=ER|aɪ=AY|aʊ=AW|ɔɪ=OY|oɪ=OY|oːɹ=AO R|ɔːɹ=AO R|ɑːɹ=AA R|ɛɹ=EH R|ɪɹ=IH R|ʊɹ=UH R|aɪɚ=AY ER|aɪə=AY AH|iə=IY AH|əl=AH L|n̩=AH N|ɾ=T|ɡ=G|b=B|d=D|f=F|h=HH|k=K|l=L|m=M|n=N|ŋ=NG|p=P|ɹ=R|r=R|s=S|ʃ=SH|t=T|θ=TH|ð=DH|v=V|w=W|j=Y|z=Z|ʒ=ZH|tʃ=CH|dʒ=JH|x=K|ɲ=N|ts=T S|i5=IY|ai5=AY|ə5=AH|ɑ5=AA|ou5=OW'''.split('|'))
 V={'IY':(0,0),'IH':(1,.7),'EY':(1.2,0),'EH':(2,.7),'AE':(3,.6),'AA':(3.2,2.2),'AO':(2.3,2.8),'OW':(1.4,2.9),'UH':(1,2.3),'UW':(0,2.8),'AH':(2,1.7),'ER':(1.6,1.6),'AY':(3,1.4),'AW':(3,2.1),'OY':(1.8,2.6)}; DI={'EY','AY','AW','OY','OW'}   # where each vowel is in the mouth
 K={c:(p,m,v) for c,p,m,v in [('P',0,0,0),('B',0,0,1),('F',.6,1,0),('V',.6,1,1),('TH',1.3,1,0),('DH',1.3,1,1),('T',2,0,0),('D',2,0,1),('S',2,1,0),('Z',2,1,1),('SH',3,1,0),('ZH',3,1,1),('CH',3,.5,0),('JH',3,.5,1),('K',5,0,0),('G',5,0,1),('M',0,2.5,1),('N',2,2.5,1),('NG',5,2.5,1),('L',2,4,1),('R',3,4.4,1),('W',0,4.8,1),('Y',4,4.8,1),('HH',6,1.4,0)]}   # and each consonant: where, how, with or without the voice
-SAME={tuple(x.split()) for x in 'AA AO|AO AA|AO ER|AH ER|AW AE|AW AA|IY IH|OW AO|OY OW|OY AO|UH AH|UH OW|UH AO|UH UW|UH ER|UW OW|UW UH|ER AH|ER AO|K CH|T CH|D JH|B V|V B|M DH|N DH|N D|B P|P B|D T|T D|G K|K G|Z S|S Z|P F|D DH|JH ZH|JH CH|SH CH|T TH|TH F|V DH|V F|F V'.split('|')}   # (told, heard) what this listener mixes up all the time: not his mistakes
+SAME={tuple(x.split()) for x in 'AA AO|AO AA|AO ER|AH ER|AW AE|AW AA|IY IH|IY EY|OW AO|OY OW|OY AO|UH AH|UH OW|UH AO|UH UW|UH ER|UW OW|UW UH|ER AH|ER AO|IH EH|EH IH|EH AE|AE EH|AH AA|AA AH|AH EH|EH AH|K CH|T CH|D JH|B V|V B|M B|M DH|N DH|N D|B P|P B|D T|T D|G K|K G|Z S|S Z|P F|D DH|JH ZH|JH CH|SH CH|T TH|TH F|V DH|V F|F V'.split('|')}   # (told, heard) what this listener mixes up all the time: not his mistakes (short vowels next to an m, n or k above all: measured, they were what they should be)
 def cost(a,b):
     if a==b: return 0
     if (a,b) in SAME: return .1
@@ -62,7 +62,7 @@ def spans(LP,T):
     s=S-1 if D[S-1]>D[S-2] else S-2; o=[None]*L
     for f in range(F-1,-1,-1):
         if s%2: i=s//2; o[i]=(f,o[i][1]) if o[i] else (f,f)
-        s-=B[f,s]
+        s-=int(B[f,s])
     return o
 def edge(ref,h,end):
     """one end of a sentence: how far is what's heard there from what should be there (something extra counts too)"""
