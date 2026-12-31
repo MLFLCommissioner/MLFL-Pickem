@@ -38,6 +38,14 @@ def weak(L):   # the sentences a play often ends with (where the ball is, the ti
                     if t=='c' and k[:2]=='Y|' and e[4]==2: Y[k]=min(Y.get(k,999),p[5])
         Q[t]=([k for k,v in Y.items() if v>WILD]+sorted([k for k,v in g.items() if v>=1.8],key=lambda k:(not k.startswith('s|own'),abs(int(k.split('|')[-1])-34) if k[0]=='s' else 0,k)))[PART::OF]
     return Q
+def stops(L):   # how often he has each sentence with a real stop after it. (One that he only ever said right into the next sounds cut off when he has to wait after it: a kick in the air, a runner who's still going.)
+    Q={}
+    for t,f in L['w'].items():
+        j=json.load(open(A+f)); g=Q[t]=collections.Counter()
+        for e in j['t']:
+            for i,p in enumerate(e[6]):
+                if p[0]>=0: g[j['k'][p[0]]]+=i==len(e[6])-1 or p[6]==1 and p[7]>=110
+    return Q
 def words(k,v):   # how one of those goes
     a=k.split('|')
     if a[0]=='s': w='their own' if a[1]=='own' else 'the '+NICK.get(a[1],a[1]); n=num(int(a[2])); return ['They\'re at %s %s.','From %s %s.','Ball\'s at %s %s.'][v%3]%(w,n)
@@ -76,7 +84,7 @@ def main(out,before=None):
                 other=[u for u in C if u!=t and C[u][k]>=1 and spoken(last(p['n']),u)==spoken(last(p['n']),t)]   # said for someone else with that name
                 if other and not C[t][k]: copy[t].add((k,max(other,key=lambda u:C[u][k]))); C[t][k]+=min(n,C[max(other,key=lambda u:C[u][k])][k])
                 if C[t][k]<n: need.append((v*now(p)/(1+C[t][k]),t,p,k,n-C[t][k]))
-    need.sort(key=lambda z:-z[0]); all=len(need); need=need[PART::OF]; O=[]; ct=collections.Counter(); K=weak(L); END=os.environ.get('WHAT')=='endings'; G=K.pop('c',[])[:MAX//4 if END else MAX//6]
+    need.sort(key=lambda z:-z[0]); all=len(need); need=need[PART::OF]; O=[]; ct=collections.Counter(); K=weak(L); END=os.environ.get('WHAT')=='endings'; STOP=os.environ.get('WHAT')=='stops'; G=[] if STOP else K.pop('c',[])[:MAX//4 if END else MAX//6]
     def tak(id,seg,mood,own):
         if mood==0 and K.get(id) and seg[-1][0][:2]=='d|' and len(seg)<7: k=K[id].pop(0); seg=seg+[[k,words(k,v('s'))]]
         O.append(dict(id='%s.%d.%d'%(id,DAY,len(O)),seg=seg,mood=mood,val=1,team=id,own=own))
@@ -96,6 +104,22 @@ def main(out,before=None):
                 if r and (i+len(t)+DAY)%2 or not c: p=R.choice(r) if r else None; seg=[hs(p,R.choice('mlr')) if p else ['h||m','They hand it off, up the middle.']]; o=own(t,p)
                 else: p=R.choice(c); seg=[qb(t),ts(p,R.choice('lrm'))]; o=own(t,p,*q)
                 O.append(dict(id='%s.e%d.%d'%(t,DAY,len(O)),seg=seg+rest(y)+[[w[i],words(w[i],v('s'))]],mood=0,val=1,team=t,own=o,end=1))
+    if STOP:   # only the sentences that need a stop after them, each as the last one of a short call
+        need=[]; K={}; S=stops(L); Z=[]; add=lambda val,t,seg,o,mood=0: Z.append((val,t,seg,o,mood)); KO=['The %s kick it off.','And the %s will kick it off.','Here\'s the kickoff from the %s.']; XP=['And the extra point is good.','The extra point is good.','The extra point is right down the middle.']
+        for i in range(max(0,14-S['c']['ret'])): t=sorted(T)[(i*7+DAY)%len(T)]; add(9-i*.1,'c',[['ko',['And the kick is away.','Here\'s the kickoff.'][i%2]],['ret','Here\'s the return.']],{})
+        for i in range(max(0,10-S['c']['up'])): m=R.randint(24,55); add(8-i*.1,'c',[['fd|%d'%m,['It\'s a %s yarder.','This one\'s from %s.'][i%2]%num(m)],['up',['The kick is on the way.','The kick is up.'][i//2%2]]],{},1)
+        for i in range(max(0,6-S['c']['scr'])): add(5-i*.1,'c',[['q|','He drops back.'],['scr',['And he\'s gonna run with it.','Now he takes off.','And he tucks it, and runs.'][i%3]]],{})
+        for t,Q in T.items():
+            for i in range(max(0,3-S[t]['ko|'+t])): add(6-i,t,[['xp',XP[(i+len(t))%3]],['ko|'+t,KO[(i+DAY)%3]%nick(t)]],{})
+            for q in Q:
+                a=key(q); r=stat(q,r'rec\b')
+                if stat(q,'return yds')>=40 or any(k.startswith('r|'+a) and k.count('|')==1 for k in S[t]):
+                    for i in range(max(0,2-S[t]['r|'+a])): add((7-i)*now(q)+.5,t,[['ko',['And the kick is away.','Here\'s the kickoff.'][i]],['r|'+a,['%s brings it back.','%s on the return.'][i]%say(q)]],own(t,q))
+                if r>=5:
+                    for d in 'lrm':
+                        if not S[t]['t|%s|%s'%(a,d)]: add((.5+r/max(1,q['g']))*now(q),t,[qb(t),ts(q,d)],own(t,q,*best(t,('QB',),'pass yds')[:1]))
+        Z.sort(key=lambda z:-z[0]); print(len(Z),'sentences that need a stop'); Z=Z[PART::OF][:MAX]
+        O=[dict(id='%s.s%d.%d'%(t,DAY,i),seg=g,mood=m,val=1,team=t,own=o,end=1) for i,(v0,t,g,o,m) in enumerate(Z)]
     for val,t,p,k,n in need:
         if len(O)>=MAX-len(G): break
         a=k.split('|'); f=a[0]; N=say(p); d=a[2] if len(a)>2 else R.choice('lr'); td=['TD|'+t,'Touchdown, %s!'%nick(t)]; sc=['sc|'+a[1],R.choice(['%s scores!','It\'s %s, with the touchdown!'])%N]
@@ -121,7 +145,7 @@ def main(out,before=None):
     for k in G:   # (for every game)
         if k[0]=='Y': d=R.choice('lr'); m=R.randint(11,39); tak('c',[['q|','He drops back.'],['T||'+d,'Goes deep, down the %s side, and it\'s caught!'%W[d]],['b|%d'%m,'They finally get him at the %s!'%num(m)],[k,'That\'s a gain of %s!'%num(int(k[2:]))]],2,{}); continue
         y=R.randint(1,12); O.append(dict(id='c.e%d.%d'%(DAY,len(O)),mood=0,val=1,team='c',own={},end=1,seg=[['h||'+(d:=R.choice('mlr')),{'m':'They hand it off, up the middle.','l':'They hand it off, to the left side.','r':'They hand it off, to the right side.'}[d]]]+rest(y)+[[k,words(k,v('s'))]]))
-    seen=set(); O=[o for o in O if not (o['own'] and len(o['own'])<1) and not (lambda s:s in seen or seen.add(s))(' '.join(b for _,b in o['seg']))]
+    seen=set(); O=[o for o in O if not (o['own'] and len(o['own'])<1) and (STOP or not (lambda s:s in seen or seen.add(s))(' '.join(b for _,b in o['seg'])))]   # (each is said in its own way, also when the words are the same)
     json.dump({'say':O,'copy':{t:sorted(map(list,c)) for t,c in copy.items()}},open(out,'w'),ensure_ascii=False,indent=0); print('%d plays to say (of %d sentences missing), %d copied from other teams'%(len(O),sum(z[4] for z in need),sum(map(len,copy.values())))); [print('  ',o['team'],'|',' '.join(b for _,b in o['seg'])) for o in O[:12]]
     if os.environ.get('GITHUB_OUTPUT'): open(os.environ['GITHUB_OUTPUT'],'a').write('record=%d\n'%len(O))
 if __name__=='__main__': main(*sys.argv[1:3])

@@ -13,7 +13,7 @@ on:
         description: 'How many computers at once (1, 2 or 4), each with its own share of the list'
         default: '1'
       what:
-        description: 'names (players he can not say yet) or endings (sentences whose end hangs in the air)'
+        description: 'names (players he can not say yet), endings (sentences whose end hangs in the air) or stops (sentences he only ever ran right on from)'
         default: 'names'
 
 permissions:
