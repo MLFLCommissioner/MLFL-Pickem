@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1]
+        shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,7 +39,7 @@ jobs:
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           pip install -q torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu && pip install -q 'transformers<5' huggingface-hub 'numpy<2.3'
-          mkdir -p lab/ncout; python lab/nc.py site lab/nc.json lab/ncout/heard-${{ matrix.shard }}.json ${{ matrix.shard }} 2
+          mkdir -p lab/ncout; python lab/nc.py site lab/nc.json lab/ncout/all-${{ matrix.shard }}.json ${{ matrix.shard }} 6
           git config user.name "MLFL voice lab"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add --sparse lab/ncout; git commit -q -m "names heard"
           for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && exit 0; git rebase --abort 2>/dev/null || true; sleep $((i*5+${{ matrix.shard }}*3)); done; exit 1
