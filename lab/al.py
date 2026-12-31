@@ -33,7 +33,7 @@ def line(LP,T):   # the best path: which frames belong to which sound
     for f in range(1,F):
         a=D; b=np.concatenate([[-1e9],D[:-1]]); c=np.concatenate([[-1e9,-1e9],D[:-2]]); c=np.where(odd&~same,c,-1e9); X=np.stack([a,b,c]); k=X.argmax(0); D=X[k,np.arange(S)]+LP[f,lab]; B[f]=k
     s=S-1 if D[S-1]>D[S-2] else S-2; tot=D[s]; A=np.zeros(F,int)
-    for f in range(F-1,-1,-1): A[f]=s; s-=B[f,s]
+    for f in range(F-1,-1,-1): A[f]=s; s-=int(B[f,s])
     return tot,A
 def spans(A,L):
     o=[None]*L
