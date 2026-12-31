@@ -1,6 +1,7 @@
 # Cards robot: makes the play and performance cards for each finished week (see scripts/cards.mjs).
 # It also settles a finished week's MVP ranks first (scripts/top3.mjs), so the week's tokens and achievements don't wait
 # for the Top 3 robot: GitHub can run that one hours late, but the relay starts this one on time every hour.
+# For the same reason it starts the announcer's robot (voices.yml) on Thursdays and Sundays, if that hasn't been going yet that day.
 name: Cards
 
 on:
@@ -13,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # (to start the announcer's robot)
 
 concurrency:
   group: final-scores
@@ -32,6 +34,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Start the announcer's robot when it's time
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          d=$(date -u +%u); h=$((10#$(date -u +%H))); s=99
+          if [ "$d" = 4 ]; then s=14; fi   # Thursday 8 AM Central
+          if [ "$d" = 7 ]; then s=10; fi   # Sunday 4 AM Central
+          if [ "$h" -lt "$s" ]; then exit 0; fi
+          n=$(gh run list -R "$GITHUB_REPOSITORY" --workflow voices.yml --created ">=$(date -u +%F)T${s}:00:00Z" --limit 5 --json databaseId --jq length) || exit 0
+          if [ "$n" = 0 ]; then gh workflow run voices.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f parts=2 -f what=names || true; else echo "It has been going today."; fi
       - name: Settle MVP ranks
         run: node scripts/top3.mjs || echo "MVP ranks did not finish; the next run tries again."
       - name: Make cards
