@@ -8,7 +8,7 @@ torch.set_num_threads(os.cpu_count()); torch.set_grad_enabled(False); t0=time.ti
 m=load(); M=m.tts_model; sr=M.sample_rate; PC=M.build_prompt_cache(prompt_text=P0,prompt_wav_path=H+'/say.flac',reference_wav_path=H+'/voice.flac'); print('ready %.0f s, %d to say'%(time.time()-t0,len(Q)),flush=True)
 F='facebook/wav2vec2-lv-60-espeak-cv-ft'; V={i:s for s,i in json.load(open(hf_hub_download(F,'vocab.json'))).items()}; W=Wav2Vec2ForCTC.from_pretrained(F).eval(); R=[]
 for i,n,p,k in Q:
-    N='{%s}'%p if p else n; x=['Throws it out to the left, and it\'s caught by %s. He picks up six.','%s on the carry, up the middle. Second and four.'][k]%N; torch.manual_seed(zlib.crc32(('%s%s%d'%(n,p,k)).encode())%2**31)
+    N=(p[1:] if p[0]=='=' else '{%s}'%p) if p else n; x=['Throws it out to the left, and it\'s caught by %s. He picks up six.','%s on the carry, up the middle. Second and four.'][k]%N; torch.manual_seed(zlib.crc32(('%s%s%d'%(n,p,k)).encode())%2**31)
     w=next(M._generate_with_prompt_cache(target_text=x,prompt_cache=PC,inference_timesteps=10,cfg_value=2.0,retry_badcase=True))[0].float().numpy().reshape(-1); a=ss.resample_poly(w,16000,sr).astype(np.float32); a=np.pad((a-a.mean())/(a.std()+1e-7),(1600,1600))
     P=torch.softmax(W(torch.from_numpy(a)[None]).logits[0],-1); T=P.topk(3,-1); s=[]; last=-1
     for f in range(len(P)):
