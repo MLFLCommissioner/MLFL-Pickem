@@ -4666,8 +4666,9 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 function adsOff(){return ls.get('mlfl.adsOff')==='1';}
 function popsOff(){return ls.get('mlfl.popsOff')==='1';}
 function soundOff(){return ls.get('mlfl.sndOff')==='1';}
+const AN_SAYS='He calls the plays as soon as you open the play-by-play. The speaker at the top of it turns him on or off anytime.';
 const ST_ROWS=[['ads','📺','TV ads','Commercials during TV timeouts in the play-by-play',()=>!adsOff(),'mlfl.adsOff'],
-  ['ann','🎙️','Announcer','Calls every play out loud in the play-by-play',()=>anSet(),'mlfl.announcerOn'],
+  ['ann','🎙️','Announcer on by default',AN_SAYS,()=>anSet(),'mlfl.announcerOn'],
   ['pops','💬','Pop-ups','Touchdown alerts, mentions, tokens and achievements that pop up on the site',()=>!popsOff(),'mlfl.popsOff'],
   ['snd','🔊','Music & sounds','Pack and achievement sounds, and the Hall of Fame music',()=>!soundOff(),'mlfl.sndOff'],
   ['rm','🌀','Reduce motion','Turns off the sliding, bouncing and fading around the site',()=>rmOn(),'mlfl.rm']];
@@ -5425,6 +5426,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[958,'2026-12-31','New: an announcer who calls the plays out loud. Tap the speaker at the top of the play-by-play to turn him on. And touchdowns now play out through the player\'s own eyes.'],
 [957,'2026-12-31','Small fixes behind the scenes.'],
 [956,'2026-12-31','Small fixes behind the scenes.'],
 [955,'2026-12-30','Small fixes behind the scenes.'],
@@ -7556,7 +7558,7 @@ const fmSpr=(v,w,z)=>({x:v,v:0,t:v,go(d){for(let q=0;q<4;q++){this.v+=(-w*w*(thi
 let fmSoftC=null;function fmSoft(){if(fmSoftC)return fmSoftC;const mk=L=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),q=x.createRadialGradient(32,32,0,32,32,32);L.forEach(([u,s])=>q.addColorStop(u,'rgba('+s+')'));x.fillStyle=q;x.fillRect(0,0,64,64);return c;};
   return fmSoftC={g:mk([[0,'255,244,205,1'],[.22,'255,222,140,.7'],[.55,'255,190,80,.16'],[1,'255,170,50,0']]),w:mk([[0,'255,255,255,1'],[.3,'255,255,255,.45'],[1,'255,255,255,0']]),d:mk([[0,'214,204,176,.55'],[.5,'204,196,166,.22'],[1,'200,190,160,0']]),r:mk([[0,'255,190,176,1'],[.25,'255,96,80,.7'],[.6,'255,50,40,.15'],[1,'255,40,30,0']]),s:mk([[0,'0,0,0,.75'],[.45,'0,0,0,.42'],[1,'0,0,0,0']])};}
 function fmHue(nm){const c=(TCOL[nm]||['#f4c430','#ffffff']).map(h=>{const n=parseInt(h.slice(1),16);return [n>>16&255,n>>8&255,n&255];}),lum=q=>(q[0]*.3+q[1]*.59+q[2]*.11)/255,sat=q=>(Math.max(...q)-Math.min(...q))/255;let b=sat(c[0])<.12&&sat(c[1])>.12?c[1]:c[0];const l=lum(b);if(l<.5)b=b.map(v=>Math.round(v+(255-v)*(.5-l)*1.1));return {c:b,all:c,o:c[0]};}
-const FV_ON=false;
+const FV_ON=true;
 // ---- A touchdown through his eyes ----
 // When somebody scores, the play-by-play shows the whole play the way he saw it: the formation before the snap, the route or the hole, the ball
 // coming in, the run and the celebration. He runs exactly the line the field draws for this play, and the other twenty-one do their jobs around it.
@@ -7898,7 +7900,7 @@ async function fmWxPick(b,el,redo){const v=b.dataset.wx,tx=el.querySelector('.fm
 // every game (numbers, downs, calls) and one for each team (its name and its players). The page picks the phrases that fit the play's own words, pauses
 // between them the way a radio man does, and slows the play down just enough for the words to land with the ball. Nothing is made up on the spot and
 // nothing is sent anywhere.
-const AN_ON=false,AN_V='6',AN_RATE=.975; // how fast he talks, and how deep (1 = as recorded)
+const AN_ON=true,AN_V='6',AN_RATE=.975; // how fast he talks, and how deep (1 = as recorded)
 // His sound, on top of the recordings: a little more bass, less mud, and more of what makes the words clear.
 const AN_VOL=1.35,AN_EQ=[['highpass',70,.7,0],['lowshelf',210,.7,2.5],['peaking',430,1,-2],['peaking',3100,.8,3],['highshelf',6500,.7,2]];
 const anOk=()=>fmOn()&&(AN_ON||(ls.get('mlfl.announcer')||(S.me==='tyler'?'1':'0'))==='1');
@@ -8105,7 +8107,10 @@ function anQuiet(c,from){if(!c.createIIRFilter||!c.createWaveShaper||!c.createDe
 function anRound(c,from){const p=c.createGain(),w=c.createWaveShaper(),d=new Float32Array(4097);p.gain.value=1/1.5;for(let i=0;i<4097;i++){const x=(i/2048-1)*1.5,a=Math.abs(x);d[i]=Math.sign(x)*(a<.8?a:.8+.19*Math.tanh((a-.8)/.19));}w.curve=d;from.connect(p);p.connect(w);return w;}
 function anWake(){if(!AN.ctx){try{AN.ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return false;}const c=AN.ctx,L=c.createDynamicsCompressor();L.threshold.value=-9;L.knee.value=6;L.ratio.value=8;L.attack.value=.004;L.release.value=.16;anRound(c,L).connect(c.destination);AN.out=c.createGain();AN.out.connect(L);AN.vo=c.createGain();AN.vo.gain.value=AN_VOL;let x=c.createGain();anQuiet(c,AN.vo).connect(x);AN.vc=c.createGain();AN.vc.gain.value=AN_VOL;AN.vc.connect(x);AN_EQ.forEach(([t,f,q,g])=>{const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;b.gain.value=g;x.connect(b);x=b;});x.connect(AN.out);}
   anSess(true);if(AN.ctx.state!=='running')AN.ctx.resume().catch(()=>{});return true;}
-const anSet=()=>ls.get('mlfl.announcerOn')==='1',anWant=()=>anOk()&&anSet()&&!AN.mute;
+const AN_KEEP=4*36e5,anSet=()=>ls.get('mlfl.announcerOn')==='1';
+function anWish(v){if(v!==undefined){AN.wi=v===null?null:[!!v,Date.now()];try{if(AN.wi)ls.set('mlfl.anNow',(v?'1':'0')+'|'+AN.wi[1]);else ls.del('mlfl.anNow');}catch(e){}}else if(AN.wi===undefined){const m=String(ls.get('mlfl.anNow')||'').match(/^([01])\|(\d+)$/);AN.wi=m?[m[1]==='1',Number(m[2])]:null;}
+  return AN.wi&&Date.now()-AN.wi[1]<AN_KEEP?AN.wi[0]:null;}
+const anWant=()=>{if(!anOk())return false;const v=anWish();return v===null?anSet():v;};
 async function anStart(g,tell){const k=fmKey(g);if(AN.on&&AN.g===k)return;AN.on=true;AN.g=k;AN.st='load';anUI();if(!anWake()){AN.on=false;AN.st='';anUI();return;}
   if(g.live&&!g.fin&&!g.live.completed)anKeep(true);const L=await Promise.all([anPack('c'),anPack(g.away),anPack(g.home)]);if(!AN.on||AN.g!==k)return;if(!L[0]||!L[1]&&!L[2]){anStop();AN.bad=Date.now();toast('The announcer didn\'t load. Try again in a bit.','warn');return;}
   AN.st='on';anUI();anAwake(true);AN.rp=!!document.getElementById('rply')&&!(g.live&&!g.fin&&!g.live.completed);if(!tell||document.getElementById('rply'))return;const tok=AN.tok;setTimeout(()=>{if(!AN.on||AN.g!==k||AN.tok!==tok)return;anStands(g);},document.getElementById('fmdemo')?0:450);}
@@ -8130,10 +8135,10 @@ async function vnPlay(id){const p=vnP(id);if(!p||!anWake())return;const tok=++VN
     VN.now=s;set('on');s.onended=()=>{if(VN.now!==s)return;VN.now=null;set('');setTimeout(()=>{if(!VN.now&&!AN.on&&AN.ctx){anSess(false);AN.ctx.suspend().catch(()=>{});}},1500);};
   }catch(e){if(tok===VN.tok)set('');}}
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList)return;if(t.id==='vnq'){VN.q=t.value;vnDraw();}else if(t.classList.contains('vnin')){const M=vnMarks(),r=t.closest('.vnr');if(r&&M[r.dataset.id]){M[r.dataset.id].s=t.value;ls.set('mlfl.names',JSON.stringify(M));}}});
-// Profile > Settings turns him on or off, on this device. The speaker by "Live" only quiets him for now.
-function anToggle(){if(!anSet()){ls.set('mlfl.announcerOn','1');AN.mute=0;}else AN.mute=AN.mute?0:1;if(AN.mute){anStop();return;}AN.bad=0;anWake();const g=anGame();if(g&&anLive(g))anStart(g,2);anUI();}
+// The speaker by "Live" turns him on or off for now. Profile > Settings says how he starts, on this device.
+function anToggle(){const on=!anWant();anWish(on);if(!on){anStop();return;}AN.bad=0;anWake();const g=anGame();if(g&&anLive(g))anStart(g,2);anUI();}
 // Turned on in Settings: his voice gets loaded right there (and an iPhone lets sound start later, since this was a tap).
-async function anSwitched(){AN.mute=0;AN.bad=0;if(!anSet()){anStop();return;}if(!anWake())return;const tok=AN.tok=(AN.tok||0)+1,ok=()=>AN.tok===tok&&anSet()&&!AN.on,sm=t=>{const e=document.querySelector('.ntrow[data-k="ann"] small');if(e)e.textContent=t;};if(!anGet('c'))sm('Getting his voice…');const p=await anPack('c');sm('Calls every play out loud in the play-by-play');if(!p){if(ok())toast('The announcer didn\'t load. Try again in a bit.','warn');return;}if(ok()){anSess(false);AN.ctx.suspend().catch(()=>{});}}
+async function anSwitched(){anWish(null);AN.bad=0;if(!anSet()){anStop();return;}if(!anWake())return;const tok=AN.tok=(AN.tok||0)+1,ok=()=>AN.tok===tok&&anSet()&&!AN.on,sm=t=>{const e=document.querySelector('.ntrow[data-k="ann"] small');if(e)e.textContent=t;};if(!anGet('c'))sm('Getting his voice…');const p=await anPack('c');sm(AN_SAYS);if(!p){if(ok())toast('The announcer didn\'t load. Try again in a bit.','warn');return;}if(ok()){anSess(false);AN.ctx.suspend().catch(()=>{});}}
 function anReady(){AN.op=Date.now();if(anWant())anWake();}
 // The first look at a live game waits a moment for him, so he can call the play it opens on (a touchdown you tapped, say).
 function anHold(el){const g=S.pbpData&&S.pbpData.g;if(!g||el._fm||el._efPid||AN.st==='on'||!anWant()||!fmOn()||rmOn()||document.hidden||!anLive(g)||Date.now()-(AN.op||0)>2400||Date.now()-(AN.bad||0)<60000)return false;if(!AN.on)anStart(g,2);clearTimeout(AN.hT);AN.hT=setTimeout(()=>{try{pbpField();}catch(e){}},120);return true;}
@@ -8172,8 +8177,8 @@ function anDue(age){const D=AN.rd,R=S.pbpData,now=Date.now();if(!D||!R||D.mu)ret
 function anNow(on){const M=navigator.mediaSession;if(!M)return;try{if(!on){if(!AN.mi)return;AN.mi='';M.metadata=null;M.playbackState='none';['play','pause','stop'].forEach(a=>{try{M.setActionHandler(a,null);}catch(e){}});return;}const R=S.pbpData;if(!R||!R.g||!window.MediaMetadata)return;const lp=fmLast(R)||{},st=String((((R.st||{}).type)||{}).shortDetail||'').replace(/ - /,' · '),dd=String((lp.end||{}).dd||''),t=R.g.away+' '+(Number(lp.sa)||0)+', '+R.g.home+' '+(Number(lp.sh)||0),id=t+st+dd;if(AN.mi===id)return;
     const first=!AN.mi;AN.mi=id;M.metadata=new MediaMetadata({title:t,artist:[st,dd].filter(Boolean).join(' · ')||'Play-by-play',album:'MLFL play-by-play',artwork:[192,512].map(n=>({src:new URL('icon-'+n+'.png',location.href).href,sizes:n+'x'+n,type:'image/png'}))});if(first){M.playbackState='playing';[['play',0],['pause',1],['stop',1]].forEach(([a,v])=>{try{M.setActionHandler(a,()=>anPause(v));}catch(e){}});}}catch(e){}}
 // Paused from the lock screen: quiet, and no more plays are loaded. The page stays awake ten minutes so "play" brings him right back.
-function anPause(v){const D=AN.rd;if(!document.hidden||!D){if(v){if(anWant())anToggle();}else if(AN.mute)anToggle();return;}clearTimeout(D.zz);if(v){D.mu=Date.now();AN.mute=1;anHush(.12);D.busy=0;D.zz=setTimeout(()=>{if(AN.rd===D&&D.mu)anGone();},6e5);}
-  else{D.mu=0;AN.mute=0;const U=S.pbpData?anUnits(S.pbpData):[];D.pid=U.length?U[U.length-1].pid:D.pid;D.at=[Date.now()];if(AN.ctx.state!=='running')AN.ctx.resume().catch(()=>{});anKeep(true);}try{navigator.mediaSession.playbackState=v?'paused':'playing';}catch(e){}}
+function anPause(v){const D=AN.rd;if(!document.hidden||!D){if(v){if(anWant())anToggle();}else if(!anWant())anToggle();return;}clearTimeout(D.zz);if(v){D.mu=Date.now();anWish(false);anHush(.12);D.busy=0;D.zz=setTimeout(()=>{if(AN.rd===D&&D.mu)anGone();},6e5);}
+  else{D.mu=0;anWish(true);const U=S.pbpData?anUnits(S.pbpData):[];D.pid=U.length?U[U.length-1].pid:D.pid;D.at=[Date.now()];if(AN.ctx.state!=='running')AN.ctx.resume().catch(()=>{});anKeep(true);}try{navigator.mediaSession.playbackState=v?'paused':'playing';}catch(e){}}
 document.addEventListener('visibilitychange',()=>{try{if(document.hidden)anOut();else anIn();}catch(e){console.warn('Announcer:',e&&e.message);anGone();}});addEventListener('pagehide',anGone);
 // Turned on: he says where the game stands (no hello). If the field is acting something out (a touchdown and its extra point, say), that comes first:
 // he waits until it's done, and if he called it himself, he leaves it at that.
@@ -8204,10 +8209,10 @@ function anSmall(R){if(!AN.on||AN.st!=='on'||!R||!R.g||fmKey(R.g)!==AN.g||docume
   const eq=n=>[xU('eq|'+n,[W('eq'+n)]),G[0]||[]],ts=tm&&efPenSide(R,tm);anTell(/two-minute/i.test(t)?[X1('tmw')]:tv?[X1('tvt'),...(S.adSound&&!adsOff()?[]:G)]:/Q1/.test(t)?eq(1):/Half/i.test(t)?eq(2):/Q3/.test(t)?eq(3):/End of Q4/.test(t)?[X1('ot')]:/Final/.test(t)?[X1('fin'),...anFinal(lp||l,TM,W,R)]:[ts?xU('to|'+anSd(R,ts),[TM(ts,'to')]):[]],true);}
 // The speaker by "Live", there when he's on in Settings.
 const AN_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp" d="M4 9.5v5h3.4L12 18.5v-13L7.4 9.5z"/><path class="wv" d="M15 9.2c1.6 1.5 1.6 4.1 0 5.6M17.6 6.8c3 2.8 3 7.6 0 10.4"/><path class="mu" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>';
-function anBtn(big,demo){if(!anOk()||!(anSet()||demo))return '';const on=anWant();return '<button type="button" class="anb'+(big?' big':'')+(on?' on':'')+(AN.st==='load'?' ld':'')+'" data-act="announcer" role="switch" aria-checked="'+on+'" aria-label="Announcer">'+AN_IC+(big?'<span>Announcer</span>':'')+'</button>';}
+function anBtn(big,demo){if(!anOk()||rmOn()&&!demo)return '';const on=anWant();return '<button type="button" class="anb'+(big?' big':'')+(on?' on':'')+(AN.st==='load'?' ld':'')+'" data-act="announcer" role="switch" aria-checked="'+on+'" aria-label="Announcer">'+AN_IC+(big?'<span>Announcer</span>':'')+'</button>';}
 function anUI(){document.querySelectorAll('.anb').forEach(b=>{const on=anWant();b.classList.toggle('on',on);b.classList.toggle('ld',AN.st==='load');b.setAttribute('aria-checked',String(on));});}
 // Leaving the play-by-play (or the app) stops him. If he was left on, he's back with the next live game.
-setInterval(()=>{const g=anGame(),rp=!!document.getElementById('rply');if(AN.on){if(!g||AN.rp&&!rp){anStop();return;}if(AN.sr&&!rp){AN.sr=false;anHush(.15);}
+setInterval(()=>{const g=anGame(),rp=!!document.getElementById('rply');if(g&&AN.wi&&Date.now()-AN.wi[1]>6e5&&anWish()!==null)anWish(AN.wi[0]);if(AN.on){if(!g||AN.rp&&!rp){anStop();return;}if(AN.sr&&!rp){AN.sr=false;anHush(.15);}
   if(fmKey(g)!==AN.g){AN.on=false;anHush(.15);AN.sm=undefined;anStart(g,2);}return;}if(g&&!document.hidden&&anWant()&&anLive(g)&&Date.now()-(AN.bad||0)>60000)anStart(g,2);},400);
 document.addEventListener('visibilitychange',()=>{if(!AN.on||!AN.ctx)return;if(document.hidden){if(!AN.rd)anHush(.1);}else{AN.ctx.resume().catch(()=>{});anAwake(true);}});
 ['pointerup','touchend'].forEach(e=>document.addEventListener(e,()=>{if(AN.on&&AN.ctx&&AN.ctx.state!=='running')AN.ctx.resume().catch(()=>{});},{passive:true,capture:true}));
@@ -10301,7 +10306,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=957,SITE_UPDATED='2026-12-31',SITE_NOTE='Small fixes behind the scenes.';
+const SITE_VERSION=958,SITE_UPDATED='2026-12-31',SITE_NOTE='New: an announcer who calls the plays out loud. Tap the speaker at the top of the play-by-play to turn him on. And touchdowns now play out through the player\'s own eyes.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
