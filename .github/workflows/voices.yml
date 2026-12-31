@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       parts:
-        description: 'How many computers at once (1, 2 or 4), each with its own share of the list'
+        description: 'How many computers at once (1, 2, 4 or 8), each with its own share of the list'
         default: '1'
       what:
         description: 'names (players he can not say yet), endings (sentences whose end hangs in the air) or stops (sentences he only ever ran right on from)'
@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.parts == '4' && '[0,1,2,3]' || inputs.parts == '2' && '[0,1]' || '[0]') }}
+        part: ${{ fromJSON(inputs.parts == '8' && '[0,1,2,3,4,5,6,7]' || inputs.parts == '4' && '[0,1,2,3]' || inputs.parts == '2' && '[0,1]' || '[0]') }}
     env:
       PART: ${{ matrix.part }}
       OF: ${{ inputs.parts || '1' }}
