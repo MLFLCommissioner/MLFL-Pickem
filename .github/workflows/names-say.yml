@@ -1,0 +1,58 @@
+# Says the corrected names and listens to what comes out (lab/nc_say.py). Temporary, like the voice lab; only saves a list here, on this branch.
+name: Names said
+on:
+  push:
+    branches: [voice-lab]
+    paths: ['lab/nc_say.json', 'lab/nc_say.py']
+permissions:
+  contents: write
+concurrency:
+  group: names-say
+  cancel-in-progress: true
+jobs:
+  say:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4]
+    env:
+      HF_HUB_DISABLE_PROGRESS_BARS: 1
+      DNNL_DEFAULT_FPMATH_MODE: BF16
+      THP_MEM_ALLOC_ENABLE: 1
+      LRU_CACHE_CAPACITY: 1024
+      TQDM_DISABLE: 1
+      PYTHONUNBUFFERED: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /lab/nc*
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/voice/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            /tmp/vox
+            /tmp/ears
+          key: announcer-v2
+      - run: |
+          pip install -q uv
+          uv pip install --system -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          uv pip install --system -q --no-deps voxcpm==2.0.3
+          uv pip install --system -q 'transformers<5' einops inflect addict huggingface-hub pydantic tqdm simplejson sortedcontainers soundfile librosa safetensors 'modelscope>=1.22' wetext argbind 'numpy<2.3' scipy
+          mkdir -p lab/ncout; python lab/nc_say.py site lab/nc_say.json lab/ncout/said-${{ matrix.shard }}.json ${{ matrix.shard }} 5
+          git config user.name "MLFL voice lab"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --sparse lab/ncout; git commit -q -m "names said"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && exit 0; git rebase --abort 2>/dev/null || true; sleep $((i*4+${{ matrix.shard }}*3)); done; exit 1
