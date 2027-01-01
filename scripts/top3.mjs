@@ -1,7 +1,7 @@
 // MLFL Top 3 robot. GitHub runs this every hour (see .github/workflows/top3.yml).
 // 1. When every game of a week is final, it saves that week's player rankings (week.t3top) into data.json,
 //    so Top 3 points are scored from one fixed list everyone sees.
-// 2. Once a day (and after each finished week) it rebuilds players.json: every player on an NFL roster with
+// 2. Once a day (and two hours after a night's last game) it rebuilds players.json: every player on an NFL roster with
 //    their season stats and average rating per game, for the Top 3 pick list.
 // Ratings come from the site's own code (boxStats in index.html), so they always match what the site shows.
 import fs from 'node:fs';
@@ -107,7 +107,12 @@ if (changed) fs.writeFileSync(FILE, JSON.stringify(data, null, 1));
 // ---- 2. Season list: players.json ----
 let old = null; try { old = JSON.parse(fs.readFileSync(PFILE, 'utf8')); } catch (e) {}
 const today = new Date().toISOString().slice(0, 10);
-if (!changed && old && old.day === today && fs.existsSync(TFILE) && !process.env.FORCE) { console.log('players.json is up to date.'); process.exit(0); }
+// It also takes in a night's games before the next morning: two hours after the last one ended (ESPN's fixes are in by then), if the list is older than that and no game is going on.
+const gms = Object.values(data.weeks || {}).flatMap((w) => Object.values(w.games || {})).filter((g) => !g.nc), now = Date.now();
+const lastFin = Math.max(0, ...gms.map((g) => Date.parse(g.finAt || '') || 0)) + 2 * 3600e3;
+const going = gms.some((g) => { const k = Date.parse(g.kick || ''); return k && !g.fin && now > k - 15 * 60e3 && now - k < 8 * 3600e3; });
+const behind = !!old && Date.parse(old.at || '') < lastFin && now >= lastFin && !going;
+if (!changed && old && old.day === today && !behind && fs.existsSync(TFILE) && !process.env.FORCE) { console.log('players.json is up to date.'); process.exit(0); }
 const season = Number((data.cfg && data.cfg.season) || new Date().getUTCFullYear());
 const events = [];
 for (const [st, max] of [[2, 18], [3, 5]]) {
