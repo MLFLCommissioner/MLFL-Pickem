@@ -5414,6 +5414,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[965,'2026-12-31','Fixed: the play that ends a game gets shown before the field goes away.'],
 [964,'2026-12-31','New achievement: Immersive. Watch a first-person touchdown in a live play-by-play.'],
 [963,'2026-12-31','Picks reminders now cover MVP picks and the parlay too, in one setting.'],
 [962,'2026-12-31','Small fixes behind the scenes.'],
@@ -8294,11 +8295,19 @@ function pbpPin(a){const sh=$('#modal .tsheet.pbp');if(!sh||!a)return;
   let at=a.at,y0=a.y;
   const pin=()=>{const e=find();if(!e||!sh.isConnected)return;const n=e.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop,d=n-at;at=n;if(Math.abs(d)>=1)sh.scrollTop=(y0==null?sh.scrollTop:y0)+d;y0=null;};
   pin();requestAnimationFrame(pin);setTimeout(pin,150);setTimeout(pin,450);}
+// The play that ends a game (a touchdown, a kick, a last heave) is acted out like any other, and then the field goes away, instead of the moment the game is final. (Only for a game
+// that was still being played while it was open.) The scoreboard often says so first: then the field holds still until the play is in, for a few seconds (longer when points are missing).
+function fmEnds(el,g,R){const k=fmKey(g),lv=g.live||{},n=x=>Number(x)||0;if(!fmOn()||rmOn()||document.hidden||S.pbpWas!==k||!(g.fin||lv.completed||anOver(R)))return false;
+  const p=fmLast(R),W=S.fmEn&&S.fmEn.k===k?S.fmEn:(S.fmEn={k,t:Date.now()}),again=ms=>{clearTimeout(W.w);const go=()=>{if(S.pbpKey!==k||!el.isConnected||S.fmEn!==W)return;if(el._fm&&!el._fm.done){W.w=setTimeout(go,250);return;}pbpField();};W.w=setTimeout(go,ms);return true;};
+  if(p)try{const e=p.end||{},sc=/^(td|fg|sf|miss)$/.test(p.kind||''),z=document.createElement('div');z.innerHTML=fieldESPN(g,Object.assign({},lv,{state:'in',completed:false,detail:'',td:p.kind==='miss'?{kind:'fgx',side:efSide(R,p.tid)}:null},sc?{}:{poss:efSide(R,e.tid||p.tid),spot:efSpot(R,e.tid||p.tid,e.ytez),dd:e.dd||''}),R)||'';const f=z.querySelector('.efld.fm'),pid=f?f.dataset.pid:'';
+    if(pid&&el._efPid!==pid&&!FMSEEN.has(pid)){fmMorph(el,z);return again(300);}}catch(e){}
+  if(el._fm&&!el._fm.done)return again(250);
+  return Date.now()-W.t<(p&&n(lv.sa)+n(lv.sh)>n(p.sa)+n(p.sh)?30000:anOver(R)?0:12000)?again(700):false;}
 function pbpField(){const el=document.getElementById('pbpfield');if(!el||!S.pbpData||!S.pbpData.g||S.anQ&&S.anQ.key===S.pbpKey)return;if(anHold(el)||fvHold(el))return;const R=S.pbpData,g=R.g,t=document.createElement('div');if(g.live&&!g.fin&&!g.live.completed)S.pbpWas=fmKey(g);const anc=S.pbpFieldNoPin?null:pbpAnchor();
   // Same feed as the plays below, so the ball, the down and distance and the newest play always match.
   // (Scoring banners and kickoffs still come from the scoreboard, which knows about those.)
   const L=feedL(g,R,g.live,false);
-  try{const E=fieldESPN(g,L,R);t.innerHTML=E!=null?E:fmOn()?fmBreak(g,L,R):fieldBar(g,L);}catch(e){try{t.innerHTML=fieldBar(g,L);}catch(e2){}}if(fmOn()||el._fm)fmMorph(el,t);else{morphKids(el,t);efAnimNew(el);}try{adTick();}catch(e){}if(anc)pbpPin(anc);}
+  try{const E=fieldESPN(g,L,R);t.innerHTML=E!=null?E:fmOn()?fmBreak(g,L,R):fieldBar(g,L);}catch(e){try{t.innerHTML=fieldBar(g,L);}catch(e2){}}if(!t.firstChild&&fmEnds(el,g,R)){if(anc)pbpPin(anc);return;}if(fmOn()||el._fm)fmMorph(el,t);else{morphKids(el,t);efAnimNew(el);}try{adTick();}catch(e){}if(anc)pbpPin(anc);}
 // ---- TV timeouts: while ESPN's newest play is an official (TV) timeout, the field slides away and a commercial plays
 // in its spot for up to 2:20 (the length of a real TV break), back to back if there's time. At 2:20 (or as soon as the next play comes in)
 // the commercial fades out and the field comes back. Picked at random; one that already ran isn't played again
@@ -8949,7 +8958,7 @@ function pbpStrip(key){const el=document.getElementById('pbpstrip');if(!el)retur
   if(!same){const on=el.querySelector('.on');if(on){const x=Math.max(0,el.scrollLeft+on.getBoundingClientRect().left-el.getBoundingClientRect().left-(el.clientWidth-on.offsetWidth)/2);if(had)try{el.scrollTo({left:x,behavior:'smooth'});}catch(e){el.scrollLeft=x;}else el.scrollLeft=x;}}}
 async function pbpOpen(key){
   anReady();  let g=null;Object.values(S.weeks||{}).some(w=>Object.values(w.games||{}).some(x=>{if(x.away+'|'+x.home+'|'+x.kick===key){g=x;return true;}return false;}));if(!g)return;
-  S.pbpQ=S.pbpQ||'main';S.pbpKey=key;S.pbpData=null;S.pbpStale=0;
+  S.pbpQ=S.pbpQ||'main';S.pbpKey=key;S.pbpData=null;S.pbpStale=0;S.pbpWas='';
   // Watch Party: opening a game's play-by-play while it's being played.
   if(g.live&&!g.fin&&!g.live.completed&&kicked(g)){try{achEvent('watch');}catch(e){}
     // 10 Mole Lake Tokens for each game you watch live.
@@ -9001,11 +9010,11 @@ async function pbpOpen(key){
   // Play chat: new comments every 10 seconds while the plays are open (every 3 while a play's chat is open).
   clearInterval(S.chatT);S.chatT=setInterval(()=>{if(!$('#pbpbody')||S.pbpKey!==key){clearInterval(S.chatT);return;}if(document.hidden||!S.pbpData)return;
     const C=S.chat&&S.chat[S.pbpData.eid];if(!C||Date.now()-C.at>=($('#pchat')?3000:10000))chatLoad(S.pbpData.eid);},1000);
-  clearInterval(S.pbpT);let busy=false,lastAt=Date.now(),behindSince=0;
+  clearInterval(S.pbpT);let busy=false,lastAt=Date.now(),behindSince=0,overAt=0;
   const behind=()=>{const L=g.live,R=S.pbpData;if(!L||L.sa==null||L.sh==null||!R)return false;let lp=null;R.drives.forEach(d=>d.plays.forEach(p=>{if(!p.small)lp=p;}));
     return !!lp&&(Number(L.sa)>lp.sa||Number(L.sh)>lp.sh);};
   S.pbpT=setInterval(()=>{if(!$('#pbpbody')||S.pbpKey!==key){clearInterval(S.pbpT);return;}
-    const st=(S.pbpData&&S.pbpData.st&&S.pbpData.st.type)||{};if(st.completed){clearInterval(S.pbpT);return;}
+    const st=(S.pbpData&&S.pbpData.st&&S.pbpData.st.type)||{};if(st.completed){overAt=overAt||Date.now();if(!behind()||Date.now()-overAt>90000){clearInterval(S.pbpT);return;}}
     if(!document.hidden&&S.pbpStale&&S.pbpData){S.pbpStale=0;redraw(S.pbpData);}if(!document.hidden&&S.pbpData){const pl=pbpPend(S.pbpData),pk=(pl?pl.lp.id:'')+(chNow(S.pbpData)?'~'+chNow(S.pbpData):'');const lv=S.pbpData.g.live||{},tk=key+lv.ato+lv.hto;if(pk!==(S.pbpPendK||'')||S.pbpTk&&S.pbpTk!==tk&&S.pbpTk.startsWith(key)){S.pbpPendK=pk;redraw(S.pbpData);}S.pbpTk=tk;}
     if(busy||document.hidden&&!anRd())return;const now=Date.now(),bh=behind()||!!(S.pbpData&&pbpPend(S.pbpData));if(bh&&!behindSince)behindSince=now;if(!bh)behindSince=0;
     const fast=bh&&now-behindSince<60000;if(anRd()?!anDue(now-lastAt):now-lastAt<(fast?1500:5000))return;
@@ -10295,7 +10304,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=964,SITE_UPDATED='2026-12-31',SITE_NOTE='New achievement: Immersive. Watch a first-person touchdown in a live play-by-play.';
+const SITE_VERSION=965,SITE_UPDATED='2026-12-31',SITE_NOTE='Fixed: the play that ends a game gets shown before the field goes away.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
