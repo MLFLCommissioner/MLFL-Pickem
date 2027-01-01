@@ -4400,8 +4400,8 @@ async function achLoad(){try{const r=await fetch(RELAY_URL+'?ach=1',{cache:'no-s
 async function achEvent(id){const k=chatCan(),x=k&&relayX(k);if(!k||!x)return;if(achUnlocked(k)[id])return;
   // Show it (and play its sound) right away, while the tap that earned it still counts: phones only let a page play
   // sound during a tap, and the relay's answer comes too late for that.
-  S.achEv=(S.achEv||[]).concat([{k,id}]);try{const L=achLocal(k);if(!L.includes(id)){L.push(id);ls.set('mlfl.achLocal.'+k,JSON.stringify(L));}}catch(e){}try{achCheck();}catch(e){}
-  try{await fetch(RELAY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat:'ach',key:k,x,id})});}catch(e){}achLoad();cdEarnNow();}
+  S.achEv=(S.achEv||[]).concat([{k,id}]);try{const L=achLocal(k);if(!L.includes(id)){L.push(id);ls.set('mlfl.achLocal.'+k,JSON.stringify(L));}}catch(e){}S.achSend=(S.achSend||0)+1;try{achCheck();}catch(e){}
+  try{await fetch(RELAY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat:'ach',key:k,x,id})});}catch(e){}S.achSend--;achLoad();cdEarnNow();}
 // Ask the relay to pay tokens for anything new (achievements it just saw, or new rows from the tokens robot).
 function cdEarnNow(){try{if(!chatCan()||!(cardsOpen()||S.me==='tyler'))return;S.cd.earnAt=Date.now();cdPost({cards:'earn'}).then(()=>{if(S.view==='cards'||document.querySelector('.mlbal,.achhd'))requestRender();}).catch(()=>{});}catch(e){}}
 setInterval(()=>{if(!document.hidden&&Date.now()-(S.cd.earnAt||0)>600e3)cdEarnNow();},60e3);
@@ -4421,6 +4421,8 @@ function achCheck(){const k=S.meOk&&S.me;if(!k||S.season!=='cur')return;
   const cw=Number(S.cfg&&S.cfg.currentWeek)||0,old=ACH.filter(a=>U[a.id]&&!seen.has(a.id)&&U[a.id].wk&&cw&&U[a.id].wk<cw-1);old.forEach(a=>achSeenAdd(k,a.id));
   const nw=ACH.filter(a=>U[a.id]&&!seen.has(a.id)&&!old.includes(a)&&!(S.achQ||[]).includes(a.id)&&!(S.axNow||[]).includes(a.id)).sort((a,b)=>'crlm'.indexOf(a.t)-'crlm'.indexOf(b.t)).map(a=>a.id);
   if(!nw.length)return;
+  // Its tokens come with it: ask for them now, unless they're in already (achEvent asks by itself, once the relay knows).
+  if(!S.achSend&&!nw.every(id=>((S.cd.st&&S.cd.st.led)||[]).some(r=>String(r.ref).endsWith('a|'+id))))setTimeout(cdEarnNow,60);
   // Pop-ups off (Settings): new achievements are still earned and listed, just without the pop-up.
   if(popsOff()){nw.forEach(id=>achSeenAdd(k,id));return;}
   S.achQ=(S.achQ||[]).concat(nw);if(!S.achOk){S.achWait=true;return;}if(!document.getElementById('achpop'))achPop();}
@@ -4727,7 +4729,7 @@ function tokNew(k,st){try{const key='mlfl.tokSeen.'+k,seen=Number(ls.get(key)||0
   if(pay)return tokPop(sum,first);
   tokPop(sum,L.length>1?first+' + '+(L.length-1)+' more':first);}catch(e){}}
 function tokPop(n,why){if(popsOff())return;if(tokPop.p&&tokPop.p.why!==why){n+=tokPop.p.n;why=tokPop.p.why.replace(/ \+ \d+ more$/,'')+' + more';}tokPop.p=null;
-  if(document.getElementById('achpop')||document.querySelector('.mlopen')){tokPop.p={n,why};clearTimeout(tokPop.w);tokPop.w=setTimeout(()=>{const q=tokPop.p;if(q){tokPop.p=null;tokPop(q.n,q.why);}},500);return;}let el=document.getElementById('tokpop');if(el){el.remove();}
+  if(document.getElementById('achpop')||document.querySelector('.mlopen')||(S.achQ||[]).length){tokPop.p={n,why};clearTimeout(tokPop.w);tokPop.w=setTimeout(()=>{const q=tokPop.p;if(q){tokPop.p=null;tokPop(q.n,q.why);}},500);return;}let el=document.getElementById('tokpop');if(el){el.remove();}
   el=document.createElement('div');el.id='tokpop';el.className='tokpop';el.setAttribute('role','status');
   el.innerHTML=TOK_ICON+'<span class="tkt"><b>+'+tokFmt(n)+' MLT</b><small>'+esc(why)+'</small></span>';document.body.appendChild(el);
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
@@ -4955,7 +4957,7 @@ function tokGo(n,why,box,say){if(!(n>0)||!tkOk()){if(say)toast(say);return;}// (
 // They're heard like a pack is, even with the phone's switch on silent.
 const tkHear=()=>{if(soundOff())return true;const c=achAudio();return !c||c.state==='running';};
 function tkIn(n,why,rows,k){const q=tkIn.q;tkIn.q=q?{n:q.n+n,rows:q.rows.concat(rows),at:q.at}:{n,why,rows,at:performance.now()};if(k)tkIn.k=tkIn.k?Object.assign({},k,{back:Math.min(k.back,tkIn.k.back)}):k;clearTimeout(tkIn.w);tkIn.w=setTimeout(tkTry,60);tkReady();}
-function tkTry(){const q=tkIn.q;clearTimeout(tkIn.w);if(!q)return;const busy=document.visibilityState==='hidden'||!!document.querySelector('#achpop,.mlopen,#mlbig,#welpop,#stevef')||!!(TKS&&TKS.bal);
+function tkTry(){const q=tkIn.q;clearTimeout(tkIn.w);if(!q)return;const busy=document.visibilityState==='hidden'||!!document.querySelector('#achpop,.mlopen,#mlbig,#welpop,#stevef')||!!(TKS&&TKS.bal)||(!achNew()&&(S.achQ||[]).length>0);
   if(busy||!tkHear()){if(busy||performance.now()-q.at>900)tkWait(busy?null:q);tkIn.w=setTimeout(tkTry,300);return;}
   tkIn.q=tkIn.k=null;const R=tkRows(q.rows),up=!!document.querySelector('#tokpop.tkw');tkShow({n:q.n,why:R.length>1?tkSum(q.rows,R):q.why||R[0][0],rows:R,up});}
 // The counter while it waits for that first tap.
@@ -5416,6 +5418,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Interceptions get a meatball sub (a pick... of a sub).
 const SUB_SVG='<svg class="subico" viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) scale(1.12) translate(-18 -18) rotate(-28 18 18)"><path d="M1.5 20.5c0-.9.7-1.5 1.5-1.5h30c.8 0 1.5.6 1.5 1.5 0 2.6-2.2 4.5-4.8 4.5H6.3c-2.6 0-4.8-1.9-4.8-4.5z" fill="#d38b42"/><path d="M3.5 22.6c4 1.6 25 1.6 29 0" stroke="#a9622a" stroke-width=".8" fill="none" opacity=".8"/><path d="M2.6 19.4h30.8c.3.9-.3 1.4-1 1.4-.4 1.4-1.6 1.4-1.9 0-1 .4-2 .4-2.7-.2-.5 1.7-1.9 1.7-2.3 0-1 .5-2.1.5-2.9 0-.4 1.3-1.6 1.3-2 0-1 .5-2 .4-2.7-.2-.5 1.6-1.8 1.6-2.2 0-.9.4-1.9.3-2.5-.3-.5 1.1-1.6 1-1.8-.1-.9.1-1.6-.4-1.6-.6z" fill="#c62f1c"/><circle cx="6.6" cy="17" r="3.1" fill="#6b3418"/><circle cx="13.4" cy="16.7" r="3.3" fill="#7a3c1b"/><circle cx="20.4" cy="16.8" r="3.3" fill="#6b3418"/><circle cx="27.4" cy="17" r="3.1" fill="#7a3c1b"/><circle cx="5.7" cy="15.9" r=".9" fill="#a35b2d"/><circle cx="12.4" cy="15.5" r="1" fill="#a35b2d"/><circle cx="19.4" cy="15.6" r="1" fill="#a35b2d"/><circle cx="26.5" cy="15.9" r=".9" fill="#a35b2d"/><path d="M3.6 15.2c1.8.7 2.6-.5 4.2-.2 1.4.3 2 1.3 3.6.4 1.4-.8 2.9-.7 4.1.2 1.3.9 2.4.1 3.8-.3 1.5-.5 2.7.7 4.2.2 1.5-.5 2.6.5 4 .1 1.2-.3 2.3.1 3.2.6l.2 1.1c-1.3.5-2.2-.1-3.4.6-.3 1.3-1.3 1.3-1.5.1-1.3.2-2.3-.4-3.5-.5-.3 1.5-1.4 1.4-1.6.1-1.2.3-2.3.6-3.4-.1-.4 1.3-1.5 1.2-1.6 0-1.3.2-2.5.2-3.8-.6-.4 1.2-1.4 1.2-1.5 0-1.1.1-2.1-.2-3.1-.7z" fill="#ffe08a"/><path d="M2 14.2C2 11 4.6 9.5 8 9.5h20c3.6 0 6 1.6 6 4.2 0 .8-.6 1.1-1.4 1.1H3.3c-.8 0-1.3-.2-1.3-.6z" fill="#e3a052"/><path d="M4 12.6c.5-1.5 2-2.2 4.2-2.2" stroke="#f6cf96" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M11 11.6l2-1.4M17 11.6l2-1.4M23 11.6l2-1.4" stroke="#b8702f" stroke-width=".9" stroke-linecap="round"/></g></svg>';
 const CHANGELOG=[
+[969,'2027-01-01','Achievement tokens come in right when the achievement pops up.'],
 [968,'2027-01-01','Starting a new season keeps everyone\'s passkeys, and its Week 1 games set themselves up.'],
 [967,'2027-01-01','From Week 18 on, player ratings are a little more exact for field goals and sacks.'],
 [966,'2026-12-31','Fixed: a new achievement popped up twice, and the play-by-play was missing the stadium lights at night games.'],
@@ -10278,7 +10281,7 @@ function adminSeason(){
   const hasSB=Object.values(S.weeks).some(w=>w.round==='Super Bowl'&&weekComplete(w));
   if(!S.newPlayers)S.newPlayers=S.cfg.players.map(p=>({key:p.key,name:p.name,abbr:abbr(p)}));
   let h='<section class="card"><h3>Start a new season</h3><div class="pad stack">';
-  h+='<p>When '+esc(curSeasonLabel())+' is over, start '+esc(next)+' here. '+esc(curSeasonLabel())+' moves into the Season dropdown with the past seasons, exactly as it finished, and counts in the Hall of Fame. The new season starts at Week 1 with everyone on 0 points.</p>';
+  h+='<p>When '+esc(curSeasonLabel())+' is over, start '+esc(next)+' here. '+esc(curSeasonLabel())+' moves into the Season dropdown with the past seasons, exactly as it finished, and counts in the Hall of Fame. The new season starts at Week 1 with everyone on 0 points.</p><p>Give it about a week after the Super Bowl first. Everyone gets their last tokens and packs when they open the site, and that has to happen before the new season starts.</p>';
   h+='<p class="muted small">'+done+' of '+nums.length+' weeks have every game final. '+(hasSB?'The Super Bowl is final.':'<strong>The Super Bowl has not been played on this site yet.</strong>')+(S.cfg.futuresResult&&S.cfg.futuresResult.sb?'':' Enter the futures results above first so those points count.')+'</p>';
   h+='<div class="tw"><table><thead><tr><th class="l">Players for '+esc(next)+'</th><th class="l">Initials</th><th></th></tr></thead><tbody>'+
     S.newPlayers.map((p,i)=>'<tr><td class="l"><input type="text" id="np-'+i+'-name" data-f data-np="'+i+'" data-k="name" value="'+esc(p.name)+'" aria-label="Player name"></td><td class="l"><input type="text" id="np-'+i+'-abbr" data-f data-np="'+i+'" data-k="abbr" value="'+esc(p.abbr||'')+'" size="5" maxlength="4" aria-label="Initials"></td><td><button class="btn danger" data-act="nprem" data-i="'+i+'" aria-label="Remove player">✕</button></td></tr>').join('')+
@@ -10317,7 +10320,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=968,SITE_UPDATED='2027-01-01',SITE_NOTE='Starting a new season keeps everyone\'s passkeys, and its Week 1 games set themselves up.';
+const SITE_VERSION=969,SITE_UPDATED='2027-01-01',SITE_NOTE='Achievement tokens come in right when the achievement pops up.';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
@@ -11332,11 +11335,11 @@ async function stevePost(b){const k=chatCan(),x=k&&relayX(k);if(!k||!x)return {o
 function steveAch(id){const L=STEVE.ach=STEVE.ach||[];if(!L.includes(id))L.push(id);}
 window.STG={
   close(){const f=document.getElementById('stevef');if(f)f.remove();document.body.classList.remove('stvon');achSess(false);document.body.style.overflow=STEVE.ov||'';topBack();try{S.stvHid=false;requestRender();liveLast=Date.now();liveTick();}catch(e){}
-    const A=STEVE.ach||[];STEVE.ach=[];A.forEach(id=>{try{achEvent(id);}catch(e){}});try{achCheck();}catch(e){}},
+    try{const A=STEVE.ach||[],k=chatCan(),U=k?achUnlocked(k):{},nw=k?A.filter(id=>!U[id]):[];STEVE.ach=[];if(nw.length)S.achEv=(S.achEv||[]).concat(nw.map(id=>({k,id})));achCheck();}catch(e){}if(STEVE.won){STEVE.won=false;achLoad();}},
   async board(){try{return steveBoard(await (await fetch(RELAY_URL+'?game=1',{cache:'no-store'})).json());}catch(e){return steveBoard(null);}},
   start(){STEVE.run=stevePost({game:'start'}).then(j=>{if(j&&j.ok&&j.run)steveAch('insert_coin');return j;}).catch(()=>null);},
   async council(n){try{const st=await STEVE.run;if(!st||!st.run)return;const j=await stevePost({game:'council',run:st.run,n:n?1:0});if(j&&j.ok){steveAch('council');if(n)steveAch('untouchable');}}catch(e){}},
-  async end(d){try{const st=await STEVE.run;STEVE.run=null;if(!st||!st.ok||!st.run)return steveBoard({ok:false,error:(st&&st.error&&!/Bad request/.test(st.error)?st.error:'')||'Your score could not be saved this time.'});
+  async end(d){if(d.c)STEVE.won=true;try{const st=await STEVE.run;STEVE.run=null;if(!st||!st.ok||!st.run)return steveBoard({ok:false,error:(st&&st.error&&!/Bad request/.test(st.error)?st.error:'')||'Your score could not be saved this time.'});
     const j=await stevePost({game:'end',run:st.run,s:d.s,l:d.l,c:d.c?1:0,n:d.n?1:0});if(j&&j.ok)[[1000,'gamer'],[2000,'pro_gamer'],[3000,'elite_gamer'],[5000,'god_gamer']].forEach(([n,id])=>{if(d.s>=n)steveAch(id);});return steveBoard(j,j&&j.ok?(j.practice?'Practice run, not on the board.':j.pb?'New best this week!':'Your best this week: '+j.best):'');}catch(e){return steveBoard({ok:false,error:'Could not reach the league board, so that score was not saved.'});}}
 };
 window.addEventListener('hashchange',()=>{if(EGG.busy&&location.hash.replace('#','')!=='futures')eggEnd();});
