@@ -115,10 +115,11 @@ const behind = !!old && Date.parse(old.at || '') < lastFin && now >= lastFin && 
 if (!changed && old && old.day === today && !behind && fs.existsSync(TFILE) && !process.env.FORCE) { console.log('players.json is up to date.'); process.exit(0); }
 const season = Number((data.cfg && data.cfg.season) || new Date().getUTCFullYear());
 const events = [];
+const proBowl = (ev) => (((ev.competitions || [])[0] || {}).competitors || []).some((c) => /^(?:team )?(?:afc|nfc)\b|pro bowl|all[- ]?stars?\b/i.test(String((c.team && (c.team.displayName || c.team.name)) || '')));
 for (const [st, max] of [[2, 18], [3, 5]]) {
   for (let wk = 1; wk <= max; wk++) {
     const sb = await get(`${API}scoreboard?dates=${season}&seasontype=${st}&week=${wk}`);
-    const evs = ((sb && sb.events) || []).filter((ev) => { const t = (((ev.competitions || [])[0] || {}).status || {}).type || {}; return t.completed || t.state === 'post'; });
+    const evs = ((sb && sb.events) || []).filter((ev) => { const t = (((ev.competitions || [])[0] || {}).status || {}).type || {}; return (t.completed || t.state === 'post') && !proBowl(ev); });
     evs.forEach((ev) => events.push(String(ev.id)));
     if (sb && !evs.length && st === 2 && wk > 1) break;
   }

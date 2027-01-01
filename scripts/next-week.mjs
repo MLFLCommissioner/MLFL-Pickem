@@ -70,7 +70,9 @@ try {
 
 // Same rules as parseOdds() on the page: keep games from the first upcoming kickoff through the next Tuesday 1 PM Central.
 const mascot = (full) => String(full).trim().split(' ').pop();
-const all = (Array.isArray(list) ? list : []).filter((x) => x && x.commence_time && x.home_team && x.away_team && new Date(x.commence_time) > now)
+// (not the Pro Bowl: AFC against NFC, in the two weeks before the Super Bowl)
+const PRO = /^(?:team )?(?:afc|nfc|american|national)\b|pro bowl|all[- ]?stars?\b/i;
+const all = (Array.isArray(list) ? list : []).filter((x) => x && x.commence_time && x.home_team && x.away_team && new Date(x.commence_time) > now && !PRO.test(x.home_team) && !PRO.test(x.away_team))
   .sort((a, b) => new Date(a.commence_time) - new Date(b.commence_time));
 if (!all.length) stop('The Odds API has no upcoming games yet.');
 const first = new Date(all[0].commence_time);
