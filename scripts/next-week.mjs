@@ -3,6 +3,7 @@
 // When the current week is finished and the next week has no games yet, it builds the next week's
 // odds board from The Odds API (DraftKings spreads and totals, same as the Commissioner tab button)
 // and makes it the current week. If anything is not ready yet it changes nothing and tries again next run.
+// A season that was just started (Week 1, no games yet) gets its Week 1 board the same way.
 import fs from 'node:fs';
 
 const FILE = process.argv[2] || 'data.json';
@@ -45,12 +46,13 @@ if (day === 'Wed' && !(await gameToday())) stop('No game today (Wednesday), so t
 //    (postponed, or ESPN never posted it) no longer holds things up.
 const late = (day === 'Wed' && hr >= 13) || (day === 'Thu' && hr >= 13) || day === 'Fri';
 const games = Object.values((weeks[cur] && weeks[cur].games) || {});
-if (!games.length) stop(`Week ${cur} has no games, so there is nothing to finish.`);
+const opening = cur === 1 && !games.length; // a new season: Week 1 itself needs its board
+if (!games.length && !opening) stop(`Week ${cur} has no games, so there is nothing to finish.`);
 const waiting = games.filter((g) => !g.nc && !(g.fin && g.sa != null && g.sh != null) && !(late && g.kick && now - new Date(g.kick) > 36 * HOUR));
 if (waiting.length) stop(`Week ${cur} is not finished yet: ${waiting.map((g) => g.away + ' vs ' + g.home).join(', ')}.`);
 
 // 2. Which week comes next? Weeks 1-18, then the playoff rounds in slots 19-22.
-const next = cur + 1;
+const next = opening ? 1 : cur + 1;
 const round = next >= 19 ? ROUNDS[next - 19] : '';
 const label = round || `Week ${next}`;
 if (weeks[next] && Object.keys(weeks[next].games || {}).length) stop(`${label} already has games. The commissioner set it up, so nothing to do.`);
